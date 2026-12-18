@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Monopoly Bank &amp; Ledger</title>
+  <!-- 100% standalone, zero-network offline stylesheet -->
+  <style>
+    /* ===================== DESIGN TOKENS & RESET ===================== */
+    :root {
+      --felt-800: #0f3d2e;
+      --felt-900: #0a2b20;
+      --felt-950: #061c15;
+      --cream-50: #fdfcf7;
+      --cream-100: #f7f4e9;
+      --cream-200: #ede6d3;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-display: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT Bold", Calibri, system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, #134a38 0%, #0a2b20 55%, #061c15 100%);
+      color: #fdfcf7;
+      min-height: 100vh;
+      padding-bottom: 2.5rem;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: none; padding: 0; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; }
+
+    /* ===================== CORE UTILITIES ===================== */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-3 { width: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-12 { width: 3rem; }
+    .w-16 { width: 4rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3 { height: 0.75rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
+    .h-10 { height: 2.5rem; }
+    .h-12 { height: 3rem; }
+    .h-full { height: 100%; }
+    .w-\[5px\] { width: 5px; }
+    .h-\[4px\] { height: 4px; }
+    .h-\[5px\] { height: 5px; }
+    .min-w-\[140px\] { min-width: 140px; }
+    .min-w-\[336px\] { min-width: 336px; }
+    .max-w-full { max-width: 100%; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .max-w-\[90px\] { max-width: 90px; }
+    .max-w-\[260px\] { max-width: 260px; }
+    .max-w-\[660px\] { max-width: 660px; }
+    .max-h-\[65vh\] { max-height: 65vh; }
+    .max-h-\[92vh\] { max-height: 92vh; }
+    .aspect-square { aspect-ratio: 1 / 1; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-\[1px\] { margin-top: 1px; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-\[1px\] { padding-left: 1px; padding-right: 1px; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .py-\[1px\] { padding-top: 1px; padding-bottom: 1px; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-\[2px\] { gap: 2px; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+
+    /* Grid */
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .grid-cols-11 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+    .grid-rows-11 { grid-template-rows: repeat(11, minmax(0, 1fr)); }
+    .grid-cols-\[1fr_auto_auto\] { grid-template-columns: 1fr auto auto; }
+    .col-span-3 { grid-column: span 3 / span 3; }
+    .col-span-full { grid-column: 1 / -1; }
+
+    /* Positioning */
+    .relative { position: relative; }
+    .sticky { position: sticky; }
+    .fixed { position: fixed; }
+    .absolute { position: absolute; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .top-\[5px\] { top: 5px; }
+    .right-\[1px\] { right: 1px; }
+    .bottom-4 { bottom: 1rem; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-20 { z-index: 20; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .z-\[60\] { z-index: 60; }
+
+    /* Overflow & Misc */
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .active\:cursor-grabbing:active { cursor: grabbing; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .backdrop-blur-xs { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+    .transition, .transition-all { transition: all 0.15s ease; }
+    .duration-150 { transition-duration: 150ms; }
+    .duration-300 { transition-duration: 300ms; }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .hover\:scale-105:hover { transform: scale(1.05); }
+    .hover\:z-20:hover { z-index: 20; }
+    .hover\:underline:hover { text-decoration: underline; }
+    .opacity-75 { opacity: 0.75; }
+    .opacity-85 { opacity: 0.85; }
+    .accent-emerald-600 { accent-color: #059669; }
+
+    /* Typography */
+    .font-sans { font-family: var(--font-sans); }
+    .font-display { font-family: var(--font-display); }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .uppercase { text-transform: uppercase; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .text-\[5px\] { font-size: 5px; }
+    .text-\[6px\] { font-size: 6px; }
+    .text-\[7px\] { font-size: 7px; }
+    .text-\[8px\] { font-size: 8px; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+
+    /* Borders & Radius */
+    .rounded { border-radius: 0.25rem; }
+    .rounded-\[4px\] { border-radius: 4px; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid transparent; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-dashed { border-style: dashed; }
+    .divide-y > * + * { border-top: 1px solid #e2e8f0; }
+    .divide-slate-200 > * + * { border-top-color: #e2e8f0; }
+
+    /* Shadows */
+    .shadow { box-shadow: 0 1px 3px 0 rgba(0,0,0,0.12), 0 1px 2px -1px rgba(0,0,0,0.12); }
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.06); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.14), 0 2px 4px -2px rgba(0,0,0,0.1); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.18), 0 4px 6px -4px rgba(0,0,0,0.12); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.22), 0 8px 10px -6px rgba(0,0,0,0.14); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); }
+    .shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.18); }
+
+    /* Colors: Backgrounds */
+    .bg-felt-800 { background-color: var(--felt-800); }
+    .bg-felt-900 { background-color: var(--felt-900); }
+    .bg-felt-900\/90 { background-color: rgba(10, 43, 32, 0.9); }
+    .bg-felt-900\/95 { background-color: rgba(10, 43, 32, 0.95); }
+    .bg-felt-950 { background-color: var(--felt-950); }
+    .bg-felt-950\/15 { background-color: rgba(6, 28, 21, 0.15); }
+    .bg-felt-950\/50 { background-color: rgba(6, 28, 21, 0.5); }
+    .bg-felt-950\/70 { background-color: rgba(6, 28, 21, 0.7); }
+    .bg-felt-950\/90 { background-color: rgba(6, 28, 21, 0.9); }
+    .bg-felt-950\/95 { background-color: rgba(6, 28, 21, 0.95); }
+    .bg-cream-50 { background-color: var(--cream-50); }
+    .bg-cream-100 { background-color: var(--cream-100); }
+    .bg-white { background-color: #ffffff; }
+    .bg-white\/5 { background-color: rgba(255,255,255,0.05); }
+    .bg-white\/10 { background-color: rgba(255,255,255,0.1); }
+    .bg-white\/15 { background-color: rgba(255,255,255,0.15); }
+    .bg-black\/10 { background-color: rgba(0,0,0,0.1); }
+    .bg-black\/15 { background-color: rgba(0,0,0,0.15); }
+    .bg-black\/70 { background-color: rgba(0,0,0,0.7); }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-200\/70 { background-color: rgba(226, 232, 240, 0.7); }
+    .bg-slate-700 { background-color: #334155; }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
+    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-700 { background-color: #047857; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-amber-300 { background-color: #fcd34d; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-500\/20 { background-color: rgba(245, 158, 11, 0.2); }
+    .bg-amber-950\/60 { background-color: rgba(69, 26, 3, 0.6); }
+    .bg-orange-50 { background-color: #fff7ed; }
+    .bg-orange-100 { background-color: #ffedd5; }
+    .bg-orange-400 { background-color: #fb923c; }
+    .bg-red-50 { background-color: #fef2f2; }
+    .bg-red-100 { background-color: #fee2e2; }
+    .bg-red-600 { background-color: #dc2626; }
+    .bg-red-900 { background-color: #7f1d1d; }
+    .bg-red-900\/90 { background-color: rgba(127, 29, 29, 0.9); }
+    .bg-red-950\/80 { background-color: rgba(69, 10, 10, 0.8); }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-100 { background-color: #ffe4e6; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-rose-700 { background-color: #be123c; }
+    .bg-sky-50 { background-color: #f0f9ff; }
+    .bg-sky-200 { background-color: #bae6fd; }
+    .bg-blue-50 { background-color: #eff6ff; }
+
+    /* Hover Backgrounds */
+    .hover\:bg-felt-800:hover { background-color: var(--felt-800); }
+    .hover\:bg-felt-950\/25:hover { background-color: rgba(6, 28, 21, 0.25); }
+    .hover\:bg-cream-200:hover { background-color: var(--cream-200); }
+    .hover\:bg-white\/20:hover { background-color: rgba(255,255,255,0.2); }
+    .hover\:bg-black\/20:hover { background-color: rgba(0,0,0,0.2); }
+    .hover\:bg-black\/25:hover { background-color: rgba(0,0,0,0.25); }
+    .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+    .hover\:bg-slate-300:hover { background-color: #cbd5e1; }
+    .hover\:bg-emerald-100:hover { background-color: #d1fae5; }
+    .hover\:bg-emerald-200:hover { background-color: #a7f3d0; }
+    .hover\:bg-emerald-500\/35:hover { background-color: rgba(16, 185, 129, 0.35); }
+    .hover\:bg-emerald-800:hover { background-color: #065f46; }
+    .hover\:bg-amber-100:hover { background-color: #fef3c7; }
+    .hover\:bg-amber-200:hover { background-color: #fde68a; }
+    .hover\:bg-amber-300:hover { background-color: #fcd34d; }
+    .hover\:bg-amber-500\/35:hover { background-color: rgba(245, 158, 11, 0.35); }
+    .hover\:bg-red-100:hover { background-color: #fee2e2; }
+    .hover\:bg-red-900:hover { background-color: #7f1d1d; }
+    .hover\:bg-rose-50:hover { background-color: #fff1f2; }
+    .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
+    .hover\:bg-blue-100:hover { background-color: #dbeafe; }
+    .hover\:bg-blue-600:hover { background-color: #2563eb; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:border-emerald-400:hover { border-color: #34d399; }
+    .hover\:border-emerald-500:hover { border-color: #10b981; }
+    .hover\:ring-2:hover { box-shadow: 0 0 0 2px #34d399; }
+
+    /* Gradients */
+    .bg-gradient-to-r, .bg-gradient-to-br { background-image: linear-gradient(var(--grad-dir, to right), var(--grad-from), var(--grad-to)); }
+    .bg-gradient-to-br { --grad-dir: to bottom right; }
+    .from-red-600 { --grad-from: #dc2626; }
+    .to-red-700 { --grad-to: #b91c1c; }
+    .from-amber-500 { --grad-from: #f59e0b; }
+    .to-orange-500 { --grad-to: #f97316; }
+    .to-yellow-500 { --grad-to: #eab308; }
+    .from-felt-800 { --grad-from: #0f3d2e; }
+    .to-emerald-900 { --grad-to: #064e3b; }
+    .to-felt-950 { --grad-to: #061c15; }
+    .from-amber-500\/25 { --grad-from: rgba(245, 158, 11, 0.25); }
+    .to-orange-600\/25 { --grad-to: rgba(234, 88, 12, 0.25); }
+    .from-yellow-400\/25 { --grad-from: rgba(250, 204, 21, 0.25); }
+    .to-amber-500\/25 { --grad-to: rgba(245, 158, 11, 0.25); }
+    .hover\:from-amber-500\/35:hover { --grad-from: rgba(245, 158, 11, 0.35); }
+    .hover\:to-orange-600\/35:hover { --grad-to: rgba(234, 88, 12, 0.35); }
+    .hover\:from-yellow-400\/35:hover { --grad-from: rgba(250, 204, 21, 0.35); }
+    .hover\:to-amber-500\/35:hover { --grad-to: rgba(245, 158, 11, 0.35); }
+
+    /* Colors: Text */
+    .text-white { color: #ffffff; }
+    .text-cream-50 { color: var(--cream-50); }
+    .text-cream-100 { color: var(--cream-100); }
+    .text-felt-900 { color: var(--felt-900); }
+    .text-felt-950 { color: var(--felt-950); }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-emerald-200 { color: #a7f3d0; }
+    .text-emerald-200\/75 { color: rgba(167, 243, 208, 0.75); }
+    .text-emerald-200\/80 { color: rgba(167, 243, 208, 0.8); }
+    .text-emerald-200\/90 { color: rgba(167, 243, 208, 0.9); }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .text-emerald-900 { color: #064e3b; }
+    .text-emerald-950 { color: #022c22; }
+    .text-amber-100 { color: #fef3c7; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-200\/80 { color: rgba(253, 230, 138, 0.8); }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-600 { color: #d97706; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+    .text-amber-900 { color: #78350f; }
+    .text-amber-950 { color: #451a03; }
+    .text-yellow-100 { color: #fef9c3; }
+    .text-orange-900 { color: #7c2d12; }
+    .text-orange-950 { color: #431407; }
+    .text-red-100 { color: #fee2e2; }
+    .text-red-300 { color: #fca5a5; }
+    .text-red-600 { color: #dc2626; }
+    .text-red-700 { color: #b91c1c; }
+    .text-rose-100 { color: #ffe4e6; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-900 { color: #881337; }
+    .text-rose-950 { color: #4c0519; }
+    .text-sky-900 { color: #0c4a6e; }
+    .text-sky-950 { color: #082f49; }
+    .text-blue-600 { color: #2563eb; }
+    .text-blue-700 { color: #1d4ed8; }
+    .text-blue-900 { color: #1e3a8a; }
+
+    /* Colors: Borders */
+    .border-white { border-color: #ffffff; }
+    .border-white\/10 { border-color: rgba(255,255,255,0.1); }
+    .border-white\/15 { border-color: rgba(255,255,255,0.15); }
+    .border-black\/15 { border-color: rgba(0,0,0,0.15); }
+    .border-cream-200 { border-color: var(--cream-200); }
+    .border-felt-800 { border-color: var(--felt-800); }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-400\/70 { border-color: rgba(148, 163, 184, 0.7); }
+    .border-emerald-200 { border-color: #a7f3d0; }
+    .border-emerald-300 { border-color: #6ee7b7; }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-emerald-400\/25 { border-color: rgba(52, 211, 153, 0.25); }
+    .border-emerald-400\/45 { border-color: rgba(52, 211, 153, 0.45); }
+    .border-emerald-600 { border-color: #059669; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-amber-400\/45 { border-color: rgba(251, 191, 36, 0.45); }
+    .border-amber-400\/50 { border-color: rgba(251, 191, 36, 0.5); }
+    .border-amber-500 { border-color: #f59e0b; }
+    .border-yellow-300\/50 { border-color: rgba(253, 224, 71, 0.5); }
+    .border-orange-200 { border-color: #fed7aa; }
+    .border-orange-400 { border-color: #fb923c; }
+    .border-orange-600 { border-color: #ea580c; }
+    .border-red-200 { border-color: #fecaca; }
+    .border-red-300 { border-color: #fca5a5; }
+    .border-red-400\/25 { border-color: rgba(248, 113, 113, 0.25); }
+    .border-red-400\/50 { border-color: rgba(248, 113, 113, 0.5); }
+    .border-rose-200 { border-color: #fecdd3; }
+    .border-rose-400 { border-color: #fb7185; }
+    .border-rose-700 { border-color: #be123c; }
+    .border-sky-200 { border-color: #bae6fd; }
+    .border-sky-400 { border-color: #38bdf8; }
+    .border-blue-200 { border-color: #bfdbfe; }
+    .border-blue-300 { border-color: #93c5fd; }
+
+    /* Focus rings */
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:ring-2:focus { box-shadow: 0 0 0 2px #34d399; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      .sm\:p-1\.5 { padding: 0.375rem; }
+      .sm\:p-2\.5 { padding: 0.625rem; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:w-8 { width: 2rem; }
+      .sm\:h-8 { height: 2rem; }
+      .sm\:h-14 { height: 3.5rem; }
+      .sm\:w-\[7px\] { width: 7px; }
+      .sm\:h-\[6px\] { height: 6px; }
+      .sm\:h-\[7px\] { height: 7px; }
+      .sm\:gap-1 { gap: 0.25rem; }
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:gap-3 { gap: 0.75rem; }
+      .sm\:text-\[7px\] { font-size: 7px; }
+      .sm\:text-\[8px\] { font-size: 8px; }
+      .sm\:text-\[9px\] { font-size: 9px; }
+      .sm\:text-\[11px\] { font-size: 11px; }
+      .sm\:text-xs { font-size: 0.75rem; line-height: 1rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    /* ===================== INTERACTIVE & ANIMATION STYLES ===================== */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .draggable-item { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .drop-target-active { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.55); }
+    .drop-target-hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 3px #34d399, 0 12px 24px -6px rgba(16, 185, 129, 0.45);
+    }
+    @keyframes coinPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      45% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+    .coin-pulse { animation: coinPulse 0.65s ease-out; }
+    #drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+    #drag-svg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9998;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ===================== COMPACT STICKY TOP HEADER ===================== -->
+  <header class="sticky top-0 z-40 bg-felt-950/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-1.5">
+      <!-- Brand + Edition -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-red-600 to-red-700 border border-red-400/50 flex items-center justify-center font-display font-bold text-sm sm:text-base text-white shadow shrink-0">M</div>
+        <select id="edition-select-header" onchange="handleEditionChangeRequest(this.value)" title="Select Edition"
+          class="bg-felt-900 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] font-bold text-cream-50 focus:outline-none focus:ring-2">
+          <option value="sg">🇸🇬 SG</option>
+          <option value="us">🇺🇸 US</option>
+        </select>
+      </div>
+
+      <!-- 1-Hour Game Timer Pill -->
+      <div id="game-timer-pill" class="flex items-center gap-1 rounded-lg bg-felt-900 border border-white/15 px-1.5 py-1 text-[11px] font-bold text-cream-100 tabular-nums shrink-0">
+        <button type="button" onclick="toggleGameTimer()" title="Play / Pause Timer"
+          class="w-5 h-5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 flex items-center justify-center transition active:scale-95">
+          <svg id="timer-icon-play" class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <svg id="timer-icon-pause" class="w-3 h-3 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <span id="timer-display" class="px-0.5 tracking-tight">60:00</span>
+        <button type="button" onclick="extendGameTimer(5)" title="Add 5 minutes"
+          class="px-1 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[10px] font-extrabold leading-none transition active:scale-95">+5m</button>
+      </div>
+
+      <!-- Action Icon Buttons (Inline SVGs only) -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="undoLastAction()" title="Undo"
+          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-cream-100 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button type="button" onclick="openAddPlayerModal()" title="Add Player"
+          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-emerald-300 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        </button>
+        <button type="button" id="btn-fullscreen" onclick="toggleFullScreen()" title="Enter Full Screen"
+          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-cream-100 transition active:scale-95">
+          <svg id="fs-icon-expand" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <svg id="fs-icon-collapse" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+        <button type="button" onclick="openSettingsModal()" title="Settings"
+          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-cream-100 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" onclick="openResetModal()" title="Reset Game"
+          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-400/25 flex items-center justify-center text-red-300 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto px-2.5 sm:px-4 pb-2">
+      <div class="grid grid-cols-4 gap-1 bg-felt-900/90 p-1 rounded-xl border border-white/10">
+        <button type="button" id="tab-btn-players" onclick="switchTab('players')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition bg-cream-50 text-felt-950 shadow">Players</button>
+        <button type="button" id="tab-btn-props" onclick="switchTab('props')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white">Props</button>
+        <button type="button" id="tab-btn-ledger" onclick="switchTab('ledger')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white">Ledger</button>
+        <button type="button" id="tab-btn-analytics" onclick="switchTab('analytics')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white">Analytics</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="max-w-5xl mx-auto px-2.5 sm:px-4 pt-2.5 space-y-2.5">
+
+    <!-- Error Fallback Banner -->
+    <div id="app-error-banner" class="hidden rounded-xl bg-red-900/90 border border-red-400/50 p-3 text-xs text-red-100"></div>
+
+    <!-- Time's Up! Alert Banner -->
+    <div id="times-up-banner" class="hidden rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-felt-950 px-3 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-display font-bold text-xs sm:text-sm">
+        <span class="text-base">⏰</span>
+        <span>Time's Up! Ready to crown the winner?</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="extendGameTimer(5)" class="px-2.5 py-1 rounded-lg bg-felt-950/15 hover:bg-felt-950/25 font-bold text-[11px] transition active:scale-95">+5 min</button>
+        <button type="button" onclick="openCalculateWinnerModal()" class="px-2.5 py-1 rounded-lg bg-felt-950 text-amber-300 font-bold text-[11px] shadow transition active:scale-95">🏆 Calculate Winner</button>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 1: PLAYERS ===================== -->
+    <section id="tab-panel-players" class="space-y-2.5">
+      <!-- 2x2 Mobile-First Player Grid -->
+      <div id="players-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+
+      <!-- Compact Dock Row -->
+      <div id="drop-dock" class="grid grid-cols-[1fr_auto_auto] gap-2">
+        <!-- Bank Bidirectional Drag/Drop Chip -->
+        <div data-drop-id="bank"
+          onpointerdown="startItemDrag(event, 'bank')"
+          class="drop-zone draggable-item relative rounded-xl bg-felt-900/95 border border-dashed border-emerald-400/45 px-3 py-2 flex items-center justify-between gap-2 transition-all duration-150 cursor-grab active:cursor-grabbing shadow-md">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base sm:text-lg shrink-0">🏦</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs sm:text-sm text-cream-50 leading-none flex items-center gap-1.5">
+                <span>Bank</span>
+                <span class="text-[9px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-1.5 py-0.5 rounded-full">Drag ↔</span>
+              </div>
+              <div class="text-[10px] text-emerald-200/75 mt-0.5 truncate">Drop to pay · drag to player</div>
+            </div>
+          </div>
+          <span class="drop-badge hidden px-2 py-0.5 rounded-full bg-emerald-400 text-felt-950 font-extrabold text-[10px] uppercase tracking-wider shrink-0">Drop</span>
+        </div>
+
+        <!-- Cards Quick-Action Button -->
+        <button type="button" onclick="openCardActionsModal()" title="Chance &amp; Community Chest"
+          class="px-3 py-2 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/25 hover:from-amber-500/35 hover:to-orange-600/35 border border-amber-400/45 text-amber-100 flex flex-col items-center justify-center gap-0.5 shadow-md transition active:scale-95 shrink-0">
+          <span class="text-sm leading-none">🎴</span>
+          <span class="font-display font-bold text-[10px] leading-none">Cards</span>
+        </button>
+
+        <!-- Calculate Winner Trophy Button -->
+        <button type="button" onclick="openCalculateWinnerModal()" title="Calculate Winner by Total Assets"
+          class="px-3 py-2 rounded-xl bg-gradient-to-br from-yellow-400/25 to-amber-500/25 hover:from-yellow-400/35 hover:to-amber-500/35 border border-yellow-300/50 text-yellow-100 flex flex-col items-center justify-center gap-0.5 shadow-md transition active:scale-95 shrink-0">
+          <span class="text-sm leading-none">🏆</span>
+          <span class="font-display font-bold text-[10px] leading-none">Winner</span>
+        </button>
+
+        <!-- Free Parking Drop/Drag Zone (when enabled) -->
+        <div id="drop-zone-freeparking" data-drop-id="freeparking"
+          onpointerdown="startItemDrag(event, 'freeparking')"
+          class="hidden col-span-3 drop-zone draggable-item relative rounded-xl bg-amber-950/60 border border-dashed border-amber-400/50 px-3 py-2 flex items-center justify-between transition-all duration-150 cursor-grab active:cursor-grabbing shadow-md">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg shrink-0">🅿️</span>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-xs sm:text-sm text-amber-100 leading-none">Free Parking Jackpot</div>
+              <div class="text-[10px] text-amber-200/80 mt-0.5">Drop fines here · drag pot to winner</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="fp-pot-amount" class="font-display font-bold text-sm sm:text-base text-amber-300 tabular-nums">S$0</span>
+            <span class="drop-badge hidden px-2 py-0.5 rounded-full bg-amber-400 text-felt-950 font-extrabold text-[10px] uppercase tracking-wider">Drop</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color-Tabbed Property Box -->
+      <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-xl border border-cream-200 overflow-hidden">
+        <div class="px-3.5 py-2 bg-gradient-to-r from-felt-800 to-emerald-900 text-cream-50 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+            <h2 class="font-display font-bold text-sm tracking-wide truncate">Property Box</h2>
+          </div>
+          <span class="text-[10px] font-semibold text-emerald-200/90 shrink-0">Drag to player · Tap to manage</span>
+        </div>
+        <div id="prop-box-tabs" class="flex items-center gap-1.5 px-2.5 py-2 bg-cream-100 border-b border-cream-200 overflow-x-auto no-scrollbar"></div>
+        <div id="prop-box-grid" class="p-2.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: FULL PROPS ===================== -->
+    <section id="tab-panel-props" class="hidden space-y-2.5">
+      <div class="rounded-2xl bg-cream-50 text-slate-900 p-3 shadow-lg border border-cream-200 flex flex-wrap items-center gap-2">
+        <input id="props-search" type="text" oninput="renderPropsTab()" placeholder="Search property..."
+          class="flex-1 min-w-[140px] rounded-xl bg-cream-100 border border-slate-300 px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2">
+        <select id="props-filter-owner" onchange="renderPropsTab()"
+          class="rounded-xl bg-cream-100 border border-slate-300 px-2.5 py-1.5 text-xs font-semibold"></select>
+        <select id="props-filter-group" onchange="renderPropsTab()"
+          class="rounded-xl bg-cream-100 border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+          <option value="all">All Colors</option>
+          <option value="brown">Brown</option>
+          <option value="lightblue">Light Blue</option>
+          <option value="pink">Pink</option>
+          <option value="orange">Orange</option>
+          <option value="red">Red</option>
+          <option value="yellow">Yellow</option>
+          <option value="green">Green</option>
+          <option value="darkblue">Dark Blue</option>
+          <option value="railroad">MRT / Railroads</option>
+          <option value="utility">Utilities</option>
+        </select>
+      </div>
+      <div id="props-full-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- ===================== TAB 3: LEDGER ===================== -->
+    <section id="tab-panel-ledger" class="hidden space-y-2.5">
+      <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-xl border border-cream-200 overflow-hidden">
+        <div class="px-4 py-2.5 bg-felt-800 text-cream-50 flex items-center justify-between">
+          <h2 class="font-display font-bold text-sm">Transaction Ledger</h2>
+          <button type="button" onclick="undoLastAction()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-bold">Undo Last</button>
+        </div>
+        <div id="ledger-list" class="divide-y divide-slate-200 max-h-[65vh] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: ANALYTICS ===================== -->
+    <section id="tab-panel-analytics" class="hidden space-y-2.5">
+      <!-- KPI Summary Bar -->
+      <div id="analytics-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+      <!-- Classic 11x11 Monopoly Board View / Heat Map -->
+      <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-xl border border-cream-200 overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-gradient-to-r from-felt-800 to-emerald-900 text-cream-50 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base leading-none">🔥</span>
+            <h2 class="font-display font-bold text-sm tracking-wide">Board Heat Map (40 Spaces)</h2>
+          </div>
+          <div class="flex items-center gap-1 bg-felt-950/50 p-0.5 rounded-lg border border-white/10">
+            <button type="button" id="hm-mode-rent" onclick="setHeatmapMode('rent')" class="px-2.5 py-1 rounded-md text-[10px] font-bold transition">Rent Earned</button>
+            <button type="button" id="hm-mode-landings" onclick="setHeatmapMode('landings')" class="px-2.5 py-1 rounded-md text-[10px] font-bold transition">Landings</button>
+          </div>
+        </div>
+        <div class="p-1.5 sm:p-2.5 bg-felt-950/90 overflow-x-auto">
+          <div id="analytics-board-wrap" class="w-full max-w-[660px] mx-auto">
+            <div id="analytics-board" class="grid grid-cols-11 grid-rows-11 gap-[2px] sm:gap-1 aspect-square w-full min-w-[336px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hot vs Cold Owned Lists (Owned Only, Mutually Exclusive) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-lg border border-cream-200 overflow-hidden">
+          <div class="px-3.5 py-2 bg-rose-700 text-white font-display font-bold text-xs flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5"><span>🔥</span><span>Top Hot Owned</span></div>
+            <span class="text-[10px] font-semibold text-rose-100">Highest rent</span>
+          </div>
+          <div id="analytics-hot-list" class="divide-y divide-slate-200 p-1"></div>
+        </div>
+        <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-lg border border-cream-200 overflow-hidden">
+          <div class="px-3.5 py-2 bg-slate-700 text-white font-display font-bold text-xs flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5"><span>❄️</span><span>Cold Owned</span></div>
+            <span class="text-[10px] font-semibold text-slate-200">0 or lowest hits</span>
+          </div>
+          <div id="analytics-cold-list" class="divide-y divide-slate-200 p-1"></div>
+        </div>
+      </div>
+
+      <!-- Separate Unbought Properties Section -->
+      <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-lg border border-cream-200 overflow-hidden">
+        <div class="px-3.5 py-2 bg-slate-800 text-cream-50 font-display font-bold text-xs flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span>🏦</span>
+            <span>Unbought Properties</span>
+          </div>
+          <span id="analytics-unbought-badge" class="px-2 py-0.5 rounded-full bg-white/15 text-cream-50 text-[10px] font-bold">0 left</span>
+        </div>
+        <div id="analytics-unbought-list" class="p-2.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5"></div>
+      </div>
+
+      <!-- Color Group Performance Chart -->
+      <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-lg border border-cream-200 overflow-hidden">
+        <div class="px-3.5 py-2 bg-felt-800 text-cream-50 font-display font-bold text-xs flex items-center justify-between">
+          <span>Color Group Performance</span>
+          <span class="text-[10px] font-semibold text-emerald-200">Total Rent Earned</span>
+        </div>
+        <div id="analytics-color-bars" class="p-3.5 space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Drag & Drop Ghost + Connector SVG -->
+  <svg id="drag-svg" class="hidden">
+    <path id="drag-line" d="" stroke="#34d399" stroke-width="3" stroke-dasharray="6 6" fill="none" stroke-linecap="round"></path>
+    <circle id="drag-origin-dot" cx="0" cy="0" r="6" fill="#34d399"></circle>
+  </svg>
+  <div id="drag-ghost" class="hidden rounded-xl bg-felt-900/95 border-2 border-emerald-400 text-cream-50 px-3 py-1.5 shadow-2xl flex items-center gap-1.5">
+    <span id="drag-ghost-emoji" class="text-base"></span>
+    <span id="drag-ghost-name" class="font-display font-bold text-xs whitespace-nowrap"></span>
+  </div>
+
+  <!-- Modal Backdrop & Container -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3" onclick="if(event.target === this) closeModal()">
+    <div id="modal-content" class="w-full max-w-md rounded-2xl bg-cream-50 text-slate-900 shadow-2xl border border-cream-200 overflow-hidden max-h-[92vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
+
+  <!-- ===================== APPLICATION JAVASCRIPT ===================== -->
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'monopoly_bank_ledger_v6';
+
+    const COLOR_META = {
+      brown:     { label: 'Brown',      bg: '#8b4513', text: '#ffffff' },
+      lightblue: { label: 'Light Blue', bg: '#7dd3fc', text: '#0f172a' },
+      pink:      { label: 'Pink',       bg: '#ec4899', text: '#ffffff' },
+      orange:    { label: 'Orange',     bg: '#f97316', text: '#ffffff' },
+      red:       { label: 'Red',        bg: '#dc2626', text: '#ffffff' },
+      yellow:    { label: 'Yellow',     bg: '#facc15', text: '#0f172a' },
+      green:     { label: 'Green',      bg: '#16a34a', text: '#ffffff' },
+      darkblue:  { label: 'Dark Blue',  bg: '#1e3a8a', text: '#ffffff' },
+      railroad:  { label: 'Railroads',  bg: '#334155', text: '#ffffff' },
+      utility:   { label: 'Utilities',  bg: '#64748b', text: '#ffffff' },
+    };
+
+    const EDITIONS = {
+      sg: {
+        id: 'sg',
+        label: 'Singapore Edition',
+        currency: 'S$',
+        railroadLabel: 'MRT Stations',
+        railroadShort: 'MRT',
+        properties: [
+          { id: 'p1',  name: 'Geylang Road',       group: 'brown',     price: 60,  mortgage: 30,  houseCost: 50,  rents: [2, 10, 30, 90, 160, 250] },
+          { id: 'p2',  name: 'Serangoon Road',     group: 'brown',     price: 60,  mortgage: 30,  houseCost: 50,  rents: [4, 20, 60, 180, 320, 450] },
+          { id: 'r1',  name: 'Bishan MRT',         group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p3',  name: 'Farrer Road',        group: 'lightblue', price: 100, mortgage: 50,  houseCost: 50,  rents: [6, 30, 90, 270, 400, 550] },
+          { id: 'p4',  name: 'Braddell Road',      group: 'lightblue', price: 100, mortgage: 50,  houseCost: 50,  rents: [6, 30, 90, 270, 400, 550] },
+          { id: 'p5',  name: 'Thomson Road',       group: 'lightblue', price: 120, mortgage: 60,  houseCost: 50,  rents: [8, 40, 100, 300, 450, 600] },
+          { id: 'p6',  name: 'Battery Road',       group: 'pink',      price: 140, mortgage: 70,  houseCost: 100, rents: [10, 50, 150, 450, 625, 750] },
+          { id: 'u1',  name: 'PowerGrid',          group: 'utility',   price: 150, mortgage: 75,  houseCost: 0,   rents: [0] },
+          { id: 'p7',  name: 'Empress Place',      group: 'pink',      price: 140, mortgage: 70,  houseCost: 100, rents: [10, 50, 150, 450, 625, 750] },
+          { id: 'p8',  name: 'Connaught Drive',    group: 'pink',      price: 160, mortgage: 80,  houseCost: 100, rents: [12, 60, 180, 500, 700, 900] },
+          { id: 'r2',  name: 'Jurong East MRT',    group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p9',  name: 'Collyer Quay',       group: 'orange',    price: 180, mortgage: 90,  houseCost: 100, rents: [14, 70, 200, 550, 750, 950] },
+          { id: 'p10', name: 'Raffles Place',      group: 'orange',    price: 180, mortgage: 90,  houseCost: 100, rents: [14, 70, 200, 550, 750, 950] },
+          { id: 'p11', name: 'Shenton Way',        group: 'orange',    price: 200, mortgage: 100, houseCost: 100, rents: [16, 80, 220, 600, 800, 1000] },
+          { id: 'p12', name: 'Robinson Road',      group: 'red',       price: 220, mortgage: 110, houseCost: 150, rents: [18, 90, 250, 700, 875, 1050] },
+          { id: 'p13', name: 'Cecil Street',       group: 'red',       price: 220, mortgage: 110, houseCost: 150, rents: [18, 90, 250, 700, 875, 1050] },
+          { id: 'p14', name: 'Beach Road',         group: 'red',       price: 240, mortgage: 120, houseCost: 150, rents: [20, 100, 300, 750, 925, 1100] },
+          { id: 'r3',  name: 'Raffles Place MRT',  group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p15', name: 'Bras Basah Road',    group: 'yellow',    price: 260, mortgage: 130, houseCost: 150, rents: [22, 110, 330, 800, 975, 1150] },
+          { id: 'p16', name: 'North Bridge Road',  group: 'yellow',    price: 260, mortgage: 130, houseCost: 150, rents: [22, 110, 330, 800, 975, 1150] },
+          { id: 'u2',  name: 'PUB Water',          group: 'utility',   price: 150, mortgage: 75,  houseCost: 0,   rents: [0] },
+          { id: 'p17', name: 'South Bridge Road',  group: 'yellow',    price: 280, mortgage: 140, houseCost: 150, rents: [24, 120, 360, 850, 1025, 1200] },
+          { id: 'p18', name: 'Bukit Timah Road',   group: 'green',     price: 300, mortgage: 150, houseCost: 200, rents: [26, 130, 390, 900, 1100, 1275] },
+          { id: 'p19', name: 'Orchard Road',       group: 'green',     price: 300, mortgage: 150, houseCost: 200, rents: [26, 130, 390, 900, 1100, 1275] },
+          { id: 'p20', name: 'Tanglin Road',       group: 'green',     price: 320, mortgage: 160, houseCost: 200, rents: [28, 150, 450, 1000, 1200, 1400] },
+          { id: 'r4',  name: 'Dhoby Ghaut MRT',    group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p21', name: 'Nassim Road',        group: 'darkblue',  price: 350, mortgage: 175, houseCost: 200, rents: [35, 175, 500, 1100, 1300, 1500] },
+          { id: 'p22', name: 'Sentosa Cove',       group: 'darkblue',  price: 400, mortgage: 200, houseCost: 200, rents: [50, 200, 600, 1400, 1700, 2000] },
+        ]
+      },
+      us: {
+        id: 'us',
+        label: 'Classic US Edition',
+        currency: '$',
+        railroadLabel: 'Railroads',
+        railroadShort: 'RR',
+        properties: [
+          { id: 'p1',  name: 'Mediterranean Ave',  group: 'brown',     price: 60,  mortgage: 30,  houseCost: 50,  rents: [2, 10, 30, 90, 160, 250] },
+          { id: 'p2',  name: 'Baltic Ave',         group: 'brown',     price: 60,  mortgage: 30,  houseCost: 50,  rents: [4, 20, 60, 180, 320, 450] },
+          { id: 'r1',  name: 'Reading Railroad',   group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p3',  name: 'Oriental Ave',       group: 'lightblue', price: 100, mortgage: 50,  houseCost: 50,  rents: [6, 30, 90, 270, 400, 550] },
+          { id: 'p4',  name: 'Vermont Ave',        group: 'lightblue', price: 100, mortgage: 50,  houseCost: 50,  rents: [6, 30, 90, 270, 400, 550] },
+          { id: 'p5',  name: 'Connecticut Ave',    group: 'lightblue', price: 120, mortgage: 60,  houseCost: 50,  rents: [8, 40, 100, 300, 450, 600] },
+          { id: 'p6',  name: 'St. Charles Place',  group: 'pink',      price: 140, mortgage: 70,  houseCost: 100, rents: [10, 50, 150, 450, 625, 750] },
+          { id: 'u1',  name: 'Electric Company',   group: 'utility',   price: 150, mortgage: 75,  houseCost: 0,   rents: [0] },
+          { id: 'p7',  name: 'States Ave',         group: 'pink',      price: 140, mortgage: 70,  houseCost: 100, rents: [10, 50, 150, 450, 625, 750] },
+          { id: 'p8',  name: 'Virginia Ave',       group: 'pink',      price: 160, mortgage: 80,  houseCost: 100, rents: [12, 60, 180, 500, 700, 900] },
+          { id: 'r2',  name: 'Pennsylvania RR',    group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p9',  name: 'St. James Place',    group: 'orange',    price: 180, mortgage: 90,  houseCost: 100, rents: [14, 70, 200, 550, 750, 950] },
+          { id: 'p10', name: 'Tennessee Ave',      group: 'orange',    price: 180, mortgage: 90,  houseCost: 100, rents: [14, 70, 200, 550, 750, 950] },
+          { id: 'p11', name: 'New York Ave',       group: 'orange',    price: 200, mortgage: 100, houseCost: 100, rents: [16, 80, 220, 600, 800, 1000] },
+          { id: 'p12', name: 'Kentucky Ave',       group: 'red',       price: 220, mortgage: 110, houseCost: 150, rents: [18, 90, 250, 700, 875, 1050] },
+          { id: 'p13', name: 'Indiana Ave',        group: 'red',       price: 220, mortgage: 110, houseCost: 150, rents: [18, 90, 250, 700, 875, 1050] },
+          { id: 'p14', name: 'Illinois Ave',       group: 'red',       price: 240, mortgage: 120, houseCost: 150, rents: [20, 100, 300, 750, 925, 1100] },
+          { id: 'r3',  name: 'B. & O. Railroad',   group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p15', name: 'Atlantic Ave',       group: 'yellow',    price: 260, mortgage: 130, houseCost: 150, rents: [22, 110, 330, 800, 975, 1150] },
+          { id: 'p16', name: 'Ventnor Ave',        group: 'yellow',    price: 260, mortgage: 130, houseCost: 150, rents: [22, 110, 330, 800, 975, 1150] },
+          { id: 'u2',  name: 'Water Works',        group: 'utility',   price: 150, mortgage: 75,  houseCost: 0,   rents: [0] },
+          { id: 'p17', name: 'Marvin Gardens',     group: 'yellow',    price: 280, mortgage: 140, houseCost: 150, rents: [24, 120, 360, 850, 1025, 1200] },
+          { id: 'p18', name: 'Pacific Ave',        group: 'green',     price: 300, mortgage: 150, houseCost: 200, rents: [26, 130, 390, 900, 1100, 1275] },
+          { id: 'p19', name: 'North Carolina Ave', group: 'green',     price: 300, mortgage: 150, houseCost: 200, rents: [26, 130, 390, 900, 1100, 1275] },
+          { id: 'p20', name: 'Pennsylvania Ave',   group: 'green',     price: 320, mortgage: 160, houseCost: 200, rents: [28, 150, 450, 1000, 1200, 1400] },
+          { id: 'r4',  name: 'Short Line',         group: 'railroad',  price: 200, mortgage: 100, houseCost: 0,   rents: [25, 50, 100, 200] },
+          { id: 'p21', name: 'Park Place',         group: 'darkblue',  price: 350, mortgage: 175, houseCost: 200, rents: [35, 175, 500, 1100, 1300, 1500] },
+          { id: 'p22', name: 'Boardwalk',          group: 'darkblue',  price: 400, mortgage: 200, houseCost: 200, rents: [50, 200, 600, 1400, 1700, 2000] },
+        ]
+      }
+    };
+
+    const PROP_BOX_GROUPS = ['brown', 'lightblue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkblue', 'railroad', 'utility', 'owned'];
+    const DEFAULT_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+    const DEFAULT_EMOJIS = ['🎩', '🚗', '🐶', '🚢', '🦖', '🐧'];
+
+    let state = null;
+    let currentTab = 'players';
+    let currentPropBoxGroup = 'brown';
+    let currentHeatmapMode = 'rent';
+    let timerInterval = null;
+    let dragState = null;
+    let propDragState = null;
+    let padState = { mode: 'single', fromId: null, toId: null, amount: '', memo: '', includedIds: [], propId: null, rentMeta: null };
+
+    /* ===================== CORE HELPERS ===================== */
+    function getCurrentEdition() { return EDITIONS[state.settings.edition] || EDITIONS.sg; }
+    function getActiveProperties() { return getCurrentEdition().properties; }
+    function getGroupLabel(g) { return g === 'railroad' ? getCurrentEdition().railroadLabel : (COLOR_META[g] ? COLOR_META[g].label : g); }
+    function fmtMoney(n) {
+      const c = getCurrentEdition().currency;
+      const val = Number(n) || 0;
+      return val < 0 ? '-' + c + Math.abs(val).toLocaleString() : c + val.toLocaleString();
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function getPlayerById(id) { return state.players.find(p => p.id === id) || null; }
+    function getParticipantLabel(id) {
+      if (id === 'bank') return '🏦 Bank';
+      if (id === 'freeparking') return '🅿️ Free Parking';
+      const p = getPlayerById(id);
+      return p ? (p.emoji + ' ' + p.name) : 'Unknown';
+    }
+
+    function createDefaultPropsMap(edId) {
+      const map = {};
+      (EDITIONS[edId] || EDITIONS.sg).properties.forEach(p => {
+        map[p.id] = { ownerId: null, mortgaged: false, houses: 0, landings: 0, totalRentEarned: 0 };
+      });
+      return map;
+    }
+
+    function createDefaultState(editionId) {
+      const ed = editionId || 'sg';
+      return {
+        settings: {
+          edition: ed,
+          startingCash: 1500,
+          freeParkingEnabled: false,
+          freeParkingPot: 0,
+          timerSecondsLeft: 3600,
+          timerRunning: false,
+        },
+        players: [
+          { id: 'pl1', name: 'Player 1', emoji: '🎩', color: '#ef4444', cash: 1500 },
+          { id: 'pl2', name: 'Player 2', emoji: '🚗', color: '#3b82f6', cash: 1500 },
+          { id: 'pl3', name: 'Player 3', emoji: '🐶', color: '#10b981', cash: 1500 },
+          { id: 'pl4', name: 'Player 4', emoji: '🚢', color: '#f59e0b', cash: 1500 },
+        ],
+        properties: createDefaultPropsMap(ed),
+        history: [],
+        undoStack: [],
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.properties) {
+            state = parsed;
+            if (!state.settings) {
+              state.settings = { edition: 'sg', startingCash: 1500, freeParkingEnabled: false, freeParkingPot: 0, timerSecondsLeft: 3600, timerRunning: false };
+            }
+            if (!EDITIONS[state.settings.edition]) state.settings.edition = 'sg';
+            if (typeof state.settings.timerSecondsLeft !== 'number') state.settings.timerSecondsLeft = 3600;
+            state.settings.timerRunning = false;
+            if (!Array.isArray(state.history)) state.history = [];
+            if (!Array.isArray(state.undoStack)) state.undoStack = [];
+            getActiveProperties().forEach(p => {
+              if (!state.properties[p.id]) {
+                state.properties[p.id] = { ownerId: null, mortgaged: false, houses: 0, landings: 0, totalRentEarned: 0 };
+              } else {
+                if (typeof state.properties[p.id].landings !== 'number') state.properties[p.id].landings = 0;
+                if (typeof state.properties[p.id].totalRentEarned !== 'number') state.properties[p.id].totalRentEarned = 0;
+              }
+            });
+            return;
+          }
+        }
+      } catch (_) {}
+      state = createDefaultState('sg');
+    }
+
+    function createSnapshot() {
+      return JSON.stringify({
+        players: state.players,
+        properties: state.properties,
+        freeParkingPot: state.settings.freeParkingPot,
+      });
+    }
+
+    function pushHistory(desc, snap) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.history.unshift({ id: Date.now() + Math.random(), desc: desc, time: time });
+      if (state.history.length > 60) state.history.pop();
+      if (snap) {
+        state.undoStack.push(snap);
+        if (state.undoStack.length > 25) state.undoStack.shift();
+      }
+      saveState();
+    }
+
+    function undoLastAction() {
+      if (!state.undoStack.length) {
+        showToast('Nothing to undo', 'amber');
+        return;
+      }
+      try {
+        const snap = JSON.parse(state.undoStack.pop());
+        state.players = snap.players;
+        state.properties = snap.properties;
+        state.settings.freeParkingPot = snap.freeParkingPot || 0;
+        state.history.shift();
+        saveState();
+        renderAll();
+        showToast('Undid last action', 'emerald');
+      } catch (_) {
+        showToast('Could not undo', 'amber');
+      }
+    }
+
+    function calcPlayerAssets(playerId) {
+      const p = getPlayerById(playerId);
+      if (!p) return { cash: 0, propCount: 0, propValue: 0, buildingValue: 0, total: 0 };
+      let propCount = 0;
+      let propValue = 0;
+      let buildingValue = 0;
+      getActiveProperties().forEach(prop => {
+        const ps = state.properties[prop.id];
+        if (ps && ps.ownerId === playerId) {
+          propCount++;
+          propValue += ps.mortgaged ? prop.mortgage : prop.price;
+          if (ps.houses > 0 && prop.houseCost > 0) buildingValue += ps.houses * prop.houseCost;
+        }
+      });
+      return { cash: p.cash, propCount: propCount, propValue: propValue, buildingValue: buildingValue, total: p.cash + propValue + buildingValue };
+    }
+
+    /* ===================== TABS & MAIN RENDER ===================== */
+    function switchTab(tab) {
+      currentTab = tab;
+      ['players', 'props', 'ledger', 'analytics'].forEach(t => {
+        const panel = document.getElementById('tab-panel-' + t);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition bg-cream-50 text-felt-950 shadow'
+            : 'py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white';
+        }
+      });
+      if (tab === 'props') renderPropsTab();
+      if (tab === 'ledger') renderLedger();
+      if (tab === 'analytics') renderAnalytics();
+    }
+
+    function renderAll() {
+      const edSel = document.getElementById('edition-select-header');
+      if (edSel) edSel.value = state.settings.edition;
+      renderTimer();
+      renderFreeParkingDock();
+      renderPlayers();
+      renderPropertyBoxTabs();
+      renderPropertyBoxGrid();
+      renderPropsOwnerFilter();
+      if (currentTab === 'props') renderPropsTab();
+      if (currentTab === 'ledger') renderLedger();
+      if (currentTab === 'analytics') renderAnalytics();
+    }
+
+    function renderFreeParkingDock() {
+      const el = document.getElementById('drop-zone-freeparking');
+      const amt = document.getElementById('fp-pot-amount');
+      if (el) el.classList.toggle('hidden', !state.settings.freeParkingEnabled);
+      if (amt) amt.textContent = fmtMoney(state.settings.freeParkingPot);
+    }
+
+    function renderPlayers() {
+      const grid = document.getElementById('players-grid');
+      if (!grid) return;
+      grid.innerHTML = state.players.map(p => {
+        const a = calcPlayerAssets(p.id);
+        return '<div data-drop-id="' + p.id + '" onpointerdown="startItemDrag(event, \'' + p.id + '\')" class="drop-zone draggable-item relative rounded-2xl bg-cream-50 text-slate-900 shadow-lg border border-cream-200 overflow-hidden flex flex-col cursor-grab active:cursor-grabbing transition-all duration-150">'
+          + '<div class="h-1.5 w-full" style="background-color:' + p.color + '"></div>'
+          + '<div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">'
+          + '<div class="flex items-center justify-between gap-1.5">'
+          + '<div class="flex items-center gap-1.5 min-w-0">'
+          + '<span class="text-lg leading-none shrink-0">' + p.emoji + '</span>'
+          + '<button type="button" onpointerdown="event.stopPropagation()" onclick="openEditPlayerModal(\'' + p.id + '\')" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate hover:underline text-left">' + escapeHtml(p.name) + '</button>'
+          + '</div>'
+          + '<span class="drop-badge hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold text-[9px] uppercase shrink-0">Drop</span>'
+          + '</div>'
+          + '<div>'
+          + '<div class="font-display font-bold text-lg sm:text-xl leading-none tabular-nums ' + (p.cash < 0 ? 'text-red-600' : 'text-felt-900') + '">' + fmtMoney(p.cash) + '</div>'
+          + '<div class="text-[10px] text-slate-500 font-medium mt-0.5 tabular-nums">NW ' + fmtMoney(a.total) + ' · ' + a.propCount + ' props</div>'
+          + '</div>'
+          + '<div class="grid grid-cols-3 gap-1 pt-0.5" onpointerdown="event.stopPropagation()">'
+          + '<button type="button" onclick="quickPassGo(\'' + p.id + '\')" class="py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-bold transition active:scale-95">+200</button>'
+          + '<button type="button" onclick="openPayModal({ fromId: \'' + p.id + '\', toId: \'bank\', mode: \'single\' })" class="py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold transition active:scale-95">Pay</button>'
+          + '<button type="button" onclick="jumpToPlayerProps(\'' + p.id + '\')" class="py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold transition active:scale-95">Props</button>'
+          + '</div>'
+          + '</div></div>';
+      }).join('');
+    }
+
+    function quickPassGo(playerId) {
+      const p = getPlayerById(playerId);
+      if (!p) return;
+      const snap = createSnapshot();
+      p.cash += 200;
+      pushHistory(p.emoji + ' ' + p.name + ' passed GO (+' + fmtMoney(200) + ')', snap);
+      renderAll();
+      pulseCard(playerId);
+      showToast(p.emoji + ' ' + p.name + ' +' + fmtMoney(200) + ' GO', 'emerald');
+    }
+
+    function jumpToPlayerProps(playerId) {
+      switchTab('props');
+      const sel = document.getElementById('props-filter-owner');
+      if (sel) { sel.value = playerId; renderPropsTab(); }
+    }
+
+    function pulseCard(id) {
+      const el = document.querySelector('[data-drop-id="' + id + '"]');
+      if (!el) return;
+      el.classList.remove('coin-pulse');
+      void el.offsetWidth;
+      el.classList.add('coin-pulse');
+    }
+
+    /* ===================== PROPERTY BOX (MAIN PAGE) ===================== */
+    function setPropBoxGroup(g) {
+      currentPropBoxGroup = g;
+      renderPropertyBoxTabs();
+      renderPropertyBoxGrid();
+    }
+
+    function renderPropertyBoxTabs() {
+      const container = document.getElementById('prop-box-tabs');
+      if (!container) return;
+      container.innerHTML = PROP_BOX_GROUPS.map(g => {
+        const active = currentPropBoxGroup === g;
+        if (g === 'owned') {
+          const count = getActiveProperties().filter(p => state.properties[p.id] && state.properties[p.id].ownerId).length;
+          return '<button type="button" onclick="setPropBoxGroup(\'owned\')" class="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ' + (active ? 'bg-felt-800 text-cream-50 border-felt-800' : 'bg-white text-slate-700 border-slate-300') + '">Owned (' + count + ')</button>';
+        }
+        const meta = COLOR_META[g];
+        const shortLabel = g === 'railroad' ? getCurrentEdition().railroadShort : (g === 'lightblue' ? 'Lt Blue' : (g === 'darkblue' ? 'Dk Blue' : meta.label));
+        return '<button type="button" onclick="setPropBoxGroup(\'' + g + '\')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ' + (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300') + '">'
+          + '<span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background-color:' + meta.bg + '"></span>' + shortLabel + '</button>';
+      }).join('');
+    }
+
+    function renderPropertyBoxGrid() {
+      const grid = document.getElementById('prop-box-grid');
+      if (!grid) return;
+      const list = getActiveProperties().filter(p => currentPropBoxGroup === 'owned' ? !!(state.properties[p.id] && state.properties[p.id].ownerId) : p.group === currentPropBoxGroup);
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full py-5 text-center text-xs text-slate-500">No owned properties yet. Drag any property onto a player!</div>';
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const ps = state.properties[p.id];
+        const meta = COLOR_META[p.group];
+        const owner = ps.ownerId ? getPlayerById(ps.ownerId) : null;
+        const bldg = ps.houses === 5
+          ? '<span class="px-1 py-0.5 rounded bg-red-600 text-white text-[9px] font-bold">H</span>'
+          : (ps.houses > 0 ? '<span class="px-1 py-0.5 rounded bg-emerald-700 text-white text-[9px] font-bold">' + ps.houses + '🏠</span>' : '');
+        const ownerBadge = owner
+          ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold text-white truncate max-w-[90px]" style="background-color:' + owner.color + '">' + owner.emoji + ' ' + escapeHtml(owner.name) + '</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold">Bank</span>';
+        return '<div onpointerdown="startPropDrag(event, \'' + p.id + '\')" onclick="if(!window.__justDraggedProp) openPropertyManageModal(\'' + p.id + '\')" class="draggable-item rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden flex flex-col cursor-grab active:cursor-grabbing hover:border-emerald-400 transition ' + (ps.mortgaged ? 'opacity-75' : '') + '">'
+          + '<div class="h-2 w-full" style="background-color:' + meta.bg + '"></div>'
+          + '<div class="p-2 flex-1 flex flex-col justify-between gap-1.5">'
+          + '<div><div class="font-display font-bold text-xs text-slate-900 leading-tight truncate">' + escapeHtml(p.name) + '</div>'
+          + '<div class="text-[10px] font-bold text-emerald-700 tabular-nums mt-0.5">' + fmtMoney(p.price) + '</div></div>'
+          + '<div class="flex items-center justify-between gap-1">' + ownerBadge
+          + '<div class="flex items-center gap-0.5 shrink-0">' + (ps.mortgaged ? '<span class="px-1 py-0.5 rounded bg-red-100 text-red-700 text-[9px] font-extrabold">M</span>' : '') + bldg + '</div>'
+          + '</div></div></div>';
+      }).join('');
+    }
+
+    /* ===================== FULL PROPS TAB ===================== */
+    function renderPropsOwnerFilter() {
+      const sel = document.getElementById('props-filter-owner');
+      if (!sel) return;
+      const cur = sel.value || 'all';
+      sel.innerHTML = [
+        '<option value="all">All Owners</option>',
+        '<option value="bank">Bank (Unowned)</option>',
+        ...state.players.map(p => '<option value="' + p.id + '">' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
+      ].join('');
+      sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'all';
+    }
+
+    function renderPropsTab() {
+      const grid = document.getElementById('props-full-grid');
+      if (!grid) return;
+      const searchEl = document.getElementById('props-search');
+      const ownerEl = document.getElementById('props-filter-owner');
+      const groupEl = document.getElementById('props-filter-group');
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const ownerFilter = ownerEl ? ownerEl.value : 'all';
+      const groupFilter = groupEl ? groupEl.value : 'all';
+
+      const list = getActiveProperties().filter(p => {
+        const ps = state.properties[p.id];
+        if (q && !p.name.toLowerCase().includes(q)) return false;
+        if (groupFilter !== 'all' && p.group !== groupFilter) return false;
+        if (ownerFilter === 'bank' && ps.ownerId) return false;
+        if (ownerFilter !== 'all' && ownerFilter !== 'bank' && ps.ownerId !== ownerFilter) return false;
+        return true;
+      });
+      grid.innerHTML = list.map(p => {
+        const ps = state.properties[p.id];
+        const meta = COLOR_META[p.group];
+        const owner = ps.ownerId ? getPlayerById(ps.ownerId) : null;
+        return '<div onclick="openPropertyManageModal(\'' + p.id + '\')" class="rounded-2xl bg-cream-50 text-slate-900 shadow border border-cream-200 overflow-hidden cursor-pointer hover:ring-2 transition">'
+          + '<div class="px-3.5 py-2 flex items-center justify-between" style="background-color:' + meta.bg + '; color:' + meta.text + '">'
+          + '<div class="min-w-0"><div class="text-[9px] font-bold uppercase tracking-wider opacity-85">' + getGroupLabel(p.group) + '</div>'
+          + '<div class="font-display font-bold text-sm truncate">' + escapeHtml(p.name) + '</div></div>'
+          + '<div class="font-display font-bold text-sm tabular-nums">' + fmtMoney(p.price) + '</div></div>'
+          + '<div class="p-3 flex items-center justify-between text-xs">'
+          + (owner ? '<span class="px-2 py-0.5 rounded-full text-white font-bold text-[11px]" style="background-color:' + owner.color + '">' + owner.emoji + ' ' + escapeHtml(owner.name) + '</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold text-[11px]">🏦 Bank</span>')
+          + '<div class="flex items-center gap-1.5 font-bold text-[11px]">'
+          + (ps.mortgaged ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700">Mortgaged</span>' : '')
+          + (ps.houses === 5 ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white">Hotel</span>' : (ps.houses > 0 ? '<span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white">' + ps.houses + ' Houses</span>' : ''))
+          + '</div></div></div>';
+      }).join('');
+    }
+
+    /* ===================== LEDGER TAB ===================== */
+    function renderLedger() {
+      const el = document.getElementById('ledger-list');
+      if (!el) return;
+      if (!state.history.length) {
+        el.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">No transactions yet.</div>';
+        return;
+      }
+      el.innerHTML = state.history.map(h =>
+        '<div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">'
+        + '<span class="font-medium text-slate-800">' + escapeHtml(h.desc) + '</span>'
+        + '<span class="text-[10px] font-bold text-slate-400 shrink-0 tabular-nums">' + escapeHtml(h.time) + '</span>'
+        + '</div>'
+      ).join('');
+    }
+
+    /* ===================== BIDIRECTIONAL DRAG & DROP (PLAYERS / BANK / FP) ===================== */
+    function startItemDrag(e, sourceId) {
+      if (e.button !== undefined && e.button !== 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      dragState = {
+        sourceId: sourceId,
+        startX: e.clientX,
+        startY: e.clientY,
+        originX: rect.left + rect.width / 2,
+        originY: rect.top + rect.height / 2,
+        active: false,
+        targetId: null,
+      };
+      window.addEventListener('pointermove', onItemDragMove);
+      window.addEventListener('pointerup', onItemDragEnd);
+      window.addEventListener('pointercancel', onItemDragEnd);
+    }
+
+    function onItemDragMove(e) {
+      if (!dragState) return;
+      if (!dragState.active && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 10) {
+        dragState.active = true;
+        const p = getPlayerById(dragState.sourceId);
+        document.getElementById('drag-ghost-emoji').textContent = p ? p.emoji : (dragState.sourceId === 'bank' ? '🏦' : '🅿️');
+        document.getElementById('drag-ghost-name').textContent = p ? p.name : (dragState.sourceId === 'bank' ? 'Bank' : 'Free Parking');
+        document.getElementById('drag-ghost').classList.remove('hidden');
+        document.getElementById('drag-svg').classList.remove('hidden');
+        document.querySelectorAll('.drop-zone').forEach(el => {
+          if (el.dataset.dropId !== dragState.sourceId && !el.classList.contains('hidden')) {
+            el.classList.add('drop-target-active');
+          }
+        });
+      }
+      if (!dragState.active) return;
+
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = (e.clientY - 18) + 'px';
+
+      const midX = (dragState.originX + e.clientX) / 2;
+      const midY = Math.min(dragState.originY, e.clientY) - 42;
+      document.getElementById('drag-line').setAttribute('d', 'M ' + dragState.originX + ' ' + dragState.originY + ' Q ' + midX + ' ' + midY + ' ' + e.clientX + ' ' + e.clientY);
+      document.getElementById('drag-origin-dot').setAttribute('cx', dragState.originX);
+      document.getElementById('drag-origin-dot').setAttribute('cy', dragState.originY);
+
+      let matched = null;
+      document.querySelectorAll('.drop-zone').forEach(el => {
+        const id = el.dataset.dropId;
+        if (!id || id === dragState.sourceId || el.classList.contains('hidden')) return;
+        const r = el.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        el.classList.toggle('drop-target-hover', inside);
+        const badge = el.querySelector('.drop-badge');
+        if (badge) {
+          badge.textContent = 'Drop';
+          badge.classList.toggle('hidden', !inside);
+        }
+        if (inside) matched = id;
+      });
+      dragState.targetId = matched;
+    }
+
+    function onItemDragEnd() {
+      window.removeEventListener('pointermove', onItemDragMove);
+      window.removeEventListener('pointerup', onItemDragEnd);
+      window.removeEventListener('pointercancel', onItemDragEnd);
+      if (!dragState) return;
+      const active = dragState.active;
+      const sourceId = dragState.sourceId;
+      const targetId = dragState.targetId;
+      dragState = null;
+
+      document.getElementById('drag-ghost').classList.add('hidden');
+      document.getElementById('drag-svg').classList.add('hidden');
+      document.querySelectorAll('.drop-zone').forEach(el => {
+        el.classList.remove('drop-target-active', 'drop-target-hover');
+        const badge = el.querySelector('.drop-badge');
+        if (badge) badge.classList.add('hidden');
+      });
+
+      if (active && targetId) {
+        const fromBank = sourceId === 'bank' || sourceId === 'freeparking';
+        openPayModal({
+          fromId: sourceId,
+          toId: targetId,
+          mode: 'single',
+          amount: sourceId === 'freeparking' ? String(state.settings.freeParkingPot) : '',
+          memo: fromBank ? 'Chance' : '',
+        });
+      }
+    }
+
+    /* ===================== PROPERTY DRAG & DROP (BUY OR AUTO-RENT) ===================== */
+    function startPropDrag(e, propId) {
+      if (e.button !== undefined && e.button !== 0) return;
+      const prop = getActiveProperties().find(p => p.id === propId);
+      if (!prop) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      propDragState = {
+        propId: propId,
+        prop: prop,
+        startX: e.clientX,
+        startY: e.clientY,
+        originX: rect.left + rect.width / 2,
+        originY: rect.top + rect.height / 2,
+        active: false,
+        targetPlayerId: null,
+      };
+      window.addEventListener('pointermove', onPropDragMove);
+      window.addEventListener('pointerup', onPropDragEnd);
+      window.addEventListener('pointercancel', onPropDragEnd);
+    }
+
+    function calculateRentInfo(propId) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      if (!prop || !ps || !ps.ownerId) {
+        return { amount: 0, note: '', isMortgaged: false, isUtility: false, utilityMultiplier: 4 };
+      }
+      if (ps.mortgaged) {
+        return { amount: 0, note: 'Property is mortgaged — no rent is due!', isMortgaged: true, isUtility: false, utilityMultiplier: 0 };
+      }
+      const ownerId = ps.ownerId;
+      if (prop.group === 'railroad') {
+        const ownedCount = getActiveProperties().filter(p => p.group === 'railroad' && state.properties[p.id] && state.properties[p.id].ownerId === ownerId).length;
+        const idx = Math.max(0, Math.min(3, ownedCount - 1));
+        return { amount: prop.rents[idx], note: ownedCount + ' ' + getCurrentEdition().railroadShort + ' owned', isMortgaged: false, isUtility: false, utilityMultiplier: 0 };
+      }
+      if (prop.group === 'utility') {
+        const ownedCount = getActiveProperties().filter(p => p.group === 'utility' && state.properties[p.id] && state.properties[p.id].ownerId === ownerId).length;
+        const mult = ownedCount >= 2 ? 10 : 4;
+        return { amount: 0, note: ownedCount + ' Utility owned (' + mult + '× dice roll)', isMortgaged: false, isUtility: true, utilityMultiplier: mult };
+      }
+      if (ps.houses > 0) {
+        const label = ps.houses === 5 ? 'Hotel' : (ps.houses + (ps.houses === 1 ? ' house' : ' houses'));
+        return { amount: prop.rents[ps.houses], note: label, isMortgaged: false, isUtility: false, utilityMultiplier: 0 };
+      }
+      const groupProps = getActiveProperties().filter(p => p.group === prop.group);
+      const ownsFullSet = groupProps.every(p => state.properties[p.id] && state.properties[p.id].ownerId === ownerId);
+      if (ownsFullSet) {
+        return { amount: prop.rents[0] * 2, note: 'Full color set (2× base rent)', isMortgaged: false, isUtility: false, utilityMultiplier: 0 };
+      }
+      return { amount: prop.rents[0], note: 'Base rent', isMortgaged: false, isUtility: false, utilityMultiplier: 0 };
+    }
+
+    function onPropDragMove(e) {
+      if (!propDragState) return;
+      if (!propDragState.active && Math.hypot(e.clientX - propDragState.startX, e.clientY - propDragState.startY) > 10) {
+        propDragState.active = true;
+        window.__justDraggedProp = true;
+        document.getElementById('drag-ghost-emoji').textContent = '🏠';
+        document.getElementById('drag-ghost-name').textContent = propDragState.prop.name + ' (' + fmtMoney(propDragState.prop.price) + ')';
+        document.getElementById('drag-ghost').classList.remove('hidden');
+        document.getElementById('drag-svg').classList.remove('hidden');
+        document.querySelectorAll('#players-grid .drop-zone').forEach(el => el.classList.add('drop-target-active'));
+      }
+      if (!propDragState.active) return;
+
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = (e.clientY - 18) + 'px';
+
+      const midX = (propDragState.originX + e.clientX) / 2;
+      const midY = Math.min(propDragState.originY, e.clientY) - 42;
+      document.getElementById('drag-line').setAttribute('d', 'M ' + propDragState.originX + ' ' + propDragState.originY + ' Q ' + midX + ' ' + midY + ' ' + e.clientX + ' ' + e.clientY);
+      document.getElementById('drag-origin-dot').setAttribute('cx', propDragState.originX);
+      document.getElementById('drag-origin-dot').setAttribute('cy', propDragState.originY);
+
+      const ps = state.properties[propDragState.propId];
+      const rentInfo = ps.ownerId ? calculateRentInfo(propDragState.propId) : null;
+      let matched = null;
+      document.querySelectorAll('#players-grid .drop-zone').forEach(el => {
+        const id = el.dataset.dropId;
+        if (!getPlayerById(id)) return;
+        const r = el.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        el.classList.toggle('drop-target-hover', inside);
+        const badge = el.querySelector('.drop-badge');
+        if (badge) {
+          if (!ps.ownerId) badge.textContent = 'Buy ' + fmtMoney(propDragState.prop.price);
+          else if (ps.ownerId === id) badge.textContent = 'Manage';
+          else if (rentInfo.isMortgaged) badge.textContent = 'Mortgaged';
+          else if (rentInfo.isUtility) badge.textContent = rentInfo.utilityMultiplier + '× Dice';
+          else badge.textContent = 'Rent ' + fmtMoney(rentInfo.amount);
+          badge.classList.toggle('hidden', !inside);
+        }
+        if (inside) matched = id;
+      });
+      propDragState.targetPlayerId = matched;
+    }
+
+    function onPropDragEnd() {
+      window.removeEventListener('pointermove', onPropDragMove);
+      window.removeEventListener('pointerup', onPropDragEnd);
+      window.removeEventListener('pointercancel', onPropDragEnd);
+      if (!propDragState) return;
+      const active = propDragState.active;
+      const propId = propDragState.propId;
+      const prop = propDragState.prop;
+      const targetPlayerId = propDragState.targetPlayerId;
+      propDragState = null;
+
+      document.getElementById('drag-ghost').classList.add('hidden');
+      document.getElementById('drag-svg').classList.add('hidden');
+      document.querySelectorAll('#players-grid .drop-zone').forEach(el => {
+        el.classList.remove('drop-target-active', 'drop-target-hover');
+        const badge = el.querySelector('.drop-badge');
+        if (badge) badge.classList.add('hidden');
+      });
+
+      if (active && targetPlayerId) {
+        const ps = state.properties[propId];
+        const target = getPlayerById(targetPlayerId);
+        if (!target) return;
+        if (!ps.ownerId) {
+          const snap = createSnapshot();
+          state.properties[propId] = { ownerId: targetPlayerId, mortgaged: false, houses: 0, landings: ps.landings || 0, totalRentEarned: ps.totalRentEarned || 0 };
+          target.cash -= prop.price;
+          pushHistory(target.emoji + ' ' + target.name + ' bought ' + prop.name + ' (' + fmtMoney(prop.price) + ')', snap);
+          renderAll();
+          pulseCard(targetPlayerId);
+          showToast(target.name + ' bought ' + prop.name, target.cash < 0 ? 'amber' : 'emerald');
+        } else if (ps.ownerId === targetPlayerId) {
+          openPropertyManageModal(propId);
+        } else {
+          const rentInfo = calculateRentInfo(propId);
+          openPayModal({
+            fromId: targetPlayerId,
+            toId: ps.ownerId,
+            mode: 'single',
+            amount: rentInfo.isUtility ? '' : String(rentInfo.amount),
+            memo: 'Rent: ' + prop.name,
+            propId: prop.id,
+            rentMeta: rentInfo,
+          });
+        }
+      }
+      setTimeout(() => { window.__justDraggedProp = false; }, 60);
+    }
+
+    /* ===================== PAY NUMBER PAD MODAL ===================== */
+    function openPayModal(opts) {
+      const cfg = opts || {};
+      const fromId = cfg.fromId || 'bank';
+      const mode = cfg.mode || 'single';
+      const defaultPlayer = state.players[0] ? state.players[0].id : 'bank';
+      const toId = cfg.toId || (fromId === 'bank' ? defaultPlayer : 'bank');
+      const anchor = (fromId === 'bank' || fromId === 'freeparking') ? toId : fromId;
+      padState = {
+        mode: mode,
+        fromId: fromId,
+        toId: toId,
+        amount: cfg.amount !== undefined && cfg.amount !== null ? String(cfg.amount) : '',
+        memo: cfg.memo || '',
+        propId: cfg.propId || null,
+        rentMeta: cfg.rentMeta || null,
+        includedIds: state.players.map(p => p.id).filter(id => id !== anchor),
+      };
+      renderPayModal();
+    }
+
+    function setPadMode(mode) {
+      padState.mode = mode;
+      const anchor = (padState.fromId === 'bank' || padState.fromId === 'freeparking') ? (padState.toId || (state.players[0] ? state.players[0].id : '')) : padState.fromId;
+      if (mode !== 'single') {
+        padState.fromId = anchor;
+        padState.includedIds = state.players.map(p => p.id).filter(id => id !== anchor);
+      }
+      renderPayModal();
+    }
+
+    function swapPadParties() {
+      const t = padState.fromId;
+      padState.fromId = padState.toId;
+      padState.toId = t;
+      renderPayModal();
+    }
+
+    function togglePadIncluded(pid) {
+      const idx = padState.includedIds.indexOf(pid);
+      if (idx >= 0) padState.includedIds.splice(idx, 1);
+      else padState.includedIds.push(pid);
+      renderPayModal();
+    }
+
+    function padDigit(d) {
+      if (d === 'C') padState.amount = '';
+      else if (d === 'B') padState.amount = padState.amount.slice(0, -1);
+      else if (padState.amount.length < 7) padState.amount += d;
+      renderPayModal();
+    }
+
+    function padQuickVal(v) {
+      padState.amount = String(v);
+      renderPayModal();
+    }
+
+    function setPadMemo(m) {
+      padState.memo = padState.memo === m ? '' : m;
+      renderPayModal();
+    }
+
+    function applyUtilityDiceRoll(dice) {
+      if (!padState.rentMeta || !padState.rentMeta.isUtility) return;
+      padState.amount = String(dice * padState.rentMeta.utilityMultiplier);
+      renderPayModal();
+    }
+
+    function renderPayModal() {
+      const amtNum = Number(padState.amount) || 0;
+      const opts = [
+        '<option value="bank">🏦 Bank</option>',
+        ...(state.settings.freeParkingEnabled ? ['<option value="freeparking">🅿️ Free Parking</option>'] : []),
+        ...state.players.map(p => '<option value="' + p.id + '">' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
+      ].join('');
+      const fromBank = padState.fromId === 'bank' || padState.fromId === 'freeparking';
+      const memos = fromBank ? ['Chance', 'Comm Chest', 'GO', 'Dividend', 'Refund'] : ['Rent', 'Tax', 'Trade', 'Fine', 'Chance', 'Comm Chest'];
+      const chips = [20, 50, 100, 200, 500, 1000];
+
+      let rentBanner = '';
+      if (padState.propId && padState.rentMeta) {
+        if (padState.rentMeta.isMortgaged) {
+          rentBanner = '<div class="rounded-xl bg-amber-100 border border-amber-400 text-amber-950 px-3 py-2 text-xs font-bold flex items-center gap-2"><span>⚠️</span><span>Property is mortgaged — no rent is due!</span></div>';
+        } else if (padState.rentMeta.isUtility) {
+          const mult = padState.rentMeta.utilityMultiplier;
+          const diceBtns = [2,3,4,5,6,7,8,9,10,11,12].map(d => '<button type="button" onclick="applyUtilityDiceRoll(' + d + ')" class="py-1 rounded-lg bg-white hover:bg-blue-600 hover:text-white border border-blue-300 text-blue-900 text-[10px] font-bold transition">' + d + '</button>').join('');
+          rentBanner = '<div class="rounded-xl bg-blue-50 border border-blue-200 p-2.5 space-y-1.5">'
+            + '<div class="flex items-center justify-between text-[11px] font-bold text-blue-900"><span>🎲 Utility Rent (' + mult + '× dice)</span><span class="text-blue-700">' + escapeHtml(padState.memo) + '</span></div>'
+            + '<div class="grid grid-cols-6 gap-1">' + diceBtns + '</div></div>';
+        } else {
+          rentBanner = '<div class="rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 px-3 py-1.5 text-[11px] font-bold flex items-center justify-between"><span>🏠 ' + escapeHtml(padState.rentMeta.note) + '</span><span>' + fmtMoney(padState.rentMeta.amount) + '</span></div>';
+        }
+      }
+
+      let multiSection = '';
+      if (padState.mode !== 'single') {
+        const others = state.players.filter(p => p.id !== padState.fromId);
+        const selCount = padState.includedIds.length;
+        const total = selCount * amtNum;
+        const pills = others.map(p => {
+          const inc = padState.includedIds.includes(p.id);
+          return '<button type="button" onclick="togglePadIncluded(\'' + p.id + '\')" class="px-2 py-1 rounded-full text-[11px] font-bold border transition ' + (inc ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-300') + '">' + p.emoji + ' ' + escapeHtml(p.name) + '</button>';
+        }).join('');
+        multiSection = '<div class="bg-cream-100 border border-slate-200 rounded-xl p-2.5 space-y-2">'
+          + '<div class="flex flex-wrap gap-1.5">' + pills + '</div>'
+          + '<div class="text-[11px] font-bold text-slate-700 text-center">' + selCount + ' players × ' + fmtMoney(amtNum) + ' = ' + fmtMoney(total) + ' total</div></div>';
+      }
+
+      const toSelectHtml = padState.mode === 'single'
+        ? '<button type="button" onclick="swapPadParties()" class="w-8 h-8 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 shrink-0">⇄</button><select id="pad-to-select" onchange="padState.toId=this.value" class="flex-1 rounded-xl bg-cream-100 border border-slate-300 px-2 py-1.5 text-xs font-bold">' + opts + '</select>'
+        : '';
+
+      const keypadHtml = ['1','2','3','4','5','6','7','8','9','C','0','B'].map(k =>
+        '<button type="button" onclick="padDigit(\'' + k + '\')" class="py-2 rounded-xl bg-cream-100 hover:bg-cream-200 border border-slate-300 font-display font-bold text-base text-slate-800 active:scale-95 transition">' + (k === 'B' ? '⌫' : k) + '</button>'
+      ).join('');
+
+      const confirmLabel = (padState.rentMeta && padState.rentMeta.isMortgaged && amtNum === 0) ? 'Log Visit (No Rent)' : ('Confirm ' + fmtMoney(amtNum));
+
+      openModal(
+        '<div class="px-4 py-3 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">Transfer Money</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button>'
+        + '</div>'
+        + '<div class="p-3.5 space-y-2.5">'
+        + '<div class="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-xl">'
+        + '<button type="button" onclick="setPadMode(\'single\')" class="py-1 rounded-lg text-[11px] font-bold ' + (padState.mode === 'single' ? 'bg-white text-slate-900 shadow' : 'text-slate-600') + '">Single</button>'
+        + '<button type="button" onclick="setPadMode(\'payall\')" class="py-1 rounded-lg text-[11px] font-bold ' + (padState.mode === 'payall' ? 'bg-white text-slate-900 shadow' : 'text-slate-600') + '">Pay All</button>'
+        + '<button type="button" onclick="setPadMode(\'collectall\')" class="py-1 rounded-lg text-[11px] font-bold ' + (padState.mode === 'collectall' ? 'bg-white text-slate-900 shadow' : 'text-slate-600') + '">Collect All</button>'
+        + '</div>'
+        + '<div class="flex items-center gap-1.5">'
+        + '<select id="pad-from-select" onchange="padState.fromId=this.value; renderPayModal()" class="flex-1 rounded-xl bg-cream-100 border border-slate-300 px-2 py-1.5 text-xs font-bold">' + opts + '</select>'
+        + toSelectHtml + '</div>'
+        + rentBanner + multiSection
+        + '<div class="rounded-xl bg-slate-900 text-cream-50 px-3 py-2 text-right font-display font-bold text-2xl tabular-nums">' + getCurrentEdition().currency + amtNum.toLocaleString() + '</div>'
+        + '<div class="grid grid-cols-6 gap-1">' + chips.map(c => '<button type="button" onclick="padQuickVal(' + c + ')" class="py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">' + (c === 1000 ? '1k' : c) + '</button>').join('') + '</div>'
+        + '<div class="grid grid-cols-3 gap-1.5">' + keypadHtml + '</div>'
+        + '<div class="flex flex-wrap gap-1">' + memos.map(m => '<button type="button" onclick="setPadMemo(\'' + m + '\')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (padState.memo === m ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300') + '">' + m + '</button>').join('') + '</div>'
+        + '<button type="button" onclick="confirmPadPayment()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold text-sm shadow">' + confirmLabel + '</button>'
+        + '</div>'
+      );
+
+      const fromSel = document.getElementById('pad-from-select');
+      if (fromSel) fromSel.value = padState.fromId;
+      const toSel = document.getElementById('pad-to-select');
+      if (toSel) toSel.value = padState.toId;
+    }
+
+    function confirmPadPayment() {
+      const amt = Number(padState.amount) || 0;
+      const allowZeroMortgaged = padState.propId && padState.rentMeta && padState.rentMeta.isMortgaged && amt === 0;
+      if (amt <= 0 && !allowZeroMortgaged) { showToast('Enter an amount greater than 0', 'amber'); return; }
+      const snap = createSnapshot();
+      const memoTxt = padState.memo ? (' [' + padState.memo + ']') : '';
+      const pulsed = [];
+
+      if (padState.mode === 'single') {
+        if (padState.fromId === padState.toId) { showToast('Pick different sender and receiver', 'amber'); return; }
+        adjustParticipant(padState.fromId, -amt);
+        adjustParticipant(padState.toId, amt);
+        if (padState.propId && state.properties[padState.propId]) {
+          state.properties[padState.propId].landings = (state.properties[padState.propId].landings || 0) + 1;
+          state.properties[padState.propId].totalRentEarned = (state.properties[padState.propId].totalRentEarned || 0) + amt;
+        }
+        pulsed.push(padState.toId);
+        pushHistory(getParticipantLabel(padState.fromId) + ' → ' + getParticipantLabel(padState.toId) + ': ' + fmtMoney(amt) + memoTxt, snap);
+      } else if (padState.mode === 'payall') {
+        const targets = padState.includedIds.filter(id => id !== padState.fromId);
+        if (!targets.length) { showToast('Select at least 1 player', 'amber'); return; }
+        adjustParticipant(padState.fromId, -(amt * targets.length));
+        targets.forEach(id => { adjustParticipant(id, amt); pulsed.push(id); });
+        pushHistory(getParticipantLabel(padState.fromId) + ' paid ' + fmtMoney(amt) + ' each to ' + targets.length + ' players' + memoTxt, snap);
+      } else {
+        const targets = padState.includedIds.filter(id => id !== padState.fromId);
+        if (!targets.length) { showToast('Select at least 1 player', 'amber'); return; }
+        targets.forEach(id => adjustParticipant(id, -amt));
+        adjustParticipant(padState.fromId, amt * targets.length);
+        pulsed.push(padState.fromId);
+        pushHistory(getParticipantLabel(padState.fromId) + ' collected ' + fmtMoney(amt) + ' each from ' + targets.length + ' players' + memoTxt, snap);
+      }
+
+      closeModal();
+      renderAll();
+      pulsed.forEach(id => pulseCard(id));
+      showToast('Payment complete', 'emerald');
+    }
+
+    function adjustParticipant(id, delta) {
+      if (id === 'bank') return;
+      if (id === 'freeparking') { state.settings.freeParkingPot = Math.max(0, (state.settings.freeParkingPot || 0) + delta); return; }
+      const p = getPlayerById(id);
+      if (p) p.cash += delta;
+    }
+
+    /* ===================== CARDS QUICK-ACTION MODAL ===================== */
+    function openCardActionsModal() {
+      const p0 = state.players[0] ? state.players[0].id : 'bank';
+      openModal(
+        '<div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-felt-950 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">🎴 Cards &amp; Quick Payouts</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button>'
+        + '</div>'
+        + '<div class="p-4 grid grid-cols-1 gap-2">'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'bank\', toId:\'' + p0 + '\', mode:\'single\', amount:\'200\', memo:\'GO\' })" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-left hover:bg-emerald-100">'
+        + '<div class="font-bold text-sm text-emerald-900">➡️ Pass GO (+' + fmtMoney(200) + ')</div>'
+        + '<div class="text-xs text-emerald-700">Bank pays a player ' + fmtMoney(200) + '</div></button>'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'bank\', toId:\'' + p0 + '\', mode:\'single\', memo:\'Chance\' })" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-left hover:bg-amber-100">'
+        + '<div class="font-bold text-sm text-amber-900">🏦 Bank Payout (Chance / Dividend)</div>'
+        + '<div class="text-xs text-amber-700">Enter any payout from Bank to a player</div></button>'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', mode:\'collectall\', amount:\'50\', memo:\'Comm Chest\' })" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-left hover:bg-blue-100">'
+        + '<div class="font-bold text-sm text-blue-900">💰 Collect All (Birthday / Comm Chest)</div>'
+        + '<div class="text-xs text-blue-700">One player collects from everyone else</div></button>'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', mode:\'payall\', amount:\'50\', memo:\'Chance\' })" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-left hover:bg-rose-100">'
+        + '<div class="font-bold text-sm text-rose-900">💸 Pay All (Chairman of the Board)</div>'
+        + '<div class="text-xs text-rose-700">One player pays everyone else</div></button>'
+        + '</div>'
+      );
+    }
+
+    /* ===================== PROPERTY MANAGEMENT MODAL ===================== */
+    function openPropertyManageModal(propId) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      if (!prop || !ps) return;
+      const meta = COLOR_META[prop.group];
+      const owner = ps.ownerId ? getPlayerById(ps.ownerId) : null;
+      const isStreet = prop.houseCost > 0;
+      const unmortCost = Math.round(prop.mortgage * 1.1);
+      const selectedVal = ps.ownerId || 'bank';
+
+      const ownerOpts = [
+        '<option value="bank"' + (selectedVal === 'bank' ? ' selected' : '') + '>🏦 Bank (Unowned)</option>',
+        ...state.players.map(p => '<option value="' + p.id + '"' + (selectedVal === p.id ? ' selected' : '') + '>' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
+      ].join('');
+
+      let rentHtml = '';
+      if (isStreet) {
+        rentHtml = '<div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">Base</div><div class="font-bold">' + fmtMoney(prop.rents[0]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">1 House</div><div class="font-bold">' + fmtMoney(prop.rents[1]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">2 Houses</div><div class="font-bold">' + fmtMoney(prop.rents[2]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">3 Houses</div><div class="font-bold">' + fmtMoney(prop.rents[3]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">4 Houses</div><div class="font-bold">' + fmtMoney(prop.rents[4]) + '</div></div>'
+          + '<div class="rounded-lg bg-red-50 border border-red-200 p-1.5"><div class="text-red-600 font-semibold">Hotel</div><div class="font-bold text-red-700">' + fmtMoney(prop.rents[5]) + '</div></div>'
+          + '</div>';
+      } else if (prop.group === 'railroad') {
+        rentHtml = '<div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">1</div><div class="font-bold">' + fmtMoney(prop.rents[0]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">2</div><div class="font-bold">' + fmtMoney(prop.rents[1]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">3</div><div class="font-bold">' + fmtMoney(prop.rents[2]) + '</div></div>'
+          + '<div class="rounded-lg bg-cream-100 p-1.5"><div class="text-slate-500">4</div><div class="font-bold">' + fmtMoney(prop.rents[3]) + '</div></div>'
+          + '</div>';
+      } else {
+        rentHtml = '<div class="text-xs text-slate-600 bg-cream-100 rounded-lg p-2 text-center">Rent is 4× dice roll (1 owned) or 10× dice roll (2 owned).</div>';
+      }
+
+      let ownerControls = '';
+      if (owner) {
+        const mortBtn = ps.mortgaged
+          ? 'Unmortgage (-' + fmtMoney(unmortCost) + ')'
+          : 'Mortgage (+' + fmtMoney(prop.mortgage) + ')';
+        ownerControls = '<div class="grid grid-cols-2 gap-2">'
+          + '<button type="button" onclick="toggleMortgage(\'' + prop.id + '\')" class="py-2 px-2 rounded-xl border text-xs font-bold ' + (ps.mortgaged ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-800') + '">' + mortBtn + '</button>'
+          + '<button type="button" onclick="returnPropertyToBank(\'' + prop.id + '\')" class="py-2 px-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">Return to Bank</button>'
+          + '</div>';
+        if (isStreet) {
+          const bldgLabel = ps.houses === 5 ? '🏨 Hotel' : (ps.houses + ' 🏠');
+          ownerControls += '<div class="flex items-center justify-between bg-slate-100 rounded-xl px-3 py-2 border border-slate-200">'
+            + '<div><div class="text-xs font-bold text-slate-800">Buildings</div><div class="text-[10px] text-slate-500">Cost: ' + fmtMoney(prop.houseCost) + ' each</div></div>'
+            + '<div class="flex items-center gap-2">'
+            + '<button type="button" onclick="adjustHouses(\'' + prop.id + '\', -1)" ' + (ps.houses <= 0 ? 'disabled' : '') + ' class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold">−</button>'
+            + '<span class="w-12 text-center text-xs font-bold">' + bldgLabel + '</span>'
+            + '<button type="button" onclick="adjustHouses(\'' + prop.id + '\', 1)" ' + (ps.houses >= 5 || ps.mortgaged ? 'disabled' : '') + ' class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold">+</button>'
+            + '</div></div>';
+        }
+      }
+
+      openModal(
+        '<div class="px-5 py-3 flex items-center justify-between" style="background-color:' + meta.bg + '; color:' + meta.text + '">'
+        + '<div><div class="text-[10px] font-bold uppercase tracking-wider opacity-85">' + getGroupLabel(prop.group) + '</div>'
+        + '<h3 class="font-display font-bold text-lg leading-tight">' + escapeHtml(prop.name) + '</h3></div>'
+        + '<div class="text-right"><div class="font-display font-bold text-lg tabular-nums">' + fmtMoney(prop.price) + '</div>'
+        + '<div class="text-[10px] opacity-85">Mort: ' + fmtMoney(prop.mortgage) + '</div></div></div>'
+        + '<div class="p-4 space-y-3">'
+        + '<div class="space-y-1.5">'
+        + '<label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Owner</label>'
+        + '<div class="flex gap-2">'
+        + '<select id="pm-owner" class="flex-1 rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold">' + ownerOpts + '</select>'
+        + '<button type="button" onclick="applyPropertyOwnerChange(\'' + prop.id + '\')" class="px-3 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs shrink-0">Apply</button>'
+        + '</div>'
+        + '<label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">'
+        + '<input id="pm-charge-price" type="checkbox" checked class="accent-emerald-600">'
+        + '<span>Charge purchase price (' + fmtMoney(prop.price) + ') from Bank</span></label></div>'
+        + ownerControls
+        + '<div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Rent Schedule</div>' + rentHtml + '</div>'
+        + '<button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">Close</button>'
+        + '</div>'
+      );
+    }
+
+    function applyPropertyOwnerChange(propId) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      const next = document.getElementById('pm-owner') ? document.getElementById('pm-owner').value : null;
+      const charge = document.getElementById('pm-charge-price') ? document.getElementById('pm-charge-price').checked : false;
+      if (!prop || !ps || !next) return;
+      const snap = createSnapshot();
+      const wasBank = !ps.ownerId;
+      ps.ownerId = next === 'bank' ? null : next;
+      if (next === 'bank') { ps.houses = 0; ps.mortgaged = false; }
+      else if (wasBank && charge) {
+        const p = getPlayerById(next);
+        if (p) p.cash -= prop.price;
+      }
+      pushHistory(prop.name + ' assigned to ' + getParticipantLabel(next), snap);
+      renderAll();
+      openPropertyManageModal(propId);
+    }
+
+    function toggleMortgage(propId) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      const owner = ps && ps.ownerId ? getPlayerById(ps.ownerId) : null;
+      if (!prop || !ps || !owner) return;
+      const snap = createSnapshot();
+      if (!ps.mortgaged) {
+        ps.mortgaged = true;
+        owner.cash += prop.mortgage;
+        pushHistory(owner.emoji + ' ' + owner.name + ' mortgaged ' + prop.name + ' (+' + fmtMoney(prop.mortgage) + ')', snap);
+      } else {
+        const cost = Math.round(prop.mortgage * 1.1);
+        ps.mortgaged = false;
+        owner.cash -= cost;
+        pushHistory(owner.emoji + ' ' + owner.name + ' unmortgaged ' + prop.name + ' (-' + fmtMoney(cost) + ')', snap);
+      }
+      renderAll();
+      openPropertyManageModal(propId);
+    }
+
+    function adjustHouses(propId, delta) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      const owner = ps && ps.ownerId ? getPlayerById(ps.ownerId) : null;
+      if (!prop || !ps || !owner || prop.houseCost <= 0) return;
+      const next = ps.houses + delta;
+      if (next < 0 || next > 5) return;
+      const snap = createSnapshot();
+      ps.houses = next;
+      if (delta > 0) owner.cash -= prop.houseCost;
+      else owner.cash += Math.round(prop.houseCost / 2);
+      pushHistory(owner.emoji + ' ' + owner.name + ' ' + (delta > 0 ? 'built on ' : 'sold building on ') + prop.name + ' (' + (next === 5 ? 'Hotel' : (next + ' houses')) + ')', snap);
+      renderAll();
+      openPropertyManageModal(propId);
+    }
+
+    function returnPropertyToBank(propId) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      if (!prop || !ps) return;
+      const snap = createSnapshot();
+      ps.ownerId = null;
+      ps.houses = 0;
+      ps.mortgaged = false;
+      pushHistory(prop.name + ' returned to Bank', snap);
+      closeModal();
+      renderAll();
+    }
+
+    /* ===================== TIMER & WINNER LEADERBOARD ===================== */
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    function renderTimer() {
+      const d = document.getElementById('timer-display');
+      const playIcon = document.getElementById('timer-icon-play');
+      const pauseIcon = document.getElementById('timer-icon-pause');
+      const banner = document.getElementById('times-up-banner');
+      if (d) d.textContent = formatTimer(state.settings.timerSecondsLeft);
+      if (playIcon && pauseIcon) {
+        playIcon.classList.toggle('hidden', !!state.settings.timerRunning);
+        pauseIcon.classList.toggle('hidden', !state.settings.timerRunning);
+      }
+      if (banner) banner.classList.toggle('hidden', state.settings.timerSecondsLeft > 0);
+    }
+
+    function toggleGameTimer() {
+      if (state.settings.timerRunning) {
+        state.settings.timerRunning = false;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      } else {
+        if (state.settings.timerSecondsLeft <= 0) state.settings.timerSecondsLeft = 3600;
+        state.settings.timerRunning = true;
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (state.settings.timerSecondsLeft > 0) {
+            state.settings.timerSecondsLeft--;
+            if (state.settings.timerSecondsLeft === 0) {
+              state.settings.timerRunning = false;
+              clearInterval(timerInterval);
+              timerInterval = null;
+              showToast("Time's Up! Calculate the winner!", 'amber');
+            }
+            saveState();
+            renderTimer();
+          }
+        }, 1000);
+      }
+      saveState();
+      renderTimer();
+    }
+
+    function extendGameTimer(min) {
+      state.settings.timerSecondsLeft = Math.max(0, state.settings.timerSecondsLeft) + min * 60;
+      saveState();
+      renderTimer();
+      showToast('Added +' + min + ' min to timer', 'emerald');
+    }
+
+    function resetGameTimer() {
+      state.settings.timerRunning = false;
+      state.settings.timerSecondsLeft = 3600;
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      saveState();
+      renderTimer();
+      showToast('Timer reset to 60:00', 'emerald');
+    }
+
+    function openCalculateWinnerModal() {
+      const rankings = state.players.map(p => ({ p: p, a: calcPlayerAssets(p.id) }))
+        .sort((x, y) => y.a.total - x.a.total);
+      const rows = rankings.map((r, i) => {
+        const isWinner = i === 0;
+        return '<div class="p-3 rounded-xl border flex items-center justify-between gap-2 ' + (isWinner ? 'bg-amber-50 border-amber-400 shadow' : 'bg-white border-slate-200') + '">'
+          + '<div class="flex items-center gap-2.5 min-w-0">'
+          + '<span class="w-6 text-center font-display font-bold ' + (isWinner ? 'text-lg' : 'text-xs text-slate-500') + '">' + (isWinner ? '👑' : ('#' + (i + 1))) + '</span>'
+          + '<span class="text-xl">' + r.p.emoji + '</span>'
+          + '<div class="min-w-0"><div class="font-display font-bold text-sm text-slate-900 truncate">' + escapeHtml(r.p.name) + '</div>'
+          + '<div class="text-[10px] text-slate-500 tabular-nums">Cash ' + fmtMoney(r.a.cash) + ' · Props ' + fmtMoney(r.a.propValue) + ' · Bldg ' + fmtMoney(r.a.buildingValue) + '</div></div></div>'
+          + '<div class="font-display font-bold text-base tabular-nums text-felt-900 shrink-0">' + fmtMoney(r.a.total) + '</div></div>';
+      }).join('');
+
+      openModal(
+        '<div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-felt-950 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">🏆 Final Asset Leaderboard</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2">' + rows
+        + '<div class="pt-2 flex gap-2">'
+        + '<button type="button" onclick="executeResetKeepPlayers()" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">New Game (Keep Players)</button>'
+        + '<button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Close</button>'
+        + '</div></div>'
+      );
+    }
+
+    /* ===================== ANALYTICS & PROPERTY HEAT MAP ===================== */
+    function setHeatmapMode(mode) {
+      currentHeatmapMode = mode;
+      renderAnalytics();
+    }
+
+    const BOARD_LAYOUT_40 = [
+      // Bottom row: GO (bottom-right) -> Jail (bottom-left)
+      { type: 'corner', row: 11, col: 11, label: 'GO',   icon: '🏁', bg: 'bg-emerald-100 text-emerald-950 border-emerald-400' },
+      { type: 'prop',   row: 11, col: 10, id: 'p1' },
+      { type: 'event',  row: 11, col: 9,  label: 'CC',   icon: '📦', bg: 'bg-sky-50 text-sky-900 border-sky-200' },
+      { type: 'prop',   row: 11, col: 8,  id: 'p2' },
+      { type: 'event',  row: 11, col: 7,  label: 'Tax',  icon: '💸', bg: 'bg-amber-50 text-amber-900 border-amber-200' },
+      { type: 'prop',   row: 11, col: 6,  id: 'r1' },
+      { type: 'prop',   row: 11, col: 5,  id: 'p3' },
+      { type: 'event',  row: 11, col: 4,  label: '?',    icon: '❓', bg: 'bg-orange-50 text-orange-900 border-orange-200' },
+      { type: 'prop',   row: 11, col: 3,  id: 'p4' },
+      { type: 'prop',   row: 11, col: 2,  id: 'p5' },
+      { type: 'corner', row: 11, col: 1,  label: 'Jail', icon: '🔒', bg: 'bg-orange-100 text-orange-950 border-orange-400' },
+      // Left column: bottom -> top (Pink & Orange)
+      { type: 'prop',   row: 10, col: 1,  id: 'p6' },
+      { type: 'prop',   row: 9,  col: 1,  id: 'u1' },
+      { type: 'prop',   row: 8,  col: 1,  id: 'p7' },
+      { type: 'prop',   row: 7,  col: 1,  id: 'p8' },
+      { type: 'prop',   row: 6,  col: 1,  id: 'r2' },
+      { type: 'prop',   row: 5,  col: 1,  id: 'p9' },
+      { type: 'event',  row: 4,  col: 1,  label: 'CC',   icon: '📦', bg: 'bg-sky-50 text-sky-900 border-sky-200' },
+      { type: 'prop',   row: 3,  col: 1,  id: 'p10' },
+      { type: 'prop',   row: 2,  col: 1,  id: 'p11' },
+      // Top row: Free Parking (top-left) -> Go to Jail (top-right)
+      { type: 'corner', row: 1,  col: 1,  label: 'Free', icon: '🅿️', bg: 'bg-amber-100 text-amber-950 border-amber-400' },
+      { type: 'prop',   row: 1,  col: 2,  id: 'p12' },
+      { type: 'event',  row: 1,  col: 3,  label: '?',    icon: '❓', bg: 'bg-orange-50 text-orange-900 border-orange-200' },
+      { type: 'prop',   row: 1,  col: 4,  id: 'p13' },
+      { type: 'prop',   row: 1,  col: 5,  id: 'p14' },
+      { type: 'prop',   row: 1,  col: 6,  id: 'r3' },
+      { type: 'prop',   row: 1,  col: 7,  id: 'p15' },
+      { type: 'prop',   row: 1,  col: 8,  id: 'p16' },
+      { type: 'prop',   row: 1,  col: 9,  id: 'u2' },
+      { type: 'prop',   row: 1,  col: 10, id: 'p17' },
+      { type: 'corner', row: 1,  col: 11, label: 'GTJ',  icon: '👮', bg: 'bg-rose-100 text-rose-950 border-rose-400' },
+      // Right column: top -> bottom (Green & Dark Blue)
+      { type: 'prop',   row: 2,  col: 11, id: 'p18' },
+      { type: 'prop',   row: 3,  col: 11, id: 'p19' },
+      { type: 'event',  row: 4,  col: 11, label: 'CC',   icon: '📦', bg: 'bg-sky-50 text-sky-900 border-sky-200' },
+      { type: 'prop',   row: 5,  col: 11, id: 'p20' },
+      { type: 'prop',   row: 6,  col: 11, id: 'r4' },
+      { type: 'event',  row: 7,  col: 11, label: '?',    icon: '❓', bg: 'bg-orange-50 text-orange-900 border-orange-200' },
+      { type: 'prop',   row: 8,  col: 11, id: 'p21' },
+      { type: 'event',  row: 9,  col: 11, label: 'Tax',  icon: '💎', bg: 'bg-amber-50 text-amber-900 border-amber-200' },
+      { type: 'prop',   row: 10, col: 11, id: 'p22' },
+    ];
+
+    function shortPropName(name) {
+      return name
+        .replace(/ Road$/i, ' Rd')
+        .replace(/ Street$/i, ' St')
+        .replace(/ Place$/i, ' Pl')
+        .replace(/ Drive$/i, ' Dr')
+        .replace(/ Quay$/i, ' Qy')
+        .replace(/ Ave$/i, '')
+        .replace(/ Railroad$/i, ' RR')
+        .replace(/ Company$/i, ' Co')
+        .slice(0, 7);
+    }
+
+    function renderAnalytics() {
+      const summaryEl = document.getElementById('analytics-summary');
+      const boardEl = document.getElementById('analytics-board');
+      const hotListEl = document.getElementById('analytics-hot-list');
+      const coldListEl = document.getElementById('analytics-cold-list');
+      const unboughtEl = document.getElementById('analytics-unbought-list');
+      const unboughtBadgeEl = document.getElementById('analytics-unbought-badge');
+      const colorBarsEl = document.getElementById('analytics-color-bars');
+      if (!summaryEl || !boardEl) return;
+
+      const rentBtn = document.getElementById('hm-mode-rent');
+      const landBtn = document.getElementById('hm-mode-landings');
+      if (rentBtn && landBtn) {
+        rentBtn.className = currentHeatmapMode === 'rent' ? 'px-2.5 py-1 rounded-md text-[10px] font-bold transition bg-amber-400 text-felt-950 shadow' : 'px-2.5 py-1 rounded-md text-[10px] font-bold transition text-emerald-200 hover:text-white';
+        landBtn.className = currentHeatmapMode === 'landings' ? 'px-2.5 py-1 rounded-md text-[10px] font-bold transition bg-amber-400 text-felt-950 shadow' : 'px-2.5 py-1 rounded-md text-[10px] font-bold transition text-emerald-200 hover:text-white';
+      }
+
+      const props = getActiveProperties().map(p => {
+        const ps = state.properties[p.id] || { ownerId: null, landings: 0, totalRentEarned: 0 };
+        return { prop: p, ps: ps, landings: ps.landings || 0, earned: ps.totalRentEarned || 0 };
+      });
+      const propById = {};
+      props.forEach(x => { propById[x.prop.id] = x; });
+
+      const totalRent = props.reduce((s, x) => s + x.earned, 0);
+      const totalLandings = props.reduce((s, x) => s + x.landings, 0);
+      const ownedProps = props.filter(x => !!x.ps.ownerId);
+      const unboughtProps = props.filter(x => !x.ps.ownerId);
+      const hotProp = ownedProps.slice().sort((a, b) => b.earned - a.earned || b.landings - a.landings)[0];
+
+      summaryEl.innerHTML =
+        '<div class="rounded-xl bg-cream-50 text-slate-900 p-2.5 shadow border border-cream-200">'
+        + '<div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Total Rent Paid</div>'
+        + '<div class="font-display font-bold text-lg text-felt-900 tabular-nums leading-tight mt-0.5">' + fmtMoney(totalRent) + '</div></div>'
+        + '<div class="rounded-xl bg-cream-50 text-slate-900 p-2.5 shadow border border-cream-200">'
+        + '<div class="text-[9px] font-bold uppercase tracking-wider text-blue-600">Total Landings</div>'
+        + '<div class="font-display font-bold text-lg text-slate-900 tabular-nums leading-tight mt-0.5">' + totalLandings + '</div></div>'
+        + '<div class="rounded-xl bg-cream-50 text-slate-900 p-2.5 shadow border border-cream-200">'
+        + '<div class="text-[9px] font-bold uppercase tracking-wider text-rose-600">Hottest Property</div>'
+        + '<div class="font-display font-bold text-xs text-slate-900 truncate mt-0.5">' + (hotProp && hotProp.earned > 0 ? escapeHtml(hotProp.prop.name) : '—') + '</div>'
+        + '<div class="text-[10px] font-semibold text-rose-700 tabular-nums">' + (hotProp && hotProp.earned > 0 ? (fmtMoney(hotProp.earned) + ' · ' + hotProp.landings + ' hits') : 'No rent yet') + '</div></div>'
+        + '<div class="rounded-xl bg-cream-50 text-slate-900 p-2.5 shadow border border-cream-200">'
+        + '<div class="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Properties Bought</div>'
+        + '<div class="font-display font-bold text-lg text-emerald-700 tabular-nums leading-tight mt-0.5">' + ownedProps.length + ' / ' + props.length + '</div></div>';
+
+      // Render 11x11 Monopoly Board Perimeter Heat Map
+      const maxVal = Math.max(1, ...ownedProps.map(x => currentHeatmapMode === 'rent' ? x.earned : x.landings));
+      const tilesHtml = BOARD_LAYOUT_40.map(slot => {
+        const posStyle = 'grid-row:' + slot.row + ';grid-column:' + slot.col + ';';
+        if (slot.type === 'corner') {
+          return '<div style="' + posStyle + '" class="rounded-[4px] border flex flex-col items-center justify-center leading-none p-0.5 select-none ' + slot.bg + '">'
+            + '<span class="text-[10px] sm:text-sm leading-none">' + slot.icon + '</span>'
+            + '<span class="text-[6px] sm:text-[8px] font-extrabold uppercase mt-0.5 tracking-tight">' + slot.label + '</span></div>';
+        }
+        if (slot.type === 'event') {
+          return '<div style="' + posStyle + '" class="rounded-[4px] border flex flex-col items-center justify-center leading-none p-0.5 select-none ' + slot.bg + '">'
+            + '<span class="text-[8px] sm:text-[11px] leading-none">' + slot.icon + '</span>'
+            + '<span class="text-[6px] sm:text-[7px] font-bold mt-0.5">' + slot.label + '</span></div>';
+        }
+        const entry = propById[slot.id];
+        if (!entry) return '';
+        const p = entry.prop;
+        const ps = entry.ps;
+        const owner = ps.ownerId ? getPlayerById(ps.ownerId) : null;
+        const strip = COLOR_META[p.group] ? COLOR_META[p.group].bg : '#64748b';
+        const val = currentHeatmapMode === 'rent' ? entry.earned : entry.landings;
+        const valLabel = currentHeatmapMode === 'rent'
+          ? (val > 0 ? (getCurrentEdition().currency + val) : '0')
+          : (val + '×');
+
+        if (!owner) {
+          return '<button type="button" style="' + posStyle + '" onclick="openPropertyAnalyticsModal(\'' + p.id + '\')" title="' + escapeHtml(p.name) + ' (Unbought)" class="rounded-[4px] border border-dashed border-slate-400/70 bg-slate-200/70 text-slate-600 overflow-hidden flex flex-col justify-between text-center leading-none hover:border-emerald-400 hover:bg-slate-100 transition">'
+            + '<div class="h-[4px] sm:h-[6px] w-full shrink-0 opacity-75" style="background-color:' + strip + '"></div>'
+            + '<div class="flex-1 flex flex-col items-center justify-center px-[1px] py-[1px] min-w-0">'
+            + '<span class="text-[5px] sm:text-[7px] font-bold truncate max-w-full">' + escapeHtml(shortPropName(p.name)) + '</span>'
+            + '<span class="text-[5px] sm:text-[7px] font-semibold text-slate-500 tabular-nums mt-[1px]">' + fmtMoney(p.price) + '</span></div></button>';
+        }
+
+        const intensity = val / maxVal;
+        let heatCls = 'bg-slate-100 border-slate-300 text-slate-800';
+        if (val > 0 && intensity < 0.35) heatCls = 'bg-sky-200 border-sky-400 text-sky-950';
+        else if (intensity >= 0.35 && intensity < 0.65) heatCls = 'bg-amber-300 border-amber-500 text-amber-950';
+        else if (intensity >= 0.65 && intensity < 0.85) heatCls = 'bg-orange-400 border-orange-600 text-white';
+        else if (intensity >= 0.85) heatCls = 'bg-rose-600 border-rose-700 text-white';
+
+        return '<button type="button" style="' + posStyle + '" onclick="openPropertyAnalyticsModal(\'' + p.id + '\')" title="' + escapeHtml(p.name) + ' — ' + escapeHtml(owner.name) + '" class="relative rounded-[4px] border overflow-hidden flex flex-col justify-between text-center leading-none hover:scale-105 hover:z-20 transition shadow-sm ' + heatCls + '">'
+          + '<div class="h-[4px] sm:h-[6px] w-full shrink-0" style="background-color:' + strip + '"></div>'
+          + '<div class="flex-1 flex flex-col items-center justify-center px-[1px] py-[1px] min-w-0">'
+          + '<span class="text-[5px] sm:text-[7px] font-extrabold truncate max-w-full">' + escapeHtml(shortPropName(p.name)) + '</span>'
+          + '<span class="text-[5px] sm:text-[7px] font-bold tabular-nums mt-[1px]">' + valLabel + '</span></div>'
+          + '<span class="absolute top-[5px] right-[1px] w-[5px] h-[5px] sm:w-[7px] sm:h-[7px] rounded-full border border-white shadow" style="background-color:' + owner.color + '"></span>'
+          + '</button>';
+      }).join('');
+
+      const centerHtml =
+        '<div style="grid-row:2/11;grid-column:2/11;" class="rounded-xl bg-gradient-to-br from-felt-800 to-felt-950 border border-emerald-400/25 p-2 sm:p-4 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-3 text-cream-50 shadow-inner">'
+        + '<div class="font-display font-bold text-xs sm:text-lg tracking-wide text-amber-300 leading-tight">MONOPOLY HEAT MAP</div>'
+        + '<div class="flex items-center gap-1 bg-felt-950/70 p-0.5 rounded-lg border border-white/10">'
+        + '<button type="button" onclick="setHeatmapMode(\'rent\')" class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-bold transition ' + (currentHeatmapMode === 'rent' ? 'bg-amber-400 text-felt-950 shadow' : 'text-emerald-200 hover:text-white') + '">Rent Earned</button>'
+        + '<button type="button" onclick="setHeatmapMode(\'landings\')" class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-bold transition ' + (currentHeatmapMode === 'landings' ? 'bg-amber-400 text-felt-950 shadow' : 'text-emerald-200 hover:text-white') + '">Landings</button>'
+        + '</div>'
+        + '<div class="grid grid-cols-3 gap-1 sm:gap-2 w-full max-w-[260px]">'
+        + '<div class="rounded-lg bg-white/5 border border-white/10 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-emerald-200/80 font-bold">Rent</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + fmtMoney(totalRent) + '</div></div>'
+        + '<div class="rounded-lg bg-white/5 border border-white/10 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-emerald-200/80 font-bold">Hits</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + totalLandings + '</div></div>'
+        + '<div class="rounded-lg bg-white/5 border border-white/10 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-emerald-200/80 font-bold">Bought</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + ownedProps.length + '/' + props.length + '</div></div>'
+        + '</div>'
+        + '<div class="w-full max-w-[220px] space-y-1">'
+        + '<div class="flex items-center justify-between text-[8px] sm:text-[10px] font-bold text-emerald-200/90"><span>❄️ Cold</span><span>Hot 🔥</span></div>'
+        + '<div class="h-1.5 sm:h-2 rounded-full" style="background:linear-gradient(to right,#e2e8f0,#7dd3fc,#fcd34d,#fb923c,#e11d48);"></div>'
+        + '<div class="text-[7px] sm:text-[9px] text-emerald-200/75">Dashed tiles = unbought · Tap any property</div>'
+        + '</div></div>';
+
+      boardEl.innerHTML = tilesHtml + centerHtml;
+
+      // Hot Owned & Cold Owned lists (strictly owned properties, mutually exclusive)
+      const hotTop = ownedProps.filter(x => x.earned > 0 || x.landings > 0).sort((a, b) => b.earned - a.earned || b.landings - a.landings).slice(0, 5);
+      const hotIds = new Set(hotTop.map(x => x.prop.id));
+      const fmtHits = n => n === 1 ? '1 hit' : (n + ' hits');
+
+      hotListEl.innerHTML = hotTop.length
+        ? hotTop.map((x, i) => '<button type="button" onclick="openPropertyAnalyticsModal(\'' + x.prop.id + '\')" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-rose-50 transition">'
+          + '<div class="min-w-0 flex items-center gap-2"><span class="text-[10px] font-extrabold text-rose-600 w-4">#' + (i + 1) + '</span><span class="w-2 h-2 rounded-full shrink-0" style="background-color:' + COLOR_META[x.prop.group].bg + '"></span><span class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(x.prop.name) + '</span></div>'
+          + '<span class="text-xs font-bold text-rose-700 tabular-nums shrink-0">' + fmtMoney(x.earned) + ' <span class="text-[10px] text-slate-500">(' + x.landings + '×)</span></span></button>').join('')
+        : '<div class="p-3 text-center text-xs text-slate-500">No rent collected on owned properties yet.</div>';
+
+      const coldTop = ownedProps
+        .filter(x => !hotIds.has(x.prop.id))
+        .sort((a, b) => a.landings - b.landings || a.earned - b.earned)
+        .slice(0, 5);
+      coldListEl.innerHTML = coldTop.length
+        ? coldTop.map(x => '<button type="button" onclick="openPropertyAnalyticsModal(\'' + x.prop.id + '\')" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-100 transition">'
+          + '<div class="min-w-0 flex items-center gap-2"><span class="w-2 h-2 rounded-full shrink-0" style="background-color:' + COLOR_META[x.prop.group].bg + '"></span><span class="text-xs font-bold text-slate-800 truncate">' + escapeHtml(x.prop.name) + '</span></div>'
+          + '<span class="text-[11px] font-bold text-slate-500 tabular-nums shrink-0">' + fmtHits(x.landings) + ' · ' + fmtMoney(x.earned) + '</span></button>').join('')
+        : (ownedProps.length
+          ? '<div class="p-3 text-center text-xs font-semibold text-emerald-700">All owned properties are earning rent!</div>'
+          : '<div class="p-3 text-center text-xs text-slate-500">No owned properties yet.</div>');
+
+      // Dedicated Unbought Properties section
+      if (unboughtBadgeEl) unboughtBadgeEl.textContent = unboughtProps.length + ' left';
+      if (unboughtEl) {
+        unboughtEl.innerHTML = unboughtProps.length
+          ? unboughtProps.map(x => {
+            const meta = COLOR_META[x.prop.group];
+            return '<button type="button" onclick="openPropertyManageModal(\'' + x.prop.id + '\')" class="rounded-xl bg-white border border-dashed border-slate-300 hover:border-emerald-500 overflow-hidden text-left shadow-sm transition active:scale-95">'
+              + '<div class="h-1.5 w-full" style="background-color:' + meta.bg + '"></div>'
+              + '<div class="p-2"><div class="font-display font-bold text-[11px] text-slate-900 leading-tight truncate">' + escapeHtml(x.prop.name) + '</div>'
+              + '<div class="flex items-center justify-between mt-1 text-[10px] font-bold"><span class="text-slate-500">' + getGroupLabel(x.prop.group) + '</span><span class="text-emerald-700 tabular-nums">' + fmtMoney(x.prop.price) + '</span></div>'
+              + '</div></button>';
+          }).join('')
+          : '<div class="col-span-full py-4 text-center text-xs font-bold text-emerald-700">🎉 All properties have been bought!</div>';
+      }
+
+      const groupKeys = ['brown', 'lightblue', 'pink', 'orange', 'red', 'yellow', 'green', 'darkblue', 'railroad', 'utility'];
+      const groupTotals = groupKeys.map(g => ({ g: g, sum: props.filter(x => x.prop.group === g).reduce((s, x) => s + x.earned, 0) }));
+      const maxGroup = Math.max(1, ...groupTotals.map(t => t.sum));
+      colorBarsEl.innerHTML = groupTotals.map(t => {
+        const pct = Math.round((t.sum / maxGroup) * 100);
+        const meta = COLOR_META[t.g];
+        return '<div class="space-y-1">'
+          + '<div class="flex items-center justify-between text-[11px] font-bold"><span class="text-slate-700">' + getGroupLabel(t.g) + '</span><span class="text-slate-900 tabular-nums">' + fmtMoney(t.sum) + '</span></div>'
+          + '<div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:' + pct + '%; background-color:' + meta.bg + '"></div></div></div>';
+      }).join('');
+    }
+
+    function openPropertyAnalyticsModal(propId) {
+      const prop = getActiveProperties().find(p => p.id === propId);
+      const ps = state.properties[propId];
+      if (!prop || !ps) return;
+      const meta = COLOR_META[prop.group];
+      const owner = ps.ownerId ? getPlayerById(ps.ownerId) : null;
+      const landings = ps.landings || 0;
+      const earned = ps.totalRentEarned || 0;
+      const avg = landings > 0 ? Math.round(earned / landings) : 0;
+      const roi = prop.price > 0 ? Math.round((earned / prop.price) * 100) : 0;
+
+      openModal(
+        '<div class="px-5 py-3 flex items-center justify-between" style="background-color:' + meta.bg + '; color:' + meta.text + '">'
+        + '<div><div class="text-[10px] font-bold uppercase tracking-wider opacity-85">' + getGroupLabel(prop.group) + ' · Analytics</div>'
+        + '<h3 class="font-display font-bold text-lg leading-tight">' + escapeHtml(prop.name) + '</h3></div>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/15 hover:bg-black/25 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-3">'
+        + '<div class="flex items-center justify-between bg-cream-100 rounded-xl px-3 py-2 border border-cream-200 text-xs font-bold"><span class="text-slate-500">Current Owner</span><span>' + (owner ? (owner.emoji + ' ' + escapeHtml(owner.name)) : '🏦 Bank') + '</span></div>'
+        + '<div class="grid grid-cols-2 gap-2 text-center">'
+        + '<div class="rounded-xl bg-white border border-slate-200 p-2.5"><div class="text-[10px] font-bold uppercase text-slate-500">Landings</div><div class="font-display font-bold text-xl text-slate-900 tabular-nums">' + landings + '</div></div>'
+        + '<div class="rounded-xl bg-white border border-slate-200 p-2.5"><div class="text-[10px] font-bold uppercase text-slate-500">Rent Earned</div><div class="font-display font-bold text-xl text-emerald-700 tabular-nums">' + fmtMoney(earned) + '</div></div>'
+        + '<div class="rounded-xl bg-white border border-slate-200 p-2.5"><div class="text-[10px] font-bold uppercase text-slate-500">Avg / Hit</div><div class="font-display font-bold text-lg text-slate-900 tabular-nums">' + fmtMoney(avg) + '</div></div>'
+        + '<div class="rounded-xl bg-white border border-slate-200 p-2.5"><div class="text-[10px] font-bold uppercase text-slate-500">ROI vs Price</div><div class="font-display font-bold text-lg ' + (roi >= 100 ? 'text-rose-600' : 'text-amber-600') + ' tabular-nums">' + roi + '%</div></div>'
+        + '</div>'
+        + '<div class="flex gap-2">'
+        + '<button type="button" onclick="openPropertyManageModal(\'' + prop.id + '\')" class="flex-1 py-2.5 rounded-xl bg-felt-800 text-cream-50 font-bold text-xs">Manage Property</button>'
+        + '<button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Close</button>'
+        + '</div></div>'
+      );
+    }
+
+    /* ===================== PLAYERS, SETTINGS, EDITION & RESET MODALS ===================== */
+    function openAddPlayerModal() {
+      const idx = state.players.length;
+      const color = DEFAULT_COLORS[idx % DEFAULT_COLORS.length];
+      const emoji = DEFAULT_EMOJIS[idx % DEFAULT_EMOJIS.length];
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">Add Player</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-3">'
+        + '<input id="new-player-name" type="text" value="Player ' + (idx + 1) + '" class="w-full rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold">'
+        + '<div class="flex items-center gap-2"><input id="new-player-emoji" type="text" value="' + emoji + '" class="w-16 text-center rounded-xl bg-cream-100 border border-slate-300 py-2 text-lg">'
+        + '<input id="new-player-color" type="color" value="' + color + '" class="h-10 w-16 rounded-xl border border-slate-300 p-1"></div>'
+        + '<button type="button" onclick="confirmAddPlayer()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">Add Player</button></div>'
+      );
+    }
+
+    function confirmAddPlayer() {
+      const name = (document.getElementById('new-player-name').value || '').trim() || ('Player ' + (state.players.length + 1));
+      const emoji = (document.getElementById('new-player-emoji').value || '').trim() || '🎲';
+      const color = document.getElementById('new-player-color').value || '#10b981';
+      state.players.push({ id: 'pl_' + Date.now(), name: name, emoji: emoji, color: color, cash: state.settings.startingCash });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Added ' + name, 'emerald');
+    }
+
+    function openEditPlayerModal(pid) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">Edit Player</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-3">'
+        + '<input id="edit-player-name" type="text" value="' + escapeHtml(p.name) + '" class="w-full rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold">'
+        + '<div class="flex items-center gap-2"><input id="edit-player-emoji" type="text" value="' + escapeHtml(p.emoji) + '" class="w-16 text-center rounded-xl bg-cream-100 border border-slate-300 py-2 text-lg">'
+        + '<input id="edit-player-color" type="color" value="' + p.color + '" class="h-10 w-16 rounded-xl border border-slate-300 p-1"></div>'
+        + '<div class="flex gap-2">'
+        + '<button type="button" onclick="confirmEditPlayer(\'' + pid + '\')" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">Save</button>'
+        + (state.players.length > 2 ? '<button type="button" onclick="removePlayer(\'' + pid + '\')" class="px-4 py-2.5 rounded-xl bg-red-100 text-red-700 font-bold text-xs">Remove</button>' : '')
+        + '</div></div>'
+      );
+    }
+
+    function confirmEditPlayer(pid) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      p.name = (document.getElementById('edit-player-name').value || '').trim() || p.name;
+      p.emoji = (document.getElementById('edit-player-emoji').value || '').trim() || p.emoji;
+      p.color = document.getElementById('edit-player-color').value || p.color;
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function removePlayer(pid) {
+      state.players = state.players.filter(p => p.id !== pid);
+      Object.keys(state.properties).forEach(k => {
+        if (state.properties[k].ownerId === pid) {
+          state.properties[k].ownerId = null;
+          state.properties[k].houses = 0;
+          state.properties[k].mortgaged = false;
+        }
+      });
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function openSettingsModal() {
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">Settings</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-3">'
+        + '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Edition</label>'
+        + '<select onchange="handleEditionChangeRequest(this.value)" class="w-full rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold">'
+        + '<option value="sg"' + (state.settings.edition === 'sg' ? ' selected' : '') + '>🇸🇬 Singapore Edition (S$)</option>'
+        + '<option value="us"' + (state.settings.edition === 'us' ? ' selected' : '') + '>🇺🇸 Classic US Edition ($)</option></select></div>'
+        + '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Starting Cash</label>'
+        + '<input id="set-start-cash" type="number" value="' + state.settings.startingCash + '" class="w-full rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold"></div>'
+        + '<label class="flex items-center justify-between bg-cream-100 rounded-xl px-3 py-2.5 border border-cream-200 cursor-pointer">'
+        + '<span class="text-xs font-bold text-slate-800">Free Parking Jackpot Pot</span>'
+        + '<input id="set-fp-toggle" type="checkbox" ' + (state.settings.freeParkingEnabled ? 'checked' : '') + ' class="accent-emerald-600 w-4 h-4"></label>'
+        + '<button type="button" onclick="resetGameTimer()" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs">Reset Timer to 60:00</button>'
+        + '<button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">Save Settings</button></div>'
+      );
+    }
+
+    function saveSettings() {
+      const cash = Number(document.getElementById('set-start-cash').value);
+      if (cash > 0) state.settings.startingCash = cash;
+      state.settings.freeParkingEnabled = !!document.getElementById('set-fp-toggle').checked;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Settings saved', 'emerald');
+    }
+
+    function handleEditionChangeRequest(nextEd) {
+      if (!EDITIONS[nextEd] || nextEd === state.settings.edition) return;
+      state.settings.edition = nextEd;
+      state.properties = createDefaultPropsMap(nextEd);
+      saveState();
+      renderAll();
+      showToast('Switched to ' + EDITIONS[nextEd].label, 'emerald');
+    }
+
+    function openResetModal() {
+      openModal(
+        '<div class="px-5 py-3.5 bg-red-900 text-white flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base">Reset Game Options</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + '<button type="button" onclick="executeResetKeepPlayers()" class="w-full p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-left hover:bg-emerald-100">'
+        + '<div class="font-bold text-sm text-emerald-900">Reset Money &amp; Properties (Keep Players)</div>'
+        + '<div class="text-xs text-emerald-700">Keeps current player names, colors &amp; emojis. Resets cash, properties &amp; ledger.</div></button>'
+        + '<button type="button" onclick="executeFullReset()" class="w-full p-3 rounded-xl bg-red-50 border border-red-300 text-left hover:bg-red-100">'
+        + '<div class="font-bold text-sm text-red-900">Full Reset (Default 4 Players)</div>'
+        + '<div class="text-xs text-red-700">Restores default 4 players, balances, Bank properties &amp; empty ledger.</div></button>'
+        + '<button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Cancel</button>'
+        + '</div>'
+      );
+    }
+
+    function executeResetKeepPlayers() {
+      state.players.forEach(p => { p.cash = state.settings.startingCash; });
+      state.properties = createDefaultPropsMap(state.settings.edition);
+      state.settings.freeParkingPot = 0;
+      state.history = [];
+      state.undoStack = [];
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Money & properties reset (players kept)', 'emerald');
+    }
+
+    function executeFullReset() {
+      const ed = state.settings.edition;
+      state = createDefaultState(ed);
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Full game reset', 'emerald');
+    }
+
+    /* ===================== FULL SCREEN & MODAL HELPERS ===================== */
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateFullScreenIcon() {
+      const isFs = !!getFullscreenElement();
+      const btn = document.getElementById('btn-fullscreen');
+      const expandIcon = document.getElementById('fs-icon-expand');
+      const collapseIcon = document.getElementById('fs-icon-collapse');
+      if (expandIcon && collapseIcon) {
+        expandIcon.classList.toggle('hidden', isFs);
+        collapseIcon.classList.toggle('hidden', !isFs);
+      }
+      if (btn) {
+        btn.title = isFs ? 'Exit Full Screen' : 'Enter Full Screen';
+      }
+    }
+
+    function toggleFullScreen() {
+      try {
+        const docEl = document.documentElement;
+        if (!getFullscreenElement()) {
+          if (docEl.requestFullscreen) {
+            const p = docEl.requestFullscreen();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => showToast('Full screen is blocked in this browser view', 'amber'));
+            }
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          } else {
+            showToast('Full screen is not supported on this browser', 'amber');
+          }
+        } else {
+          if (document.exitFullscreen) {
+            const p = document.exitFullscreen();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => showToast('Could not exit full screen', 'amber'));
+            }
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      } catch (_) {
+        showToast('Full screen is not supported on this browser', 'amber');
+      }
+    }
+
+    document.addEventListener('fullscreenchange', updateFullScreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullScreenIcon);
+
+    function openModal(html) {
+      const b = document.getElementById('modal-backdrop');
+      const c = document.getElementById('modal-content');
+      if (c) c.innerHTML = html;
+      if (b) b.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const b = document.getElementById('modal-backdrop');
+      if (b) b.classList.add('hidden');
+    }
+
+    function showToast(msg, color) {
+      const wrap = document.getElementById('toast-container');
+      if (!wrap) return;
+      const cls = color === 'amber' ? 'bg-amber-500 text-felt-950' : 'bg-emerald-600 text-white';
+      wrap.innerHTML = '<div class="px-4 py-2 rounded-full shadow-xl font-bold text-xs ' + cls + '">' + escapeHtml(msg) + '</div>';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { if (wrap) wrap.innerHTML = ''; }, 2400);
+    }
+
+    /* ===================== SAFE BOOT ===================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadState();
+        switchTab('players');
+        renderAll();
+        updateFullScreenIcon();
+      } catch (err) {
+        const b = document.getElementById('app-error-banner');
+        if (b) {
+          b.textContent = 'Startup error: ' + (err && err.message ? err.message : String(err));
+          b.classList.remove('hidden');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

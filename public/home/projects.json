@@ -126,6 +126,20 @@
       "visible": true
     },
     {
+      "id": "bank-ledger",
+      "title": "Monopoly Bank & Ledger",
+      "summary": "Ditch the paper money. A one-screen phone companion for Monopoly night that tracks every player's cash, deeds, houses and mortgages, keeps a full ledger with undo, and draws a board heat map of where the rent is earned. Singapore and Classic US editions, works offline.",
+      "url": "https://gcwm-play.github.io/mathquizSGPrimary/bankledger.html",
+      "image": "shots/bankledger.webp",
+      "category": "arcade",
+      "tags": ["Board game companion", "Offline", "Phone"],
+      "source": "https://github.com/gcwm-play/mathquizSGPrimary",
+      "added": "2026-12-18",
+      "color": "#16A34A",
+      "featured": false,
+      "visible": true
+    },
+    {
       "id": "lanternmaze",
       "title": "Lanternmaze: Duel in the Dark",
       "summary": "A maze race where you only see what your lantern lights. Vespera and Kaida each get their own maze, matched for route length, dead ends and junctions. Play against the AI or a friend on one device.",
