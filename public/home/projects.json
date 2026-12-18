@@ -128,11 +128,11 @@
     {
       "id": "bank-ledger",
       "title": "Monopoly Bank & Ledger",
-      "summary": "Ditch the paper money. A one-screen phone companion for Monopoly night that tracks every player's cash, deeds, houses and mortgages, keeps a full ledger with undo, and draws a board heat map of where the rent is earned. Singapore and Classic US editions, works offline.",
+      "summary": "Ditch the paper money. A one-screen phone banker for Monopoly night: roll the dice, move tokens and get the rent worked out, with jail, trades, auctions, the 32-house limit and bankruptcy built in. Ends with a recap of who won, the biggest hits and a net-worth race. Singapore and Classic US editions, installs to your home screen and works offline.",
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/bankledger.html",
       "image": "shots/bankledger.webp",
       "category": "arcade",
-      "tags": ["Board game companion", "Offline", "Phone"],
+      "tags": ["Board game companion", "Dice & rules", "Works offline"],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-12-18",
       "color": "#16A34A",

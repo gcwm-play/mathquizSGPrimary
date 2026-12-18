@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Monopoly Bank &amp; Ledger</title>
+  <meta name="theme-color" content="#d42232">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bank Ledger">
+  <link rel="manifest" href="bankledger.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="bankledger-icon-192.png">
+  <link rel="apple-touch-icon" href="bankledger-icon-180.png">
   <!-- 100% standalone, zero-network offline stylesheet -->
   <style>
     /* ===================== DESIGN TOKENS & RESET ===================== */
@@ -507,68 +515,230 @@
       z-index: 9998;
       pointer-events: none;
     }
+
+    /* ===================== CLASSIC BOARD THEME ===================== */
+    :root {
+      --board: #cfe6d1;
+      --board-dk: #b4d6b8;
+      --ink: #1d1d1b;
+      --mono-red: #d42232;
+      --mono-red-dk: #a3121f;
+      --mono-gold: #f4c430;
+      --felt-800: #c81f2e;
+      --font-display: "Futura", "Futura PT", "Century Gothic", "Avenir Next", "Avenir", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+    }
+    body {
+      background-color: var(--board);
+      background-image:
+        linear-gradient(rgba(29,29,27,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29,29,27,0.045) 1px, transparent 1px);
+      background-size: 26px 26px;
+      color: var(--ink);
+    }
+    .text-felt-900, .text-felt-950 { color: var(--ink); }
+    .from-felt-800 { --grad-from: #d42232; }
+    .to-emerald-900 { --grad-to: #a3121f; }
+    .rounded-2xl.bg-cream-50, .rounded-xl.bg-cream-50 {
+      border: 2px solid var(--ink) !important;
+      box-shadow: 0 3px 0 rgba(29,29,27,0.35);
+    }
+    #modal-content { border: 2px solid var(--ink) !important; box-shadow: 0 6px 0 rgba(29,29,27,0.45), 0 20px 40px rgba(0,0,0,0.35) !important; }
+
+    /* Header & tabs */
+    .mono-header { background: var(--mono-red); border-bottom: 3px solid var(--ink); box-shadow: 0 3px 0 rgba(29,29,27,0.25); }
+    .brand-tile { width: 30px; height: 30px; border-radius: 7px; background: #fff; border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; color: var(--mono-red); flex-shrink: 0; }
+    .hsel { background: rgba(0,0,0,0.22); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 8px; padding: 4px 3px; font-size: 11px; font-weight: 800; }
+    .hsel option { color: var(--ink); }
+    .hpill { display: flex; align-items: center; gap: 3px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.28); border-radius: 8px; padding: 3px 4px; color: #fff; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .hpill button { width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.16); color: #fff; }
+    .hpill .plus5 { width: auto; padding: 0 4px; font-size: 10px; color: var(--mono-gold); }
+    .hbtn { width: 30px; height: 30px; border-radius: 8px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.22); color: #fff; display: flex; align-items: center; justify-content: center; transition: transform 0.08s; }
+    .hbtn:active { transform: translateY(1px) scale(0.96); }
+    .hbtn.danger { background: rgba(0,0,0,0.38); }
+    .tabbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: var(--ink); padding: 3px; border-radius: 10px; }
+    .tab { padding: 6px 0; border-radius: 7px; font-family: var(--font-display); font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #e9e9e4; }
+    .tab.on { background: var(--board); color: var(--ink); }
+
+    /* Chunky board-game buttons */
+    .btn3d { box-shadow: 0 3px 0 rgba(29,29,27,0.45); transition: transform 0.08s, box-shadow 0.08s; }
+    .btn3d:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(29,29,27,0.45); }
+    .btn-red, .btn-cream, .btn-gold, .btn-green, .btn-ink { border: 2px solid var(--ink); border-radius: 11px; font-family: var(--font-display); font-weight: 800; letter-spacing: 0.02em; }
+    .btn-red { background: var(--mono-red); color: #fff; }
+    .btn-cream { background: #fffdf5; color: var(--ink); }
+    .btn-gold { background: var(--mono-gold); color: var(--ink); }
+    .btn-green { background: #1f8a4c; color: #fff; }
+    .btn-ink { background: var(--ink); color: #fff; }
+    .btn-red:disabled, .btn-cream:disabled, .btn-gold:disabled, .btn-green:disabled { box-shadow: none; }
+    .caps { text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Player cards */
+    .pcard { position: relative; background: #fffdf7; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 rgba(29,29,27,0.35); overflow: hidden; display: flex; flex-direction: column; }
+    .pcard.turn { box-shadow: 0 0 0 3px var(--mono-gold), 0 3px 0 rgba(29,29,27,0.35); }
+    .pcard .band { height: 6px; border-bottom: 2px solid var(--ink); }
+    .turn-tag { position: absolute; top: 9px; right: 6px; background: var(--mono-gold); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 5px; font-size: 8px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; line-height: 13px; }
+    .token { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; flex-shrink: 0; }
+    .cash { font-family: var(--font-display); font-weight: 900; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .mini-badge { display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; border-radius: 999px; border: 1.5px solid var(--ink); font-size: 9px; font-weight: 800; line-height: 14px; white-space: nowrap; }
+    .pbtn { padding: 5px 0; border-radius: 8px; border: 1.5px solid var(--ink); font-size: 10px; font-weight: 800; box-shadow: 0 2px 0 rgba(29,29,27,0.4); }
+    .pbtn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(29,29,27,0.4); }
+    .out-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 10px; font-weight: 700; color: #5b5b55; }
+
+    /* Turn bar & dice */
+    .turnbar { background: var(--ink); color: #fff; border-radius: 14px; padding: 7px 8px; box-shadow: 0 3px 0 rgba(29,29,27,0.3); }
+    .turn-name { font-family: var(--font-display); font-weight: 900; font-size: 13px; line-height: 1.15; }
+    .turn-name span { font-weight: 600; color: #c9c9c2; }
+    .turn-sub { font-size: 10px; font-weight: 700; color: var(--mono-gold); line-height: 1.3; }
+    .turn-link { font-size: 10px; font-weight: 700; color: #9ed3a7; text-decoration: underline; }
+    .roll-btn { min-width: 66px; padding: 8px 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .die { width: 34px; height: 34px; background: #fff; border: 2px solid #fff; border-radius: 8px; box-shadow: inset -3px -3px 0 rgba(0,0,0,0.1), 0 2px 0 rgba(255,255,255,0.25); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 4px; flex-shrink: 0; }
+    .die i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); align-self: center; justify-self: center; visibility: hidden; }
+    .die i.on { visibility: visible; }
+    .die.dbl { box-shadow: 0 0 0 2px var(--mono-gold); }
+    .die.big { width: 52px; height: 52px; border: 2px solid var(--ink); padding: 6px; box-shadow: inset -4px -4px 0 rgba(0,0,0,0.08), 0 3px 0 rgba(29,29,27,0.4); }
+    .die.big i { width: 9px; height: 9px; }
+    @keyframes dieRoll {
+      0% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-14px) rotate(-120deg); }
+      55% { transform: translateY(0) rotate(-250deg); }
+      75% { transform: translateY(-4px) rotate(-320deg); }
+      100% { transform: translateY(0) rotate(-360deg); }
+    }
+    .die.rolling { animation: dieRoll 0.65s cubic-bezier(0.3, 0.7, 0.4, 1); }
+    .jail-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 7px; }
+    .jail-row button { padding: 6px 2px; font-size: 10px; }
+
+    /* Tools row & bank */
+    .tool { background: #fffdf7; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 rgba(29,29,27,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 0 4px; font-family: var(--font-display); font-weight: 800; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }
+    .tool span:first-child { font-size: 15px; line-height: 1; }
+    .tool:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(29,29,27,0.35); }
+    .bankchip { background: #fff6cf; border: 2px dashed var(--ink); border-radius: 12px; }
+    .fpchip { background: #ffe0a3; border: 2px dashed var(--ink); border-radius: 12px; }
+    .stock { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; background: #fff; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+    .stock.low { background: var(--mono-gold); }
+
+    /* Title deeds & space cards */
+    .deed { background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 6px; color: var(--ink); }
+    .deed-top { border: 2px solid var(--ink); padding: 6px 4px 7px; text-align: center; }
+    .deed-top .k { font-size: 8px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+    .deed-top .n { font-family: var(--font-display); font-weight: 900; font-size: 16px; text-transform: uppercase; line-height: 1.1; margin-top: 2px; }
+    .deed-rows { font-size: 11px; padding: 6px 8px 2px; }
+    .deed-row { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; font-variant-numeric: tabular-nums; }
+    .deed-row.hi { font-weight: 900; background: #fff6cf; border-radius: 4px; padding: 1px 4px; margin: 0 -4px; }
+    .deed-foot { border-top: 1px solid #d4d4cf; margin-top: 5px; padding-top: 4px; font-size: 10px; text-align: center; color: #55554f; }
+    .spacecard { border: 2px solid var(--ink); border-radius: 10px; padding: 14px 10px; text-align: center; background: var(--board); color: var(--ink); }
+    .spacecard.chance { background: #f6a01a; }
+    .spacecard.chest { background: #86c8f0; }
+    .spacecard.tax { background: #fff6cf; }
+    .spacecard.jail { background: #f7c08a; }
+    .spacecard.gotojail { background: #f2a0a6; }
+    .spacecard .big { font-size: 34px; line-height: 1; }
+    .spacecard .ttl { font-family: var(--font-display); font-weight: 900; font-size: 17px; text-transform: uppercase; margin-top: 6px; }
+    .spacecard .sub { font-size: 11px; font-weight: 600; margin-top: 3px; }
+
+    /* Banknote quick amounts */
+    .notes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+    .note { border: 1.5px solid var(--ink); border-radius: 4px; font-family: var(--font-display); font-weight: 900; font-size: 10px; padding: 6px 0; text-align: center; box-shadow: 0 2px 0 rgba(29,29,27,0.35); color: var(--ink); }
+    .note:active { transform: translateY(1px); box-shadow: none; }
+    .note-1 { background: #ffffff; } .note-5 { background: #f9c8d3; } .note-10 { background: #fff1a0; } .note-20 { background: #c3e5b4; }
+    .note-50 { background: #a9d1f6; } .note-100 { background: #efdcb3; } .note-500 { background: #f8b46c; }
+
+    /* Trade / auction / generic chips */
+    .pchip { display: flex; align-items: center; gap: 5px; border: 1.5px solid #c9c9c2; background: #fff; border-radius: 8px; padding: 4px 6px; font-size: 10px; font-weight: 700; text-align: left; color: var(--ink); min-width: 0; }
+    .pchip .sw { width: 8px; height: 18px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; }
+    .pchip.on { border-color: var(--ink); background: #fff6cf; box-shadow: 0 0 0 1.5px var(--ink); }
+    .pchip:disabled { opacity: 0.45; }
+    .field { width: 100%; border-radius: 10px; background: #fffdf5; border: 1.5px solid var(--ink); padding: 6px 9px; font-size: 13px; font-weight: 700; color: var(--ink); }
+    .lbl { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5b5b55; margin-bottom: 3px; }
+    .panel { border: 2px solid var(--ink); border-radius: 12px; background: #fff; padding: 9px; }
+    .bidrow { display: flex; align-items: center; gap: 5px; border: 1.5px solid #d4d4cf; border-radius: 10px; padding: 5px 6px; background: #fff; }
+    .bidrow.lead { border-color: var(--ink); background: #fff6cf; box-shadow: 0 0 0 1.5px var(--ink); }
+    .bidrow.out { opacity: 0.45; }
+    .bidrow button.inc { padding: 4px 6px; border-radius: 7px; border: 1.5px solid var(--ink); background: #fff; font-size: 10px; font-weight: 800; }
+    .bid-amt { font-family: var(--font-display); font-weight: 900; font-size: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1.5px solid var(--ink); border-radius: 10px; background: #fffdf5; padding: 8px 10px; }
+    .switch-row input { width: 18px; height: 18px; accent-color: #1f8a4c; flex-shrink: 0; }
+    .sect { font-family: var(--font-display); font-weight: 900; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mono-red-dk); margin: 4px 0 -2px; }
+    .award { border: 1.5px solid var(--ink); border-radius: 10px; background: #fff; padding: 7px 8px; min-width: 0; }
+    .award .a-k { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b64; }
+    .award .a-v { font-family: var(--font-display); font-weight: 900; font-size: 12px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .award .a-s { font-size: 10px; font-weight: 600; color: #55554f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist { display: flex; align-items: flex-end; gap: 3px; height: 70px; }
+    .hist div { flex: 1; background: var(--mono-red); border: 1.5px solid var(--ink); border-bottom: none; border-radius: 3px 3px 0 0; min-height: 2px; }
+    .hist-l { display: flex; gap: 3px; font-size: 9px; font-weight: 800; color: #55554f; border-top: 2px solid var(--ink); padding-top: 2px; }
+    .hist-l span { flex: 1; text-align: center; }
+
+    /* Analytics board */
+    .board-wrap { background: var(--board); border-top: 2px solid var(--ink); }
+    .board-center { background: #e3f1e4; border: 2px solid var(--ink); border-radius: 8px; color: var(--ink); }
+    .board-title { font-family: var(--font-display); font-weight: 900; color: #fff; background: var(--mono-red); border: 2px solid var(--ink); border-radius: 6px; padding: 2px 8px; transform: rotate(-4deg); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 2px 0 rgba(29,29,27,0.35); }
+    .tok-stack { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0; font-size: 8px; line-height: 1; pointer-events: none; }
+    @media (min-width: 640px) { .tok-stack { font-size: 11px; } }
+    .bg-felt-800 .text-emerald-200, .from-felt-800 .text-emerald-200, .bg-felt-800 .text-emerald-200\/90, .from-felt-800 .text-emerald-200\/90 { color: #ffe4e6; }
+    /* Utilities used by new and existing markup */
+    .hover\:bg-orange-100:hover { background-color: #ffedd5; }
+    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+    .leading-snug { line-height: 1.375; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .max-w-\[220px\] { max-width: 220px; }
+    .text-red-900 { color: #7f1d1d; }
+    .text-slate-200 { color: #e2e8f0; }
+    @media (min-width: 640px) {
+      .sm\:h-2 { height: 0.5rem; }
+      .sm\:text-\[10px\] { font-size: 10px; }
+    }
   </style>
 </head>
 <body class="font-sans antialiased">
 
   <!-- ===================== COMPACT STICKY TOP HEADER ===================== -->
-  <header class="sticky top-0 z-40 bg-felt-950/95 backdrop-blur-md border-b border-white/10 shadow-lg">
-    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-1.5">
-      <!-- Brand + Edition -->
+  <header class="sticky top-0 z-40 mono-header">
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-12 flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-1.5 min-w-0">
-        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-red-600 to-red-700 border border-red-400/50 flex items-center justify-center font-display font-bold text-sm sm:text-base text-white shadow shrink-0">M</div>
-        <select id="edition-select-header" onchange="handleEditionChangeRequest(this.value)" title="Select Edition"
-          class="bg-felt-900 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] font-bold text-cream-50 focus:outline-none focus:ring-2">
+        <div class="brand-tile" title="Bank &amp; Ledger">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1.5 8.5V11h21V8.5L12 2Z"/><rect x="3.5" y="12" width="3" height="7"/><rect x="10.5" y="12" width="3" height="7"/><rect x="17.5" y="12" width="3" height="7"/><rect x="1.5" y="20" width="21" height="2.5"/></svg>
+        </div>
+        <select id="edition-select-header" onchange="handleEditionChangeRequest(this.value)" title="Select Edition" class="hsel">
           <option value="sg">🇸🇬 SG</option>
           <option value="us">🇺🇸 US</option>
         </select>
       </div>
 
-      <!-- 1-Hour Game Timer Pill -->
-      <div id="game-timer-pill" class="flex items-center gap-1 rounded-lg bg-felt-900 border border-white/15 px-1.5 py-1 text-[11px] font-bold text-cream-100 tabular-nums shrink-0">
-        <button type="button" onclick="toggleGameTimer()" title="Play / Pause Timer"
-          class="w-5 h-5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 flex items-center justify-center transition active:scale-95">
+      <div id="game-timer-pill" class="hpill shrink-0">
+        <button type="button" onclick="toggleGameTimer()" title="Play / Pause Timer">
           <svg id="timer-icon-play" class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           <svg id="timer-icon-pause" class="w-3 h-3 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
         <span id="timer-display" class="px-0.5 tracking-tight">60:00</span>
-        <button type="button" onclick="extendGameTimer(5)" title="Add 5 minutes"
-          class="px-1 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[10px] font-extrabold leading-none transition active:scale-95">+5m</button>
+        <button type="button" class="plus5" onclick="extendGameTimer(5)" title="Add 5 minutes">+5m</button>
       </div>
 
-      <!-- Action Icon Buttons (Inline SVGs only) -->
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" onclick="undoLastAction()" title="Undo"
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-cream-100 transition active:scale-95">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        <button type="button" onclick="undoLastAction()" title="Undo" class="hbtn">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
         </button>
-        <button type="button" onclick="openAddPlayerModal()" title="Add Player"
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-emerald-300 transition active:scale-95">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        <button type="button" onclick="openAddPlayerModal()" title="Add Player" class="hbtn">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
         </button>
-        <button type="button" id="btn-fullscreen" onclick="toggleFullScreen()" title="Enter Full Screen"
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-cream-100 transition active:scale-95">
-          <svg id="fs-icon-expand" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          <svg id="fs-icon-collapse" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        <button type="button" id="btn-fullscreen" onclick="toggleFullScreen()" title="Enter Full Screen" class="hbtn">
+          <svg id="fs-icon-expand" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <svg id="fs-icon-collapse" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         </button>
-        <button type="button" onclick="openSettingsModal()" title="Settings"
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-felt-900 hover:bg-felt-800 border border-white/10 flex items-center justify-center text-cream-100 transition active:scale-95">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button type="button" onclick="openSettingsModal()" title="Menu &amp; Settings" class="hbtn">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
-        <button type="button" onclick="openResetModal()" title="Reset Game"
-          class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-400/25 flex items-center justify-center text-red-300 transition active:scale-95">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <button type="button" onclick="openResetModal()" title="Reset Game" class="hbtn danger">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- Top Navigation Tabs -->
     <nav class="max-w-5xl mx-auto px-2.5 sm:px-4 pb-2">
-      <div class="grid grid-cols-4 gap-1 bg-felt-900/90 p-1 rounded-xl border border-white/10">
-        <button type="button" id="tab-btn-players" onclick="switchTab('players')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition bg-cream-50 text-felt-950 shadow">Players</button>
-        <button type="button" id="tab-btn-props" onclick="switchTab('props')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white">Props</button>
-        <button type="button" id="tab-btn-ledger" onclick="switchTab('ledger')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white">Ledger</button>
-        <button type="button" id="tab-btn-analytics" onclick="switchTab('analytics')" class="py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white">Analytics</button>
+      <div class="tabbar">
+        <button type="button" id="tab-btn-players" onclick="switchTab('players')" class="tab on">Players</button>
+        <button type="button" id="tab-btn-props" onclick="switchTab('props')" class="tab">Deeds</button>
+        <button type="button" id="tab-btn-ledger" onclick="switchTab('ledger')" class="tab">Ledger</button>
+        <button type="button" id="tab-btn-analytics" onclick="switchTab('analytics')" class="tab">Stats</button>
       </div>
     </nav>
   </header>
@@ -593,57 +763,49 @@
 
     <!-- ===================== TAB 1: PLAYERS ===================== -->
     <section id="tab-panel-players" class="space-y-2.5">
+      <!-- Turn bar: whose turn, dice, jail -->
+      <div id="turn-panel"></div>
+
       <!-- 2x2 Mobile-First Player Grid -->
       <div id="players-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+      <div id="players-out" class="hidden out-row"></div>
 
-      <!-- Compact Dock Row -->
-      <div id="drop-dock" class="grid grid-cols-[1fr_auto_auto] gap-2">
-        <!-- Bank Bidirectional Drag/Drop Chip -->
+      <!-- Bank + Free Parking drop zones -->
+      <div id="drop-dock" class="space-y-2">
         <div data-drop-id="bank"
           onpointerdown="startItemDrag(event, 'bank')"
-          class="drop-zone draggable-item relative rounded-xl bg-felt-900/95 border border-dashed border-emerald-400/45 px-3 py-2 flex items-center justify-between gap-2 transition-all duration-150 cursor-grab active:cursor-grabbing shadow-md">
+          class="drop-zone draggable-item relative bankchip px-3 py-1.5 flex items-center justify-between gap-2 transition-all duration-150 cursor-grab active:cursor-grabbing">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-base sm:text-lg shrink-0">🏦</span>
+            <span class="text-base shrink-0">🏦</span>
             <div class="min-w-0">
-              <div class="font-display font-bold text-xs sm:text-sm text-cream-50 leading-none flex items-center gap-1.5">
-                <span>Bank</span>
-                <span class="text-[9px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-1.5 py-0.5 rounded-full">Drag ↔</span>
-              </div>
-              <div class="text-[10px] text-emerald-200/75 mt-0.5 truncate">Drop to pay · drag to player</div>
+              <div class="font-display font-extrabold text-xs caps leading-none">The Bank</div>
+              <div class="text-[10px] text-slate-600 font-semibold mt-0.5 truncate">Drag a player here to pay · drag the bank to a player to pay out</div>
             </div>
           </div>
-          <span class="drop-badge hidden px-2 py-0.5 rounded-full bg-emerald-400 text-felt-950 font-extrabold text-[10px] uppercase tracking-wider shrink-0">Drop</span>
+          <span class="drop-badge hidden mini-badge bg-white shrink-0">Drop</span>
         </div>
 
-        <!-- Cards Quick-Action Button -->
-        <button type="button" onclick="openCardActionsModal()" title="Chance &amp; Community Chest"
-          class="px-3 py-2 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-600/25 hover:from-amber-500/35 hover:to-orange-600/35 border border-amber-400/45 text-amber-100 flex flex-col items-center justify-center gap-0.5 shadow-md transition active:scale-95 shrink-0">
-          <span class="text-sm leading-none">🎴</span>
-          <span class="font-display font-bold text-[10px] leading-none">Cards</span>
-        </button>
-
-        <!-- Calculate Winner Trophy Button -->
-        <button type="button" onclick="openCalculateWinnerModal()" title="Calculate Winner by Total Assets"
-          class="px-3 py-2 rounded-xl bg-gradient-to-br from-yellow-400/25 to-amber-500/25 hover:from-yellow-400/35 hover:to-amber-500/35 border border-yellow-300/50 text-yellow-100 flex flex-col items-center justify-center gap-0.5 shadow-md transition active:scale-95 shrink-0">
-          <span class="text-sm leading-none">🏆</span>
-          <span class="font-display font-bold text-[10px] leading-none">Winner</span>
-        </button>
-
-        <!-- Free Parking Drop/Drag Zone (when enabled) -->
         <div id="drop-zone-freeparking" data-drop-id="freeparking"
           onpointerdown="startItemDrag(event, 'freeparking')"
-          class="hidden col-span-3 drop-zone draggable-item relative rounded-xl bg-amber-950/60 border border-dashed border-amber-400/50 px-3 py-2 flex items-center justify-between transition-all duration-150 cursor-grab active:cursor-grabbing shadow-md">
+          class="hidden drop-zone draggable-item relative fpchip px-3 py-1.5 flex items-center justify-between transition-all duration-150 cursor-grab active:cursor-grabbing">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="text-lg shrink-0">🅿️</span>
+            <span class="text-base shrink-0">🅿️</span>
             <div class="min-w-0">
-              <div class="font-display font-bold text-xs sm:text-sm text-amber-100 leading-none">Free Parking Jackpot</div>
-              <div class="text-[10px] text-amber-200/80 mt-0.5">Drop fines here · drag pot to winner</div>
+              <div class="font-display font-extrabold text-xs caps leading-none">Free Parking Jackpot</div>
+              <div class="text-[10px] text-slate-700 font-semibold mt-0.5">Drop fines here · drag the pot to a player</div>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span id="fp-pot-amount" class="font-display font-bold text-sm sm:text-base text-amber-300 tabular-nums">S$0</span>
-            <span class="drop-badge hidden px-2 py-0.5 rounded-full bg-amber-400 text-felt-950 font-extrabold text-[10px] uppercase tracking-wider">Drop</span>
+            <span id="fp-pot-amount" class="font-display font-extrabold text-sm tabular-nums">S$0</span>
+            <span class="drop-badge hidden mini-badge bg-white">Drop</span>
           </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="openTradeModal()" class="tool"><span>🤝</span><span>Trade</span></button>
+          <button type="button" onclick="openAuctionModal()" class="tool"><span>🔨</span><span>Auction</span></button>
+          <button type="button" onclick="openCardActionsModal()" class="tool"><span>🎴</span><span>Cards</span></button>
+          <button type="button" onclick="openCalculateWinnerModal()" class="tool"><span>🏆</span><span>Winner</span></button>
         </div>
       </div>
 
@@ -651,10 +813,10 @@
       <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-xl border border-cream-200 overflow-hidden">
         <div class="px-3.5 py-2 bg-gradient-to-r from-felt-800 to-emerald-900 text-cream-50 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <svg class="w-4 h-4 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-            <h2 class="font-display font-bold text-sm tracking-wide truncate">Property Box</h2>
+            <h2 class="font-display font-bold text-sm tracking-wide caps shrink-0">Deeds</h2>
+            <span class="text-[10px] font-semibold text-white opacity-85 truncate">Drag to a player · tap to manage</span>
           </div>
-          <span class="text-[10px] font-semibold text-emerald-200/90 shrink-0">Drag to player · Tap to manage</span>
+          <span id="housing-stock" class="stock shrink-0"></span>
         </div>
         <div id="prop-box-tabs" class="flex items-center gap-1.5 px-2.5 py-2 bg-cream-100 border-b border-cream-200 overflow-x-auto no-scrollbar"></div>
         <div id="prop-box-grid" class="p-2.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
@@ -690,8 +852,8 @@
     <section id="tab-panel-ledger" class="hidden space-y-2.5">
       <div class="rounded-2xl bg-cream-50 text-slate-900 shadow-xl border border-cream-200 overflow-hidden">
         <div class="px-4 py-2.5 bg-felt-800 text-cream-50 flex items-center justify-between">
-          <h2 class="font-display font-bold text-sm">Transaction Ledger</h2>
-          <button type="button" onclick="undoLastAction()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-bold">Undo Last</button>
+          <h2 class="font-display font-bold text-sm caps">Transaction Ledger</h2>
+          <button type="button" onclick="undoLastAction()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/20 text-white text-xs font-bold border border-white/15">Undo Last</button>
         </div>
         <div id="ledger-list" class="divide-y divide-slate-200 max-h-[65vh] overflow-y-auto"></div>
       </div>
@@ -699,6 +861,8 @@
 
     <!-- ===================== TAB 4: ANALYTICS ===================== -->
     <section id="tab-panel-analytics" class="hidden space-y-2.5">
+      <button type="button" onclick="openRecapModal()" class="w-full btn-red btn3d py-2.5 text-sm caps">📊 Game Recap</button>
+
       <!-- KPI Summary Bar -->
       <div id="analytics-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
@@ -714,7 +878,7 @@
             <button type="button" id="hm-mode-landings" onclick="setHeatmapMode('landings')" class="px-2.5 py-1 rounded-md text-[10px] font-bold transition">Landings</button>
           </div>
         </div>
-        <div class="p-1.5 sm:p-2.5 bg-felt-950/90 overflow-x-auto">
+        <div class="p-1.5 sm:p-2.5 board-wrap overflow-x-auto">
           <div id="analytics-board-wrap" class="w-full max-w-[660px] mx-auto">
             <div id="analytics-board" class="grid grid-cols-11 grid-rows-11 gap-[2px] sm:gap-1 aspect-square w-full min-w-[336px]"></div>
           </div>
@@ -805,6 +969,7 @@
         id: 'sg',
         label: 'Singapore Edition',
         currency: 'S$',
+        scale: 1,
         railroadLabel: 'MRT Stations',
         railroadShort: 'MRT',
         properties: [
@@ -842,6 +1007,7 @@
         id: 'us',
         label: 'Classic US Edition',
         currency: '$',
+        scale: 1,
         railroadLabel: 'Railroads',
         railroadShort: 'RR',
         properties: [
@@ -889,6 +1055,32 @@
     let dragState = null;
     let propDragState = null;
     let padState = { mode: 'single', fromId: null, toId: null, amount: '', memo: '', includedIds: [], propId: null, rentMeta: null };
+    let tradeState = null;
+    let auctionState = null;
+    let bankruptState = null;
+    let isRolling = false;
+    let wakeLock = null;
+    let deferredInstallPrompt = null;
+
+    // Classic rule amounts (multiplied by the edition's scale)
+    const RULES = { goSalary: 200, jailFine: 50, houses: 32, hotels: 12 };
+    const NOTE_VALUES = [1, 5, 10, 20, 50, 100, 500];
+    // Non-property board spaces, by position 0-39 (GO = 0)
+    const SPACE_META = {
+      0:  { kind: 'go',       name: 'GO' },
+      2:  { kind: 'chest',    name: 'Community Chest' },
+      4:  { kind: 'tax',      name: 'Income Tax', amount: 200 },
+      7:  { kind: 'chance',   name: 'Chance' },
+      10: { kind: 'jail',     name: 'Jail' },
+      17: { kind: 'chest',    name: 'Community Chest' },
+      20: { kind: 'parking',  name: 'Free Parking' },
+      22: { kind: 'chance',   name: 'Chance' },
+      30: { kind: 'gotojail', name: 'Go to Jail' },
+      33: { kind: 'chest',    name: 'Community Chest' },
+      36: { kind: 'chance',   name: 'Chance' },
+      38: { kind: 'tax',      name: 'Luxury Tax', amount: 100 },
+    };
+    const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 
     /* ===================== CORE HELPERS ===================== */
     function getCurrentEdition() { return EDITIONS[state.settings.edition] || EDITIONS.sg; }
@@ -903,6 +1095,72 @@
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function getPlayerById(id) { return state.players.find(p => p.id === id) || null; }
+    function getActivePlayers() { return state.players.filter(p => !p.bankrupt); }
+    function amt(n) { return Math.round(n * (getCurrentEdition().scale || 1)); }
+    function getPropById(id) { return getActiveProperties().find(p => p.id === id) || null; }
+    function defaultStats() { return { rentPaid: 0, rentReceived: 0, goPasses: 0, jailTimes: 0, doubles: 0, rolls: 0, taxes: 0, bought: 0, trades: 0 }; }
+    function st(pid) {
+      if (!state.stats) state.stats = {};
+      if (!state.stats[pid]) state.stats[pid] = defaultStats();
+      return state.stats[pid];
+    }
+    function defaultTurn() { return { currentId: null, phase: 'roll', doubles: 0, dice: [1, 1], lastTotal: 0, landing: null }; }
+    function getCurrentPlayer() {
+      const t = state.turn;
+      let p = t ? getPlayerById(t.currentId) : null;
+      if (!p || p.bankrupt) {
+        p = getActivePlayers()[0] || null;
+        if (t) t.currentId = p ? p.id : null;
+      }
+      return p;
+    }
+
+    function ensureStateShape() {
+      const s = state.settings;
+      if (typeof s.diceEnabled !== 'boolean') s.diceEnabled = true;
+      if (typeof s.officialBuilding !== 'boolean') s.officialBuilding = true;
+      if (typeof s.keepAwake !== 'boolean') s.keepAwake = true;
+      if (typeof s.mortgageInterest !== 'boolean') s.mortgageInterest = true;
+      state.players.forEach(p => {
+        if (typeof p.position !== 'number') p.position = 0;
+        p.inJail = !!p.inJail;
+        if (typeof p.jailTurns !== 'number') p.jailTurns = 0;
+        if (typeof p.jailCards !== 'number') p.jailCards = 0;
+        p.bankrupt = !!p.bankrupt;
+        st(p.id);
+        Object.keys(defaultStats()).forEach(k => { if (typeof state.stats[p.id][k] !== 'number') state.stats[p.id][k] = 0; });
+      });
+      if (!state.turn || typeof state.turn !== 'object') state.turn = defaultTurn();
+      if (!Array.isArray(state.turn.dice)) state.turn.dice = [1, 1];
+      getCurrentPlayer();
+      if (!state.records || typeof state.records !== 'object') state.records = { biggestRent: null };
+      if (!Array.isArray(state.spaceLandings) || state.spaceLandings.length !== 40) state.spaceLandings = new Array(40).fill(0);
+      if (!Array.isArray(state.rollHist) || state.rollHist.length !== 13) state.rollHist = new Array(13).fill(0);
+      if (!Array.isArray(state.timeline)) state.timeline = [];
+      if (!state.startedAt) state.startedAt = Date.now();
+      if (!state.timeline.length) recordTimeline();
+    }
+
+    function recordTimeline() {
+      const nw = {};
+      state.players.forEach(p => { nw[p.id] = p.bankrupt ? 0 : calcPlayerAssets(p.id).total; });
+      state.timeline.push({ t: Date.now(), nw: nw });
+      if (state.timeline.length > 400) {
+        // Thin the older half so long games keep their whole shape
+        const keep = state.timeline.slice(-200);
+        const old = state.timeline.slice(0, -200).filter((_, i) => i % 2 === 0);
+        state.timeline = old.concat(keep);
+      }
+    }
+
+    function recordRent(fromId, toId, amount, propId) {
+      if (propId && state.properties[propId]) state.properties[propId].totalRentEarned = (state.properties[propId].totalRentEarned || 0) + amount;
+      if (getPlayerById(fromId)) st(fromId).rentPaid += amount;
+      if (getPlayerById(toId)) st(toId).rentReceived += amount;
+      if (amount > 0 && (!state.records.biggestRent || amount > state.records.biggestRent.amount)) {
+        state.records.biggestRent = { amount: amount, propId: propId, fromId: fromId, toId: toId };
+      }
+    }
     function getParticipantLabel(id) {
       if (id === 'bank') return '🏦 Bank';
       if (id === 'freeparking') return '🅿️ Free Parking';
@@ -968,11 +1226,13 @@
                 if (typeof state.properties[p.id].totalRentEarned !== 'number') state.properties[p.id].totalRentEarned = 0;
               }
             });
+            ensureStateShape();
             return;
           }
         }
       } catch (_) {}
       state = createDefaultState('sg');
+      ensureStateShape();
     }
 
     function createSnapshot() {
@@ -980,17 +1240,24 @@
         players: state.players,
         properties: state.properties,
         freeParkingPot: state.settings.freeParkingPot,
+        turn: state.turn,
+        stats: state.stats,
+        records: state.records,
+        spaceLandings: state.spaceLandings,
+        rollHist: state.rollHist,
+        tl: state.timeline.length,
       });
     }
 
     function pushHistory(desc, snap) {
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       state.history.unshift({ id: Date.now() + Math.random(), desc: desc, time: time });
-      if (state.history.length > 60) state.history.pop();
+      if (state.history.length > 250) state.history.pop();
       if (snap) {
         state.undoStack.push(snap);
-        if (state.undoStack.length > 25) state.undoStack.shift();
+        if (state.undoStack.length > 40) state.undoStack.shift();
       }
+      recordTimeline();
       saveState();
     }
 
@@ -1004,7 +1271,14 @@
         state.players = snap.players;
         state.properties = snap.properties;
         state.settings.freeParkingPot = snap.freeParkingPot || 0;
+        if (snap.turn) state.turn = snap.turn;
+        if (snap.stats) state.stats = snap.stats;
+        if (snap.records) state.records = snap.records;
+        if (snap.spaceLandings) state.spaceLandings = snap.spaceLandings;
+        if (snap.rollHist) state.rollHist = snap.rollHist;
+        if (typeof snap.tl === 'number') state.timeline = state.timeline.slice(0, Math.max(1, snap.tl));
         state.history.shift();
+        ensureStateShape();
         saveState();
         renderAll();
         showToast('Undid last action', 'emerald');
@@ -1037,11 +1311,7 @@
         const panel = document.getElementById('tab-panel-' + t);
         const btn = document.getElementById('tab-btn-' + t);
         if (panel) panel.classList.toggle('hidden', t !== tab);
-        if (btn) {
-          btn.className = t === tab
-            ? 'py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition bg-cream-50 text-felt-950 shadow'
-            : 'py-1.5 rounded-lg text-[11px] sm:text-xs font-display font-bold transition text-emerald-200 hover:text-white';
-        }
+        if (btn) btn.className = t === tab ? 'tab on' : 'tab';
       });
       if (tab === 'props') renderPropsTab();
       if (tab === 'ledger') renderLedger();
@@ -1053,7 +1323,9 @@
       if (edSel) edSel.value = state.settings.edition;
       renderTimer();
       renderFreeParkingDock();
+      renderTurnPanel();
       renderPlayers();
+      renderHousingStock();
       renderPropertyBoxTabs();
       renderPropertyBoxGrid();
       renderPropsOwnerFilter();
@@ -1072,40 +1344,55 @@
     function renderPlayers() {
       const grid = document.getElementById('players-grid');
       if (!grid) return;
-      grid.innerHTML = state.players.map(p => {
+      const dice = state.settings.diceEnabled;
+      const cur = dice ? getCurrentPlayer() : null;
+      grid.innerHTML = getActivePlayers().map(p => {
         const a = calcPlayerAssets(p.id);
-        return '<div data-drop-id="' + p.id + '" onpointerdown="startItemDrag(event, \'' + p.id + '\')" class="drop-zone draggable-item relative rounded-2xl bg-cream-50 text-slate-900 shadow-lg border border-cream-200 overflow-hidden flex flex-col cursor-grab active:cursor-grabbing transition-all duration-150">'
-          + '<div class="h-1.5 w-full" style="background-color:' + p.color + '"></div>'
-          + '<div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">'
-          + '<div class="flex items-center justify-between gap-1.5">'
+        const isTurn = cur && cur.id === p.id;
+        const where = p.inJail
+          ? '<span class="mini-badge bg-orange-100">🔒 In Jail</span>'
+          : (dice ? '<span class="text-[9px] font-bold text-slate-600 truncate">📍 ' + escapeHtml(getSpace(p.position).name) + '</span>' : '');
+        const cards = p.jailCards > 0 ? '<span class="mini-badge bg-amber-100" title="Get Out of Jail Free cards">🎫×' + p.jailCards + '</span>' : '';
+        return '<div data-drop-id="' + p.id + '" onpointerdown="startItemDrag(event, \'' + p.id + '\')" class="drop-zone draggable-item pcard cursor-grab active:cursor-grabbing transition-all duration-150' + (isTurn ? ' turn' : '') + '">'
+          + '<div class="band" style="background-color:' + p.color + '"></div>'
+          + (isTurn ? '<span class="turn-tag">Turn</span>' : '')
+          + '<div class="p-2 flex-1 flex flex-col justify-between gap-1.5">'
           + '<div class="flex items-center gap-1.5 min-w-0">'
-          + '<span class="text-lg leading-none shrink-0">' + p.emoji + '</span>'
-          + '<button type="button" onpointerdown="event.stopPropagation()" onclick="openEditPlayerModal(\'' + p.id + '\')" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate hover:underline text-left">' + escapeHtml(p.name) + '</button>'
-          + '</div>'
-          + '<span class="drop-badge hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-white font-extrabold text-[9px] uppercase shrink-0">Drop</span>'
+          + '<span class="token" style="border-color:' + p.color + '">' + p.emoji + '</span>'
+          + '<button type="button" onpointerdown="event.stopPropagation()" onclick="openEditPlayerModal(\'' + p.id + '\')" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate hover:underline text-left min-w-0">' + escapeHtml(p.name) + '</button>'
+          + '<span class="drop-badge hidden mini-badge bg-emerald-100 shrink-0">Drop</span>'
           + '</div>'
           + '<div>'
-          + '<div class="font-display font-bold text-lg sm:text-xl leading-none tabular-nums ' + (p.cash < 0 ? 'text-red-600' : 'text-felt-900') + '">' + fmtMoney(p.cash) + '</div>'
-          + '<div class="text-[10px] text-slate-500 font-medium mt-0.5 tabular-nums">NW ' + fmtMoney(a.total) + ' · ' + a.propCount + ' props</div>'
+          + '<div class="cash ' + (p.cash < 0 ? 'text-red-600' : '') + '">' + fmtMoney(p.cash) + '</div>'
+          + '<div class="text-[10px] text-slate-500 font-semibold mt-0.5 tabular-nums truncate">Worth ' + fmtMoney(a.total) + ' · ' + a.propCount + ' deeds</div>'
+          + ((where || cards) ? '<div class="flex items-center gap-1 mt-0.5 min-w-0">' + where + cards + '</div>' : '')
           + '</div>'
           + '<div class="grid grid-cols-3 gap-1 pt-0.5" onpointerdown="event.stopPropagation()">'
-          + '<button type="button" onclick="quickPassGo(\'' + p.id + '\')" class="py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-bold transition active:scale-95">+200</button>'
-          + '<button type="button" onclick="openPayModal({ fromId: \'' + p.id + '\', toId: \'bank\', mode: \'single\' })" class="py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold transition active:scale-95">Pay</button>'
-          + '<button type="button" onclick="jumpToPlayerProps(\'' + p.id + '\')" class="py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-bold transition active:scale-95">Props</button>'
+          + '<button type="button" onclick="quickPassGo(\'' + p.id + '\')" class="pbtn bg-emerald-100 text-emerald-900">GO +' + amt(RULES.goSalary) + '</button>'
+          + '<button type="button" onclick="openPayModal({ fromId: \'' + p.id + '\', toId: \'bank\', mode: \'single\' })" class="pbtn bg-white text-slate-800">Pay</button>'
+          + '<button type="button" onclick="jumpToPlayerProps(\'' + p.id + '\')" class="pbtn bg-amber-100 text-amber-900">Deeds</button>'
           + '</div>'
           + '</div></div>';
       }).join('');
+
+      const outEl = document.getElementById('players-out');
+      if (outEl) {
+        const out = state.players.filter(p => p.bankrupt);
+        outEl.classList.toggle('hidden', !out.length);
+        outEl.innerHTML = out.length ? '<span>Out of the game:</span>' + out.map(p => '<span class="mini-badge bg-slate-200">' + p.emoji + ' ' + escapeHtml(p.name) + ' · bankrupt</span>').join('') : '';
+      }
     }
 
     function quickPassGo(playerId) {
       const p = getPlayerById(playerId);
       if (!p) return;
       const snap = createSnapshot();
-      p.cash += 200;
-      pushHistory(p.emoji + ' ' + p.name + ' passed GO (+' + fmtMoney(200) + ')', snap);
+      p.cash += amt(RULES.goSalary);
+      st(p.id).goPasses++;
+      pushHistory(p.emoji + ' ' + p.name + ' passed GO (+' + fmtMoney(amt(RULES.goSalary)) + ')', snap);
       renderAll();
       pulseCard(playerId);
-      showToast(p.emoji + ' ' + p.name + ' +' + fmtMoney(200) + ' GO', 'emerald');
+      showToast(p.emoji + ' ' + p.name + ' +' + fmtMoney(amt(RULES.goSalary)) + ' GO', 'emerald');
     }
 
     function jumpToPlayerProps(playerId) {
@@ -1484,7 +1771,7 @@
       const cfg = opts || {};
       const fromId = cfg.fromId || 'bank';
       const mode = cfg.mode || 'single';
-      const defaultPlayer = state.players[0] ? state.players[0].id : 'bank';
+      const defaultPlayer = getActivePlayers()[0] ? getActivePlayers()[0].id : 'bank';
       const toId = cfg.toId || (fromId === 'bank' ? defaultPlayer : 'bank');
       const anchor = (fromId === 'bank' || fromId === 'freeparking') ? toId : fromId;
       padState = {
@@ -1495,17 +1782,18 @@
         memo: cfg.memo || '',
         propId: cfg.propId || null,
         rentMeta: cfg.rentMeta || null,
-        includedIds: state.players.map(p => p.id).filter(id => id !== anchor),
+        fromLanding: !!cfg.fromLanding,
+        includedIds: getActivePlayers().map(p => p.id).filter(id => id !== anchor),
       };
       renderPayModal();
     }
 
     function setPadMode(mode) {
       padState.mode = mode;
-      const anchor = (padState.fromId === 'bank' || padState.fromId === 'freeparking') ? (padState.toId || (state.players[0] ? state.players[0].id : '')) : padState.fromId;
+      const anchor = (padState.fromId === 'bank' || padState.fromId === 'freeparking') ? (padState.toId || (getActivePlayers()[0] ? getActivePlayers()[0].id : '')) : padState.fromId;
       if (mode !== 'single') {
         padState.fromId = anchor;
-        padState.includedIds = state.players.map(p => p.id).filter(id => id !== anchor);
+        padState.includedIds = getActivePlayers().map(p => p.id).filter(id => id !== anchor);
       }
       renderPayModal();
     }
@@ -1532,7 +1820,8 @@
     }
 
     function padQuickVal(v) {
-      padState.amount = String(v);
+      const next = (Number(padState.amount) || 0) + v;
+      padState.amount = String(Math.min(next, 9999999));
       renderPayModal();
     }
 
@@ -1552,11 +1841,11 @@
       const opts = [
         '<option value="bank">🏦 Bank</option>',
         ...(state.settings.freeParkingEnabled ? ['<option value="freeparking">🅿️ Free Parking</option>'] : []),
-        ...state.players.map(p => '<option value="' + p.id + '">' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
+        ...getActivePlayers().map(p => '<option value="' + p.id + '">' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
       ].join('');
       const fromBank = padState.fromId === 'bank' || padState.fromId === 'freeparking';
       const memos = fromBank ? ['Chance', 'Comm Chest', 'GO', 'Dividend', 'Refund'] : ['Rent', 'Tax', 'Trade', 'Fine', 'Chance', 'Comm Chest'];
-      const chips = [20, 50, 100, 200, 500, 1000];
+      const notes = NOTE_VALUES.map(v => amt(v));
 
       let rentBanner = '';
       if (padState.propId && padState.rentMeta) {
@@ -1575,7 +1864,7 @@
 
       let multiSection = '';
       if (padState.mode !== 'single') {
-        const others = state.players.filter(p => p.id !== padState.fromId);
+        const others = getActivePlayers().filter(p => p.id !== padState.fromId);
         const selCount = padState.includedIds.length;
         const total = selCount * amtNum;
         const pills = others.map(p => {
@@ -1613,10 +1902,10 @@
         + toSelectHtml + '</div>'
         + rentBanner + multiSection
         + '<div class="rounded-xl bg-slate-900 text-cream-50 px-3 py-2 text-right font-display font-bold text-2xl tabular-nums">' + getCurrentEdition().currency + amtNum.toLocaleString() + '</div>'
-        + '<div class="grid grid-cols-6 gap-1">' + chips.map(c => '<button type="button" onclick="padQuickVal(' + c + ')" class="py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">' + (c === 1000 ? '1k' : c) + '</button>').join('') + '</div>'
+        + '<div class="notes">' + notes.map((c, i) => '<button type="button" onclick="padQuickVal(' + c + ')" class="note note-' + NOTE_VALUES[i] + '" title="Add ' + fmtMoney(c) + '">+' + (c >= 1000 ? (c / 1000) + 'k' : c) + '</button>').join('') + '</div>'
         + '<div class="grid grid-cols-3 gap-1.5">' + keypadHtml + '</div>'
         + '<div class="flex flex-wrap gap-1">' + memos.map(m => '<button type="button" onclick="setPadMemo(\'' + m + '\')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (padState.memo === m ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300') + '">' + m + '</button>').join('') + '</div>'
-        + '<button type="button" onclick="confirmPadPayment()" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold text-sm shadow">' + confirmLabel + '</button>'
+        + '<button type="button" onclick="confirmPadPayment()" class="w-full py-2.5 btn-green btn3d text-sm">' + confirmLabel + '</button>'
         + '</div>'
       );
 
@@ -1639,9 +1928,10 @@
         adjustParticipant(padState.fromId, -amt);
         adjustParticipant(padState.toId, amt);
         if (padState.propId && state.properties[padState.propId]) {
-          state.properties[padState.propId].landings = (state.properties[padState.propId].landings || 0) + 1;
-          state.properties[padState.propId].totalRentEarned = (state.properties[padState.propId].totalRentEarned || 0) + amt;
+          if (!padState.fromLanding) state.properties[padState.propId].landings = (state.properties[padState.propId].landings || 0) + 1;
+          recordRent(padState.fromId, padState.toId, amt, padState.propId);
         }
+        if (padState.memo === 'Tax' && getPlayerById(padState.fromId)) st(padState.fromId).taxes += amt;
         pulsed.push(padState.toId);
         pushHistory(getParticipantLabel(padState.fromId) + ' → ' + getParticipantLabel(padState.toId) + ': ' + fmtMoney(amt) + memoTxt, snap);
       } else if (padState.mode === 'payall') {
@@ -1673,26 +1963,70 @@
     }
 
     /* ===================== CARDS QUICK-ACTION MODAL ===================== */
-    function openCardActionsModal() {
-      const p0 = state.players[0] ? state.players[0].id : 'bank';
+    function openCardActionsModal(forId) {
+      const cur = forId ? getPlayerById(forId) : (state.settings.diceEnabled ? getCurrentPlayer() : null);
+      const p0 = cur ? cur.id : (getActivePlayers()[0] ? getActivePlayers()[0].id : 'bank');
+      const who = getPlayerById(p0);
+      const diceRows = (state.settings.diceEnabled && who)
+        ? '<div class="sect">Movement &amp; jail cards for ' + escapeHtml(who.name) + '</div>'
+          + '<div class="grid grid-cols-2 gap-2">'
+          + '<button type="button" onclick="cardGoToJail(\'' + p0 + '\')" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-left"><div class="font-bold text-xs text-rose-900">🚔 Go to Jail</div><div class="text-[10px] text-rose-700">Straight there, no GO money</div></button>'
+          + '<button type="button" onclick="cardJailFree(\'' + p0 + '\')" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-left"><div class="font-bold text-xs text-amber-900">🎫 Get Out of Jail Free</div><div class="text-[10px] text-amber-700">Keep the card for later</div></button>'
+          + '<button type="button" onclick="openMoveTokenModal(\'' + p0 + '\')" class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-left"><div class="font-bold text-xs text-sky-900">➡️ Advance to…</div><div class="text-[10px] text-sky-900">Move the token, GO pays if passed</div></button>'
+          + '<button type="button" onclick="cardMoveBack(\'' + p0 + '\', 3)" class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-left"><div class="font-bold text-xs text-slate-800">⬅️ Go back 3 spaces</div><div class="text-[10px] text-slate-600">Then deal with that space</div></button>'
+          + '</div>'
+        : '';
       openModal(
         '<div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-felt-950 flex items-center justify-between">'
-        + '<h3 class="font-display font-bold text-base">🎴 Cards &amp; Quick Payouts</h3>'
+        + '<h3 class="font-display font-bold text-base caps">🎴 Chance &amp; Community Chest</h3>'
         + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button>'
         + '</div>'
-        + '<div class="p-4 grid grid-cols-1 gap-2">'
-        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'bank\', toId:\'' + p0 + '\', mode:\'single\', amount:\'200\', memo:\'GO\' })" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-left hover:bg-emerald-100">'
-        + '<div class="font-bold text-sm text-emerald-900">➡️ Pass GO (+' + fmtMoney(200) + ')</div>'
-        + '<div class="text-xs text-emerald-700">Bank pays a player ' + fmtMoney(200) + '</div></button>'
+        + '<div class="p-4 space-y-2">'
+        + '<div class="sect">Money cards</div>'
+        + '<div class="grid grid-cols-1 gap-2">'
         + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'bank\', toId:\'' + p0 + '\', mode:\'single\', memo:\'Chance\' })" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-left hover:bg-amber-100">'
-        + '<div class="font-bold text-sm text-amber-900">🏦 Bank Payout (Chance / Dividend)</div>'
-        + '<div class="text-xs text-amber-700">Enter any payout from Bank to a player</div></button>'
-        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', mode:\'collectall\', amount:\'50\', memo:\'Comm Chest\' })" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-left hover:bg-blue-100">'
-        + '<div class="font-bold text-sm text-blue-900">💰 Collect All (Birthday / Comm Chest)</div>'
+        + '<div class="font-bold text-sm text-amber-900">🏦 Bank pays you (dividend, prize, refund)</div>'
+        + '<div class="text-xs text-amber-700">Enter any payout from the Bank to a player</div></button>'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', toId:\'' + (state.settings.freeParkingEnabled ? 'freeparking' : 'bank') + '\', mode:\'single\', memo:\'Chance\' })" class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-left hover:bg-orange-100">'
+        + '<div class="font-bold text-sm text-orange-900">💸 Pay a fee (doctor, school, fine)</div>'
+        + '<div class="text-xs text-orange-900">Player pays the ' + (state.settings.freeParkingEnabled ? 'Free Parking pot' : 'Bank') + '</div></button>'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', mode:\'collectall\', amount:\'' + amt(50) + '\', memo:\'Comm Chest\' })" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-left hover:bg-blue-100">'
+        + '<div class="font-bold text-sm text-blue-900">💰 Collect from every player (birthday)</div>'
         + '<div class="text-xs text-blue-700">One player collects from everyone else</div></button>'
-        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', mode:\'payall\', amount:\'50\', memo:\'Chance\' })" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-left hover:bg-rose-100">'
-        + '<div class="font-bold text-sm text-rose-900">💸 Pay All (Chairman of the Board)</div>'
+        + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + p0 + '\', mode:\'payall\', amount:\'' + amt(50) + '\', memo:\'Chance\' })" class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-left hover:bg-rose-100">'
+        + '<div class="font-bold text-sm text-rose-900">🎩 Pay every player (chairman of the board)</div>'
         + '<div class="text-xs text-rose-700">One player pays everyone else</div></button>'
+        + '<button type="button" onclick="openRepairsModal(\'' + p0 + '\')" class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-left hover:bg-slate-200">'
+        + '<div class="font-bold text-sm text-slate-800">🔧 Repairs: pay per house and hotel</div>'
+        + '<div class="text-xs text-slate-600">Works out the bill from the buildings owned</div></button>'
+        + '</div>'
+        + diceRows
+        + '</div>'
+      );
+    }
+
+    function openRepairsModal(pid) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      let houses = 0, hotels = 0;
+      getActiveProperties().forEach(pr => {
+        const ps = state.properties[pr.id];
+        if (ps && ps.ownerId === pid) { if (ps.houses === 5) hotels++; else houses += ps.houses; }
+      });
+      const opt = (h, H, label) => {
+        const total = houses * amt(h) + hotels * amt(H);
+        return '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + pid + '\', toId:\'bank\', mode:\'single\', amount:\'' + total + '\', memo:\'Chance\' })" class="w-full p-3 rounded-xl bg-white border border-slate-300 text-left flex items-center justify-between gap-2">'
+          + '<div><div class="font-bold text-sm">' + label + '</div><div class="text-[11px] text-slate-600">' + fmtMoney(amt(h)) + ' per house · ' + fmtMoney(amt(H)) + ' per hotel</div></div>'
+          + '<div class="font-display font-extrabold text-base tabular-nums">' + fmtMoney(total) + '</div></button>';
+      };
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">🔧 Repairs bill</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2">'
+        + '<div class="text-xs font-semibold text-slate-700">' + p.emoji + ' ' + escapeHtml(p.name) + ' owns ' + houses + ' houses and ' + hotels + ' hotels.</div>'
+        + opt(25, 100, 'General repairs (Chance)')
+        + opt(40, 115, 'Street repairs (Community Chest)')
         + '</div>'
       );
     }
@@ -1710,8 +2044,9 @@
 
       const ownerOpts = [
         '<option value="bank"' + (selectedVal === 'bank' ? ' selected' : '') + '>🏦 Bank (Unowned)</option>',
-        ...state.players.map(p => '<option value="' + p.id + '"' + (selectedVal === p.id ? ' selected' : '') + '>' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
+        ...getActivePlayers().map(p => '<option value="' + p.id + '"' + (selectedVal === p.id ? ' selected' : '') + '>' + p.emoji + ' ' + escapeHtml(p.name) + '</option>')
       ].join('');
+      const stock = housingStock();
 
       let rentHtml = '';
       if (isStreet) {
@@ -1746,12 +2081,14 @@
         if (isStreet) {
           const bldgLabel = ps.houses === 5 ? '🏨 Hotel' : (ps.houses + ' 🏠');
           ownerControls += '<div class="flex items-center justify-between bg-slate-100 rounded-xl px-3 py-2 border border-slate-200">'
-            + '<div><div class="text-xs font-bold text-slate-800">Buildings</div><div class="text-[10px] text-slate-500">Cost: ' + fmtMoney(prop.houseCost) + ' each</div></div>'
+            + '<div><div class="text-xs font-bold text-slate-800">Buildings</div><div class="text-[10px] text-slate-500">Cost: ' + fmtMoney(prop.houseCost) + ' each · sells for ' + fmtMoney(Math.round(prop.houseCost / 2)) + '</div><div class="text-[10px] font-bold text-slate-600 mt-0.5">Bank has 🏠 ' + stock.housesLeft + ' · 🏨 ' + stock.hotelsLeft + ' left</div></div>'
             + '<div class="flex items-center gap-2">'
             + '<button type="button" onclick="adjustHouses(\'' + prop.id + '\', -1)" ' + (ps.houses <= 0 ? 'disabled' : '') + ' class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold">−</button>'
             + '<span class="w-12 text-center text-xs font-bold">' + bldgLabel + '</span>'
             + '<button type="button" onclick="adjustHouses(\'' + prop.id + '\', 1)" ' + (ps.houses >= 5 || ps.mortgaged ? 'disabled' : '') + ' class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold">+</button>'
             + '</div></div>';
+          const why = buildBlockReason(prop.id, 1);
+          if (why && ps.houses < 5 && !ps.mortgaged) ownerControls += '<div class="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">ℹ️ ' + escapeHtml(why) + '</div>';
         }
       }
 
@@ -1802,6 +2139,10 @@
       const ps = state.properties[propId];
       const owner = ps && ps.ownerId ? getPlayerById(ps.ownerId) : null;
       if (!prop || !ps || !owner) return;
+      if (!ps.mortgaged && state.settings.officialBuilding && prop.houseCost > 0) {
+        const built = getActiveProperties().some(p => p.group === prop.group && state.properties[p.id] && state.properties[p.id].houses > 0);
+        if (built) { showToast('Sell the buildings on this colour set before mortgaging', 'amber'); return; }
+      }
       const snap = createSnapshot();
       if (!ps.mortgaged) {
         ps.mortgaged = true;
@@ -1824,6 +2165,8 @@
       if (!prop || !ps || !owner || prop.houseCost <= 0) return;
       const next = ps.houses + delta;
       if (next < 0 || next > 5) return;
+      const why = buildBlockReason(propId, delta);
+      if (why) { showToast(why, 'amber'); return; }
       const snap = createSnapshot();
       ps.houses = next;
       if (delta > 0) owner.cash -= prop.houseCost;
@@ -1831,6 +2174,50 @@
       pushHistory(owner.emoji + ' ' + owner.name + ' ' + (delta > 0 ? 'built on ' : 'sold building on ') + prop.name + ' (' + (next === 5 ? 'Hotel' : (next + ' houses')) + ')', snap);
       renderAll();
       openPropertyManageModal(propId);
+    }
+
+    function housingStock() {
+      let houses = 0, hotels = 0;
+      getActiveProperties().forEach(p => {
+        const ps = state.properties[p.id];
+        if (!ps) return;
+        if (ps.houses === 5) hotels++;
+        else houses += ps.houses || 0;
+      });
+      return { housesLeft: RULES.houses - houses, hotelsLeft: RULES.hotels - hotels };
+    }
+
+    // Returns why a build (+1) or sale (-1) is not allowed, or '' when it is
+    function buildBlockReason(propId, delta) {
+      const prop = getPropById(propId);
+      const ps = state.properties[propId];
+      if (!prop || !ps || !ps.ownerId || prop.houseCost <= 0) return 'Only streets can have buildings';
+      const stock = housingStock();
+      const group = getActiveProperties().filter(p => p.group === prop.group);
+      const levels = group.map(p => (state.properties[p.id] ? state.properties[p.id].houses : 0));
+      if (delta > 0) {
+        if (ps.mortgaged) return 'Unmortgage this street before building';
+        if (state.settings.officialBuilding) {
+          if (!group.every(p => state.properties[p.id] && state.properties[p.id].ownerId === ps.ownerId)) return 'Own the whole ' + getGroupLabel(prop.group) + ' set before building';
+          if (group.some(p => state.properties[p.id].mortgaged)) return 'Unmortgage the whole set before building';
+          if (ps.houses > Math.min.apply(null, levels)) return 'Build evenly: add to the other ' + getGroupLabel(prop.group) + ' streets first';
+        }
+        if (ps.houses === 4) { if (stock.hotelsLeft <= 0) return 'No hotels left in the bank'; }
+        else if (stock.housesLeft <= 0) return 'Housing shortage: the bank has no houses left';
+      } else {
+        if (state.settings.officialBuilding && ps.houses < Math.max.apply(null, levels)) return 'Sell evenly: take from the other ' + getGroupLabel(prop.group) + ' streets first';
+        if (ps.houses === 5 && stock.housesLeft < 4) return 'The bank needs 4 houses to break up a hotel (only ' + stock.housesLeft + ' left)';
+      }
+      return '';
+    }
+
+    function renderHousingStock() {
+      const el = document.getElementById('housing-stock');
+      if (!el) return;
+      const s = housingStock();
+      el.textContent = '🏠 ' + s.housesLeft + ' · 🏨 ' + s.hotelsLeft;
+      el.title = 'Houses and hotels left in the bank';
+      el.classList.toggle('low', s.housesLeft <= 6 || s.hotelsLeft <= 2);
     }
 
     function returnPropertyToBank(propId) {
@@ -1909,7 +2296,7 @@
 
     function openCalculateWinnerModal() {
       const rankings = state.players.map(p => ({ p: p, a: calcPlayerAssets(p.id) }))
-        .sort((x, y) => y.a.total - x.a.total);
+        .sort((x, y) => (x.p.bankrupt - y.p.bankrupt) || (y.a.total - x.a.total));
       const rows = rankings.map((r, i) => {
         const isWinner = i === 0;
         return '<div class="p-3 rounded-xl border flex items-center justify-between gap-2 ' + (isWinner ? 'bg-amber-50 border-amber-400 shadow' : 'bg-white border-slate-200') + '">'
@@ -1917,8 +2304,8 @@
           + '<span class="w-6 text-center font-display font-bold ' + (isWinner ? 'text-lg' : 'text-xs text-slate-500') + '">' + (isWinner ? '👑' : ('#' + (i + 1))) + '</span>'
           + '<span class="text-xl">' + r.p.emoji + '</span>'
           + '<div class="min-w-0"><div class="font-display font-bold text-sm text-slate-900 truncate">' + escapeHtml(r.p.name) + '</div>'
-          + '<div class="text-[10px] text-slate-500 tabular-nums">Cash ' + fmtMoney(r.a.cash) + ' · Props ' + fmtMoney(r.a.propValue) + ' · Bldg ' + fmtMoney(r.a.buildingValue) + '</div></div></div>'
-          + '<div class="font-display font-bold text-base tabular-nums text-felt-900 shrink-0">' + fmtMoney(r.a.total) + '</div></div>';
+          + '<div class="text-[10px] text-slate-500 tabular-nums">' + (r.p.bankrupt ? 'Bankrupt' : ('Cash ' + fmtMoney(r.a.cash) + ' · Deeds ' + fmtMoney(r.a.propValue) + ' · Bldg ' + fmtMoney(r.a.buildingValue))) + '</div></div></div>'
+          + '<div class="font-display font-bold text-base tabular-nums text-felt-900 shrink-0">' + (r.p.bankrupt ? '—' : fmtMoney(r.a.total)) + '</div></div>';
       }).join('');
 
       openModal(
@@ -1926,7 +2313,8 @@
         + '<h3 class="font-display font-bold text-base">🏆 Final Asset Leaderboard</h3>'
         + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button></div>'
         + '<div class="p-4 space-y-2">' + rows
-        + '<div class="pt-2 flex gap-2">'
+        + '<button type="button" onclick="openRecapModal()" class="w-full py-2.5 btn-red btn3d text-sm caps">📊 Game Recap</button>'
+        + '<div class="pt-1 flex gap-2">'
         + '<button type="button" onclick="executeResetKeepPlayers()" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">New Game (Keep Players)</button>'
         + '<button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-xs">Close</button>'
         + '</div></div>'
@@ -2046,17 +2434,20 @@
 
       // Render 11x11 Monopoly Board Perimeter Heat Map
       const maxVal = Math.max(1, ...ownedProps.map(x => currentHeatmapMode === 'rent' ? x.earned : x.landings));
-      const tilesHtml = BOARD_LAYOUT_40.map(slot => {
+      const tokensAt = {};
+      if (state.settings.diceEnabled) getActivePlayers().forEach(pl => { (tokensAt[pl.position] = tokensAt[pl.position] || []).push(pl.emoji); });
+      const tok = i => tokensAt[i] ? '<span class="tok-stack">' + tokensAt[i].join('') + '</span>' : '';
+      const tilesHtml = BOARD_LAYOUT_40.map((slot, idx) => {
         const posStyle = 'grid-row:' + slot.row + ';grid-column:' + slot.col + ';';
         if (slot.type === 'corner') {
-          return '<div style="' + posStyle + '" class="rounded-[4px] border flex flex-col items-center justify-center leading-none p-0.5 select-none ' + slot.bg + '">'
+          return '<div style="' + posStyle + '" class="relative rounded-[4px] border flex flex-col items-center justify-center leading-none p-0.5 select-none ' + slot.bg + '">'
             + '<span class="text-[10px] sm:text-sm leading-none">' + slot.icon + '</span>'
-            + '<span class="text-[6px] sm:text-[8px] font-extrabold uppercase mt-0.5 tracking-tight">' + slot.label + '</span></div>';
+            + '<span class="text-[6px] sm:text-[8px] font-extrabold uppercase mt-0.5 tracking-tight">' + slot.label + '</span>' + tok(idx) + '</div>';
         }
         if (slot.type === 'event') {
-          return '<div style="' + posStyle + '" class="rounded-[4px] border flex flex-col items-center justify-center leading-none p-0.5 select-none ' + slot.bg + '">'
+          return '<div style="' + posStyle + '" class="relative rounded-[4px] border flex flex-col items-center justify-center leading-none p-0.5 select-none ' + slot.bg + '">'
             + '<span class="text-[8px] sm:text-[11px] leading-none">' + slot.icon + '</span>'
-            + '<span class="text-[6px] sm:text-[7px] font-bold mt-0.5">' + slot.label + '</span></div>';
+            + '<span class="text-[6px] sm:text-[7px] font-bold mt-0.5">' + slot.label + '</span>' + tok(idx) + '</div>';
         }
         const entry = propById[slot.id];
         if (!entry) return '';
@@ -2070,11 +2461,11 @@
           : (val + '×');
 
         if (!owner) {
-          return '<button type="button" style="' + posStyle + '" onclick="openPropertyAnalyticsModal(\'' + p.id + '\')" title="' + escapeHtml(p.name) + ' (Unbought)" class="rounded-[4px] border border-dashed border-slate-400/70 bg-slate-200/70 text-slate-600 overflow-hidden flex flex-col justify-between text-center leading-none hover:border-emerald-400 hover:bg-slate-100 transition">'
+          return '<button type="button" style="' + posStyle + '" onclick="openPropertyAnalyticsModal(\'' + p.id + '\')" title="' + escapeHtml(p.name) + ' (Unbought)" class="relative rounded-[4px] border border-dashed border-slate-400/70 bg-slate-200/70 text-slate-600 overflow-hidden flex flex-col justify-between text-center leading-none hover:border-emerald-400 hover:bg-slate-100 transition">'
             + '<div class="h-[4px] sm:h-[6px] w-full shrink-0 opacity-75" style="background-color:' + strip + '"></div>'
             + '<div class="flex-1 flex flex-col items-center justify-center px-[1px] py-[1px] min-w-0">'
             + '<span class="text-[5px] sm:text-[7px] font-bold truncate max-w-full">' + escapeHtml(shortPropName(p.name)) + '</span>'
-            + '<span class="text-[5px] sm:text-[7px] font-semibold text-slate-500 tabular-nums mt-[1px]">' + fmtMoney(p.price) + '</span></div></button>';
+            + '<span class="text-[5px] sm:text-[7px] font-semibold text-slate-500 tabular-nums mt-[1px]">' + fmtMoney(p.price) + '</span></div>' + tok(idx) + '</button>';
         }
 
         const intensity = val / maxVal;
@@ -2090,25 +2481,25 @@
           + '<span class="text-[5px] sm:text-[7px] font-extrabold truncate max-w-full">' + escapeHtml(shortPropName(p.name)) + '</span>'
           + '<span class="text-[5px] sm:text-[7px] font-bold tabular-nums mt-[1px]">' + valLabel + '</span></div>'
           + '<span class="absolute top-[5px] right-[1px] w-[5px] h-[5px] sm:w-[7px] sm:h-[7px] rounded-full border border-white shadow" style="background-color:' + owner.color + '"></span>'
-          + '</button>';
+          + tok(idx) + '</button>';
       }).join('');
 
       const centerHtml =
-        '<div style="grid-row:2/11;grid-column:2/11;" class="rounded-xl bg-gradient-to-br from-felt-800 to-felt-950 border border-emerald-400/25 p-2 sm:p-4 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-3 text-cream-50 shadow-inner">'
-        + '<div class="font-display font-bold text-xs sm:text-lg tracking-wide text-amber-300 leading-tight">MONOPOLY HEAT MAP</div>'
-        + '<div class="flex items-center gap-1 bg-felt-950/70 p-0.5 rounded-lg border border-white/10">'
-        + '<button type="button" onclick="setHeatmapMode(\'rent\')" class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-bold transition ' + (currentHeatmapMode === 'rent' ? 'bg-amber-400 text-felt-950 shadow' : 'text-emerald-200 hover:text-white') + '">Rent Earned</button>'
-        + '<button type="button" onclick="setHeatmapMode(\'landings\')" class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-bold transition ' + (currentHeatmapMode === 'landings' ? 'bg-amber-400 text-felt-950 shadow' : 'text-emerald-200 hover:text-white') + '">Landings</button>'
+        '<div style="grid-row:2/11;grid-column:2/11;" class="board-center p-2 sm:p-4 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-3">'
+        + '<div class="board-title text-xs sm:text-lg leading-tight">Heat Map</div>'
+        + '<div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-black/15">'
+        + '<button type="button" onclick="setHeatmapMode(\'rent\')" class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-bold transition ' + (currentHeatmapMode === 'rent' ? 'bg-amber-400 text-felt-950 shadow' : 'text-slate-600') + '">Rent Earned</button>'
+        + '<button type="button" onclick="setHeatmapMode(\'landings\')" class="px-2 py-0.5 sm:px-3 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-bold transition ' + (currentHeatmapMode === 'landings' ? 'bg-amber-400 text-felt-950 shadow' : 'text-slate-600') + '">Landings</button>'
         + '</div>'
         + '<div class="grid grid-cols-3 gap-1 sm:gap-2 w-full max-w-[260px]">'
-        + '<div class="rounded-lg bg-white/5 border border-white/10 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-emerald-200/80 font-bold">Rent</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + fmtMoney(totalRent) + '</div></div>'
-        + '<div class="rounded-lg bg-white/5 border border-white/10 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-emerald-200/80 font-bold">Hits</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + totalLandings + '</div></div>'
-        + '<div class="rounded-lg bg-white/5 border border-white/10 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-emerald-200/80 font-bold">Bought</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + ownedProps.length + '/' + props.length + '</div></div>'
+        + '<div class="rounded-lg bg-white border border-black/15 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-slate-500 font-bold">Rent</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + fmtMoney(totalRent) + '</div></div>'
+        + '<div class="rounded-lg bg-white border border-black/15 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-slate-500 font-bold">Hits</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + totalLandings + '</div></div>'
+        + '<div class="rounded-lg bg-white border border-black/15 p-1 sm:p-1.5"><div class="text-[7px] sm:text-[9px] uppercase text-slate-500 font-bold">Bought</div><div class="font-display font-bold text-[10px] sm:text-sm tabular-nums">' + ownedProps.length + '/' + props.length + '</div></div>'
         + '</div>'
         + '<div class="w-full max-w-[220px] space-y-1">'
-        + '<div class="flex items-center justify-between text-[8px] sm:text-[10px] font-bold text-emerald-200/90"><span>❄️ Cold</span><span>Hot 🔥</span></div>'
-        + '<div class="h-1.5 sm:h-2 rounded-full" style="background:linear-gradient(to right,#e2e8f0,#7dd3fc,#fcd34d,#fb923c,#e11d48);"></div>'
-        + '<div class="text-[7px] sm:text-[9px] text-emerald-200/75">Dashed tiles = unbought · Tap any property</div>'
+        + '<div class="flex items-center justify-between text-[8px] sm:text-[10px] font-bold text-slate-600"><span>❄️ Cold</span><span>Hot 🔥</span></div>'
+        + '<div class="h-1.5 sm:h-2 rounded-full border border-black/15" style="background:linear-gradient(to right,#e2e8f0,#7dd3fc,#fcd34d,#fb923c,#e11d48);"></div>'
+        + '<div class="text-[7px] sm:text-[9px] text-slate-500">Dashed = unbought · tokens show where players stand</div>'
         + '</div></div>';
 
       boardEl.innerHTML = tilesHtml + centerHtml;
@@ -2212,10 +2603,13 @@
     }
 
     function confirmAddPlayer() {
-      const name = (document.getElementById('new-player-name').value || '').trim() || ('Player ' + (state.players.length + 1));
-      const emoji = (document.getElementById('new-player-emoji').value || '').trim() || '🎲';
+      const name = cleanText(document.getElementById('new-player-name').value, 24, 'Player ' + (state.players.length + 1));
+      const emoji = cleanText(document.getElementById('new-player-emoji').value, 8, '🎲');
       const color = document.getElementById('new-player-color').value || '#10b981';
-      state.players.push({ id: 'pl_' + Date.now(), name: name, emoji: emoji, color: color, cash: state.settings.startingCash });
+      const np = { id: 'pl_' + Date.now(), name: name, emoji: emoji, color: color, cash: state.settings.startingCash, position: 0, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false };
+      state.players.push(np);
+      st(np.id);
+      if (!state.turn.currentId) state.turn.currentId = np.id;
       saveState();
       closeModal();
       renderAll();
@@ -2236,15 +2630,23 @@
         + '<div class="flex gap-2">'
         + '<button type="button" onclick="confirmEditPlayer(\'' + pid + '\')" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">Save</button>'
         + (state.players.length > 2 ? '<button type="button" onclick="removePlayer(\'' + pid + '\')" class="px-4 py-2.5 rounded-xl bg-red-100 text-red-700 font-bold text-xs">Remove</button>' : '')
-        + '</div></div>'
+        + '</div>'
+        + (state.settings.diceEnabled ? '<div class="grid grid-cols-2 gap-2">'
+          + (p.inJail
+            ? '<button type="button" onclick="releaseFromJail(\'' + pid + '\')" class="py-2 rounded-xl bg-white border border-slate-300 font-bold text-xs">🔓 Release from Jail</button>'
+            : '<button type="button" onclick="cardGoToJail(\'' + pid + '\')" class="py-2 rounded-xl bg-white border border-slate-300 font-bold text-xs">🚔 Send to Jail</button>')
+          + '<button type="button" onclick="setTurn(\'' + pid + '\')" class="py-2 rounded-xl bg-white border border-slate-300 font-bold text-xs">🎲 Make it their turn</button>'
+          + '</div>' : '')
+        + '<button type="button" onclick="openBankruptcyModal(\'' + pid + '\')" class="w-full py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">💀 Declare bankrupt…</button>'
+        + '</div>'
       );
     }
 
     function confirmEditPlayer(pid) {
       const p = getPlayerById(pid);
       if (!p) return;
-      p.name = (document.getElementById('edit-player-name').value || '').trim() || p.name;
-      p.emoji = (document.getElementById('edit-player-emoji').value || '').trim() || p.emoji;
+      p.name = cleanText(document.getElementById('edit-player-name').value, 24, p.name);
+      p.emoji = cleanText(document.getElementById('edit-player-emoji').value, 8, p.emoji);
       p.color = document.getElementById('edit-player-color').value || p.color;
       saveState();
       closeModal();
@@ -2252,6 +2654,7 @@
     }
 
     function removePlayer(pid) {
+      if (state.turn.currentId === pid) advanceTurn();
       state.players = state.players.filter(p => p.id !== pid);
       Object.keys(state.properties).forEach(k => {
         if (state.properties[k].ownerId === pid) {
@@ -2266,22 +2669,42 @@
     }
 
     function openSettingsModal() {
+      const sw = (id, label, sub, on) => '<label class="switch-row cursor-pointer"><div class="min-w-0"><div class="text-xs font-bold text-slate-900">' + label + '</div>' + (sub ? '<div class="text-[10px] text-slate-500 font-medium">' + sub + '</div>' : '') + '</div><input id="' + id + '" type="checkbox" ' + (on ? 'checked' : '') + '></label>';
+      const awakeSupported = 'wakeLock' in navigator;
+      const awakeStatus = !awakeSupported ? 'This browser cannot keep the screen on' : (wakeLock ? 'On now: the screen will not lock' : 'Turns on once you tap the page');
       openModal(
         '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
-        + '<h3 class="font-display font-bold text-base">Settings</h3>'
+        + '<h3 class="font-display font-bold text-base caps">Menu &amp; Settings</h3>'
         + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
-        + '<div class="p-4 space-y-3">'
-        + '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Edition</label>'
-        + '<select onchange="handleEditionChangeRequest(this.value)" class="w-full rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold">'
+        + '<div class="p-4 space-y-2.5">'
+        + '<div class="sect">Game</div>'
+        + '<div><label class="lbl">Edition</label>'
+        + '<select onchange="handleEditionChangeRequest(this.value)" class="field">'
         + '<option value="sg"' + (state.settings.edition === 'sg' ? ' selected' : '') + '>🇸🇬 Singapore Edition (S$)</option>'
         + '<option value="us"' + (state.settings.edition === 'us' ? ' selected' : '') + '>🇺🇸 Classic US Edition ($)</option></select></div>'
-        + '<div><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Starting Cash</label>'
-        + '<input id="set-start-cash" type="number" value="' + state.settings.startingCash + '" class="w-full rounded-xl bg-cream-100 border border-slate-300 px-3 py-2 text-sm font-semibold"></div>'
-        + '<label class="flex items-center justify-between bg-cream-100 rounded-xl px-3 py-2.5 border border-cream-200 cursor-pointer">'
-        + '<span class="text-xs font-bold text-slate-800">Free Parking Jackpot Pot</span>'
-        + '<input id="set-fp-toggle" type="checkbox" ' + (state.settings.freeParkingEnabled ? 'checked' : '') + ' class="accent-emerald-600 w-4 h-4"></label>'
-        + '<button type="button" onclick="resetGameTimer()" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs">Reset Timer to 60:00</button>'
-        + '<button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">Save Settings</button></div>'
+        + '<div><label class="lbl">Starting cash</label>'
+        + '<input id="set-start-cash" type="number" inputmode="numeric" value="' + state.settings.startingCash + '" class="field"></div>'
+        + sw('set-dice', '🎲 Dice, turns &amp; jail', 'Roll in the app, move tokens and get prompted for rent', state.settings.diceEnabled)
+        + sw('set-fp-toggle', '🅿️ Free Parking jackpot', 'House rule: fines and taxes go into a pot', state.settings.freeParkingEnabled)
+        + sw('set-official', '🏠 Official building rules', 'Full colour set, build evenly, no building on mortgages', state.settings.officialBuilding)
+        + sw('set-interest', '🏦 10% interest on mortgaged deeds', 'Charged when a mortgaged deed changes hands', state.settings.mortgageInterest)
+        + '<div class="sect">This phone</div>'
+        + sw('set-awake', '☀️ Keep the screen on', awakeStatus, state.settings.keepAwake)
+        + '<button type="button" onclick="installApp()" class="w-full py-2.5 btn-cream btn3d text-xs">📲 ' + (isStandalone() ? 'Installed: opens from your home screen' : 'Add to home screen') + '</button>'
+        + '<div class="sect">Save &amp; share</div>'
+        + '<div class="grid grid-cols-2 gap-2">'
+        + '<button type="button" onclick="shareGameLink()" class="py-2.5 btn-cream btn3d text-xs">🔗 Share game link</button>'
+        + '<button type="button" onclick="exportGameFile()" class="py-2.5 btn-cream btn3d text-xs">💾 Save backup file</button>'
+        + '</div>'
+        + '<button type="button" onclick="document.getElementById(\'import-file\').click()" class="w-full py-2.5 btn-cream btn3d text-xs">📂 Load a backup file</button>'
+        + '<input id="import-file" type="file" accept="application/json,.json" class="hidden" onchange="importGameFile(this)">'
+        + '<div class="sect">More</div>'
+        + '<div class="grid grid-cols-2 gap-2">'
+        + '<button type="button" onclick="openRecapModal()" class="py-2.5 btn-cream btn3d text-xs">📊 Game recap</button>'
+        + '<button type="button" onclick="openBankruptcyModal()" class="py-2.5 btn-cream btn3d text-xs">💀 Bankruptcy</button>'
+        + '</div>'
+        + '<button type="button" onclick="resetGameTimer()" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-300">Reset Timer to 60:00</button>'
+        + '<button type="button" onclick="saveSettings()" class="w-full py-2.5 btn-green btn3d text-sm">Save Settings</button></div>'
       );
     }
 
@@ -2289,9 +2712,14 @@
       const cash = Number(document.getElementById('set-start-cash').value);
       if (cash > 0) state.settings.startingCash = cash;
       state.settings.freeParkingEnabled = !!document.getElementById('set-fp-toggle').checked;
+      state.settings.diceEnabled = !!document.getElementById('set-dice').checked;
+      state.settings.officialBuilding = !!document.getElementById('set-official').checked;
+      state.settings.mortgageInterest = !!document.getElementById('set-interest').checked;
+      state.settings.keepAwake = !!document.getElementById('set-awake').checked;
       saveState();
       closeModal();
       renderAll();
+      if (state.settings.keepAwake) requestWakeLock(); else releaseWakeLock();
       showToast('Settings saved', 'emerald');
     }
 
@@ -2322,11 +2750,22 @@
     }
 
     function executeResetKeepPlayers() {
-      state.players.forEach(p => { p.cash = state.settings.startingCash; });
+      state.players.forEach(p => {
+        p.cash = state.settings.startingCash;
+        p.position = 0; p.inJail = false; p.jailTurns = 0; p.jailCards = 0; p.bankrupt = false;
+      });
       state.properties = createDefaultPropsMap(state.settings.edition);
       state.settings.freeParkingPot = 0;
       state.history = [];
       state.undoStack = [];
+      state.turn = defaultTurn();
+      state.stats = {};
+      state.records = { biggestRent: null };
+      state.spaceLandings = null;
+      state.rollHist = null;
+      state.timeline = [];
+      state.startedAt = Date.now();
+      ensureStateShape();
       saveState();
       closeModal();
       renderAll();
@@ -2335,12 +2774,1205 @@
 
     function executeFullReset() {
       const ed = state.settings.edition;
+      const prev = state.settings;
       state = createDefaultState(ed);
+      ['diceEnabled', 'officialBuilding', 'keepAwake', 'mortgageInterest'].forEach(k => { if (typeof prev[k] === 'boolean') state.settings[k] = prev[k]; });
+      ensureStateShape();
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       saveState();
       closeModal();
       renderAll();
       showToast('Full game reset', 'emerald');
+    }
+
+    /* ===================== BOARD SPACES & DICE ===================== */
+    function getSpace(pos) {
+      const slot = BOARD_LAYOUT_40[pos];
+      if (slot && slot.type === 'prop') {
+        const prop = getPropById(slot.id);
+        if (prop) return { kind: 'prop', name: prop.name, prop: prop };
+      }
+      const m = SPACE_META[pos] || { kind: 'go', name: 'GO' };
+      return { kind: m.kind, name: m.name, amount: m.amount };
+    }
+
+    function dieHtml(n, cls) {
+      const on = PIPS[n] || PIPS[1];
+      let h = '';
+      for (let i = 0; i < 9; i++) h += '<i class="' + (on.indexOf(i) >= 0 ? 'on' : '') + '"></i>';
+      return '<div class="die ' + (cls || '') + '">' + h + '</div>';
+    }
+
+    function d6() {
+      if (window.crypto && crypto.getRandomValues) {
+        const a = new Uint8Array(1);
+        do { crypto.getRandomValues(a); } while (a[0] >= 252);
+        return 1 + (a[0] % 6);
+      }
+      return 1 + Math.floor(Math.random() * 6);
+    }
+
+    function renderTurnPanel() {
+      const el = document.getElementById('turn-panel');
+      if (!el) return;
+      if (!state.settings.diceEnabled) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      const p = getCurrentPlayer();
+      const t = state.turn;
+      if (!p) { el.innerHTML = '<div class="turnbar text-xs font-bold">Add players to start rolling.</div>'; return; }
+      const dbl = t.lastTotal > 0 && t.dice[0] === t.dice[1];
+      let status;
+      if (p.inJail && t.phase === 'roll') status = '🔒 In Jail · try ' + (p.jailTurns + 1) + ' of 3 for doubles';
+      else if (p.inJail) status = '🔒 Still in Jail';
+      else if (t.phase === 'roll' && t.doubles > 0) status = '🎲 Doubles! Roll again';
+      else status = (t.phase === 'end' && t.lastTotal ? 'Rolled ' + t.lastTotal + ' · ' : '') + '📍 ' + getSpace(p.position).name;
+      const viewLink = (t.landing && t.landing.pid === p.id) ? ' <button type="button" class="turn-link" onclick="reopenLanding()">view space</button>' : '';
+      const inJailToRoll = p.inJail && t.phase === 'roll';
+      const btn = t.phase === 'roll'
+        ? '<button type="button" class="btn-red btn3d roll-btn" onclick="rollDice()">Roll</button>'
+        : '<button type="button" class="btn-gold btn3d roll-btn" onclick="endTurn()">Next ›</button>';
+      const jailRow = inJailToRoll
+        ? '<div class="jail-row">'
+          + '<button type="button" class="btn-cream btn3d" onclick="payJailFine()">Pay ' + fmtMoney(amt(RULES.jailFine)) + '</button>'
+          + '<button type="button" class="btn-cream btn3d" onclick="useJailCard()"' + (p.jailCards > 0 ? '' : ' disabled') + '>🎫 Use card' + (p.jailCards > 0 ? ' (' + p.jailCards + ')' : '') + '</button>'
+          + '<button type="button" class="btn-red btn3d" onclick="rollDice()">Roll doubles</button>'
+          + '</div>'
+        : '';
+      el.innerHTML = '<div class="turnbar">'
+        + '<div class="flex items-center gap-2">'
+        + '<button type="button" class="token" style="border-color:' + p.color + '" onclick="openTurnPicker()" title="Change whose turn it is">' + p.emoji + '</button>'
+        + '<div class="flex-1 min-w-0"><div class="turn-name truncate">' + escapeHtml(p.name) + '<span>’s turn</span></div>'
+        + '<div class="turn-sub truncate">' + escapeHtml(status) + viewLink + '</div></div>'
+        + '<div id="dice-pair" class="flex items-center gap-1.5 shrink-0">' + dieHtml(t.dice[0], dbl ? 'dbl' : '') + dieHtml(t.dice[1], dbl ? 'dbl' : '') + '</div>'
+        + (inJailToRoll ? '' : btn)
+        + '</div>' + jailRow + '</div>';
+    }
+
+    function rollDice() {
+      if (isRolling) return;
+      const p = getCurrentPlayer();
+      if (!p) return;
+      if (state.turn.phase !== 'roll') { showToast('Tap Next to pass the dice', 'amber'); return; }
+      isRolling = true;
+      const d1 = d6(), d2 = d6();
+      document.querySelectorAll('#turn-panel button').forEach(b => { b.disabled = true; });
+      const pair = document.getElementById('dice-pair');
+      if (pair) pair.innerHTML = dieHtml(d6(), 'rolling') + dieHtml(d6(), 'rolling');
+      try { if (navigator.vibrate) navigator.vibrate(25); } catch (_) {}
+      const iv = setInterval(() => {
+        if (!pair) return;
+        pair.querySelectorAll('.die').forEach(d => {
+          const on = PIPS[d6()];
+          d.querySelectorAll('i').forEach((pip, i) => pip.classList.toggle('on', on.indexOf(i) >= 0));
+        });
+      }, 90);
+      setTimeout(() => {
+        clearInterval(iv);
+        isRolling = false;
+        applyRoll(d1, d2);
+      }, 680);
+    }
+
+    function payToPot(n) {
+      if (state.settings.freeParkingEnabled) state.settings.freeParkingPot = (state.settings.freeParkingPot || 0) + n;
+    }
+
+    // Moves a token forward (or back with negative steps); returns text for the ledger
+    function moveTokenBy(p, steps, collectGo) {
+      const old = p.position;
+      const raw = old + steps;
+      const np = ((raw % 40) + 40) % 40;
+      let note = '';
+      if (steps > 0 && raw >= 40 && collectGo !== false) {
+        p.cash += amt(RULES.goSalary);
+        st(p.id).goPasses++;
+        note = ' · passed GO +' + fmtMoney(amt(RULES.goSalary));
+      }
+      p.position = np;
+      state.spaceLandings[np]++;
+      const sp = getSpace(np);
+      if (sp.kind === 'prop' && state.properties[sp.prop.id]) state.properties[sp.prop.id].landings = (state.properties[sp.prop.id].landings || 0) + 1;
+      return ' → ' + sp.name + note;
+    }
+
+    function sendToJail(p) {
+      p.position = 10;
+      p.inJail = true;
+      p.jailTurns = 0;
+      st(p.id).jailTimes++;
+    }
+
+    function applyRoll(d1, d2) {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      const t = state.turn;
+      const snap = createSnapshot();
+      const total = d1 + d2;
+      const dbl = d1 === d2;
+      t.dice = [d1, d2];
+      t.lastTotal = total;
+      state.rollHist[total]++;
+      st(p.id).rolls++;
+      if (dbl) st(p.id).doubles++;
+      let msg = p.emoji + ' ' + p.name + ' rolled ' + d1 + ' + ' + d2 + ' = ' + total + (dbl ? ' (doubles)' : '');
+      let landed = false;
+      let note = null;
+
+      if (p.inJail) {
+        t.doubles = 0;
+        t.phase = 'end';
+        if (dbl) {
+          p.inJail = false; p.jailTurns = 0;
+          msg += ' · out of Jail' + moveTokenBy(p, total);
+          landed = true;
+        } else {
+          p.jailTurns++;
+          if (p.jailTurns >= 3) {
+            const fine = amt(RULES.jailFine);
+            p.cash -= fine; payToPot(fine);
+            p.inJail = false; p.jailTurns = 0;
+            msg += ' · third miss, paid ' + fmtMoney(fine) + ' fine' + moveTokenBy(p, total);
+            landed = true;
+          } else {
+            msg += ' · stays in Jail (' + p.jailTurns + '/3)';
+            note = 'No doubles. Still in Jail (' + p.jailTurns + ' of 3)';
+          }
+        }
+      } else {
+        t.doubles = dbl ? t.doubles + 1 : 0;
+        if (t.doubles >= 3) {
+          sendToJail(p);
+          msg += ' · third doubles in a row → Jail';
+          t.phase = 'end'; t.doubles = 0;
+          note = 'Three doubles in a row! Straight to Jail 🚔';
+        } else {
+          msg += moveTokenBy(p, total);
+          landed = true;
+          t.phase = dbl ? 'roll' : 'end';
+        }
+      }
+
+      const landedPos = p.position;
+      if (landed && getSpace(landedPos).kind === 'gotojail') {
+        sendToJail(p);
+        msg += ' → sent to Jail';
+        t.phase = 'end'; t.doubles = 0;
+      }
+      t.landing = landed ? { pid: p.id, pos: landedPos } : null;
+      pushHistory(msg, snap);
+      renderAll();
+      if (landed) openLandingSheet(p.id, landedPos);
+      else if (note) showToast(note, 'amber');
+    }
+
+    function advanceTurn() {
+      const t = state.turn;
+      const all = state.players;
+      if (!getActivePlayers().length) { t.currentId = null; return; }
+      const idx = all.findIndex(p => p.id === t.currentId);
+      for (let k = 1; k <= all.length; k++) {
+        const c = all[(idx + k + all.length) % all.length];
+        if (c && !c.bankrupt) { t.currentId = c.id; break; }
+      }
+      t.phase = 'roll'; t.doubles = 0; t.landing = null; t.lastTotal = 0;
+    }
+
+    function endTurn() {
+      advanceTurn();
+      saveState();
+      renderAll();
+      const p = getCurrentPlayer();
+      if (p) showToast(p.emoji + ' ' + p.name + (p.inJail ? ' is in Jail' : ', your roll'), 'emerald');
+    }
+
+    function setTurn(pid) {
+      const p = getPlayerById(pid);
+      if (!p || p.bankrupt) return;
+      const t = state.turn;
+      t.currentId = pid; t.phase = 'roll'; t.doubles = 0; t.landing = null; t.lastTotal = 0;
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function openTurnPicker() {
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">Whose turn is it?</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2">'
+        + getActivePlayers().map(p => '<button type="button" onclick="setTurn(\'' + p.id + '\')" class="w-full p-2.5 rounded-xl bg-white border border-slate-300 flex items-center gap-2 text-left">'
+          + '<span class="token" style="border-color:' + p.color + '">' + p.emoji + '</span>'
+          + '<span class="font-display font-bold text-sm flex-1 truncate">' + escapeHtml(p.name) + '</span>'
+          + (state.turn.currentId === p.id ? '<span class="mini-badge bg-amber-100">Now</span>' : '') + '</button>').join('')
+        + '<div class="text-[10px] text-slate-500 text-center">Turn order follows the player cards, left to right.</div>'
+        + '</div>'
+      );
+    }
+
+    /* ===================== JAIL ===================== */
+    function payJailFine() {
+      const p = getCurrentPlayer();
+      if (!p || !p.inJail) return;
+      const snap = createSnapshot();
+      const fine = amt(RULES.jailFine);
+      p.cash -= fine; payToPot(fine);
+      p.inJail = false; p.jailTurns = 0;
+      pushHistory(p.emoji + ' ' + p.name + ' paid ' + fmtMoney(fine) + ' to get out of Jail', snap);
+      renderAll();
+      showToast('Out of Jail. Now roll!', 'emerald');
+    }
+
+    function useJailCard() {
+      const p = getCurrentPlayer();
+      if (!p || !p.inJail || p.jailCards <= 0) return;
+      const snap = createSnapshot();
+      p.jailCards--;
+      p.inJail = false; p.jailTurns = 0;
+      pushHistory(p.emoji + ' ' + p.name + ' used a Get Out of Jail Free card', snap);
+      renderAll();
+      showToast('Card used. Now roll!', 'emerald');
+    }
+
+    function releaseFromJail(pid) {
+      const p = getPlayerById(pid);
+      if (!p || !p.inJail) return;
+      const snap = createSnapshot();
+      p.inJail = false; p.jailTurns = 0;
+      pushHistory(p.emoji + ' ' + p.name + ' was released from Jail', snap);
+      closeModal();
+      renderAll();
+    }
+
+    function cardGoToJail(pid) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      const snap = createSnapshot();
+      sendToJail(p);
+      if (state.turn.currentId === pid) { state.turn.phase = 'end'; state.turn.doubles = 0; state.turn.landing = null; }
+      pushHistory(p.emoji + ' ' + p.name + ' went to Jail 🚔', snap);
+      closeModal();
+      renderAll();
+      showToast(p.name + ' is in Jail', 'amber');
+    }
+
+    function cardJailFree(pid) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      const snap = createSnapshot();
+      p.jailCards++;
+      pushHistory(p.emoji + ' ' + p.name + ' got a Get Out of Jail Free card', snap);
+      closeModal();
+      renderAll();
+      showToast('🎫 Card saved for ' + p.name, 'emerald');
+    }
+
+    function cardMoveBack(pid, n) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      const snap = createSnapshot();
+      let msg = p.emoji + ' ' + p.name + ' went back ' + n + ' spaces' + moveTokenBy(p, -n);
+      const pos = p.position;
+      if (getSpace(pos).kind === 'gotojail') { sendToJail(p); msg += ' → sent to Jail'; }
+      state.turn.landing = { pid: pid, pos: pos };
+      pushHistory(msg, snap);
+      renderAll();
+      openLandingSheet(pid, pos);
+    }
+
+    function openMoveTokenModal(pid) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      const opts = BOARD_LAYOUT_40.map((_, i) => '<option value="' + i + '"' + (i === 0 ? ' selected' : '') + '>' + i + ' · ' + escapeHtml(getSpace(i).name) + '</option>').join('');
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">➡️ Advance token</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + '<div class="text-xs font-semibold text-slate-700">' + p.emoji + ' ' + escapeHtml(p.name) + ' is on <b>' + escapeHtml(getSpace(p.position).name) + '</b>.</div>'
+        + '<div><label class="lbl">Advance to</label><select id="move-target" class="field">' + opts + '</select></div>'
+        + '<label class="switch-row cursor-pointer"><div class="text-xs font-bold">Collect ' + fmtMoney(amt(RULES.goSalary)) + ' if passing GO</div><input id="move-go" type="checkbox" checked></label>'
+        + '<button type="button" onclick="confirmMoveToken(\'' + pid + '\')" class="w-full py-2.5 btn-red btn3d text-sm caps">Move token</button>'
+        + '</div>'
+      );
+    }
+
+    function confirmMoveToken(pid) {
+      const p = getPlayerById(pid);
+      const target = Number(document.getElementById('move-target').value);
+      const collect = !!document.getElementById('move-go').checked;
+      if (!p || isNaN(target)) return;
+      const steps = (target - p.position + 40) % 40;
+      if (steps === 0) { closeModal(); openLandingSheet(pid, target); return; }
+      const snap = createSnapshot();
+      let msg = p.emoji + ' ' + p.name + ' advanced' + moveTokenBy(p, steps, collect);
+      if (getSpace(target).kind === 'gotojail') { sendToJail(p); msg += ' → sent to Jail'; }
+      state.turn.landing = { pid: pid, pos: target };
+      pushHistory(msg, snap);
+      renderAll();
+      openLandingSheet(pid, target);
+    }
+
+    /* ===================== LANDING SHEET ===================== */
+    function deedCardHtml(prop) {
+      const meta = COLOR_META[prop.group];
+      const ps = state.properties[prop.id] || {};
+      const owner = ps.ownerId;
+      let rows = null;
+      let hi = -1;
+      if (prop.houseCost > 0) {
+        const full = owner && getActiveProperties().filter(p => p.group === prop.group).every(p => state.properties[p.id] && state.properties[p.id].ownerId === owner);
+        rows = [['Rent', prop.rents[0]], ['With full colour set', prop.rents[0] * 2], ['With 1 house', prop.rents[1]], ['With 2 houses', prop.rents[2]], ['With 3 houses', prop.rents[3]], ['With 4 houses', prop.rents[4]], ['With HOTEL', prop.rents[5]]];
+        if (owner && !ps.mortgaged) hi = ps.houses > 0 ? ps.houses + 1 : (full ? 1 : 0);
+      } else if (prop.group === 'railroad') {
+        const short = getCurrentEdition().railroadShort;
+        rows = [['Rent', prop.rents[0]], ['If 2 ' + short + ' owned', prop.rents[1]], ['If 3 ' + short + ' owned', prop.rents[2]], ['If 4 ' + short + ' owned', prop.rents[3]]];
+        if (owner && !ps.mortgaged) hi = getActiveProperties().filter(p => p.group === 'railroad' && state.properties[p.id] && state.properties[p.id].ownerId === owner).length - 1;
+      }
+      const rowsHtml = rows
+        ? rows.map((r, i) => '<div class="deed-row' + (i === hi ? ' hi' : '') + '"><span>' + r[0] + '</span><span>' + fmtMoney(r[1]) + '</span></div>').join('')
+        : '<div class="text-center text-[11px] leading-snug py-1">If one utility is owned, rent is <b>4×</b> the dice roll.<br>If both are owned, rent is <b>10×</b> the dice roll.</div>';
+      return '<div class="deed">'
+        + '<div class="deed-top" style="background-color:' + meta.bg + ';color:' + meta.text + '"><div class="k">Title Deed</div><div class="n">' + escapeHtml(prop.name) + '</div></div>'
+        + '<div class="deed-rows">' + rowsHtml + '</div>'
+        + '<div class="deed-foot">Price ' + fmtMoney(prop.price) + ' · Mortgage ' + fmtMoney(prop.mortgage) + (prop.houseCost > 0 ? ' · Houses ' + fmtMoney(prop.houseCost) + ' each' : '') + '</div>'
+        + '</div>';
+    }
+
+    function reopenLanding() {
+      const l = state.turn.landing;
+      if (l) openLandingSheet(l.pid, l.pos);
+    }
+
+    function openLandingSheet(pid, pos) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      const sp = getSpace(pos);
+      const t = state.turn;
+      const okBtn = label => '<button type="button" onclick="closeModal()" class="w-full py-2.5 btn-cream btn3d text-sm">' + (label || 'OK') + '</button>';
+      let body = '';
+      let actions = '';
+
+      if (sp.kind === 'prop') {
+        const prop = sp.prop;
+        const ps = state.properties[prop.id];
+        const owner = ps.ownerId ? getPlayerById(ps.ownerId) : null;
+        body = deedCardHtml(prop);
+        if (!owner) {
+          const short = p.cash < prop.price;
+          body += '<div class="text-xs font-bold text-center text-slate-700">Nobody owns it yet. Buy it, or the bank auctions it.</div>'
+            + (short ? '<div class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-center">' + escapeHtml(p.name) + ' only has ' + fmtMoney(p.cash) + '. Mortgage or sell first, or auction it.</div>' : '');
+          actions = '<button type="button" onclick="landingBuy(\'' + pid + '\', \'' + prop.id + '\')" class="w-full py-2.5 btn-green btn3d text-sm">Buy for ' + fmtMoney(prop.price) + '</button>'
+            + '<div class="grid grid-cols-2 gap-2"><button type="button" onclick="openAuctionModal(\'' + prop.id + '\')" class="py-2.5 btn-gold btn3d text-xs">🔨 Auction</button>'
+            + '<button type="button" onclick="closeModal()" class="py-2.5 btn-cream btn3d text-xs">Not now</button></div>';
+        } else if (owner.id === pid) {
+          body += '<div class="text-xs font-bold text-center text-emerald-800">' + escapeHtml(p.name) + ' owns this one. No rent to pay.</div>';
+          actions = '<div class="grid grid-cols-2 gap-2"><button type="button" onclick="openPropertyManageModal(\'' + prop.id + '\')" class="py-2.5 btn-cream btn3d text-xs">Manage deed</button>' + okBtn('OK') + '</div>';
+        } else if (ps.mortgaged) {
+          body += '<div class="text-xs font-bold text-center text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">Owned by ' + owner.emoji + ' ' + escapeHtml(owner.name) + ' but mortgaged: no rent is due.</div>';
+          actions = okBtn('Phew, OK');
+        } else {
+          const ri = calculateRentInfo(prop.id);
+          const due = ri.isUtility ? (t.lastTotal || 0) * ri.utilityMultiplier : ri.amount;
+          const how = ri.isUtility ? (ri.utilityMultiplier + '× dice roll of ' + (t.lastTotal || 0)) : ri.note;
+          body += '<div class="panel flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-bold caps text-slate-500">Rent due to ' + owner.emoji + ' ' + escapeHtml(owner.name) + '</div><div class="text-[11px] font-semibold text-slate-600 truncate">' + escapeHtml(how) + '</div></div>'
+            + '<div class="font-display font-extrabold text-xl tabular-nums shrink-0">' + fmtMoney(due) + '</div></div>';
+          actions = '<button type="button" onclick="landingPayRent(\'' + pid + '\', \'' + prop.id + '\', ' + due + ')" class="w-full py-2.5 btn-red btn3d text-sm">Pay ' + fmtMoney(due) + ' rent</button>'
+            + '<button type="button" onclick="closeModal(); openPayModal({ fromId:\'' + pid + '\', toId:\'' + owner.id + '\', mode:\'single\', amount:\'' + due + '\', memo:\'Rent: ' + escapeHtml(prop.name) + '\', propId:\'' + prop.id + '\', rentMeta: calculateRentInfo(\'' + prop.id + '\'), fromLanding: true })" class="w-full py-2 btn-cream btn3d text-xs">Different amount…</button>';
+        }
+      } else if (sp.kind === 'tax') {
+        const due = amt(sp.amount);
+        body = '<div class="spacecard tax"><div class="big">' + (pos === 4 ? '💸' : '💎') + '</div><div class="ttl">' + escapeHtml(sp.name) + '</div><div class="sub">Pay ' + fmtMoney(due) + ' to the ' + (state.settings.freeParkingEnabled ? 'Free Parking pot' : 'Bank') + '</div></div>';
+        actions = '<button type="button" onclick="landingPayTax(\'' + pid + '\', ' + due + ', \'' + escapeHtml(sp.name) + '\')" class="w-full py-2.5 btn-red btn3d text-sm">Pay ' + fmtMoney(due) + '</button>';
+      } else if (sp.kind === 'chance' || sp.kind === 'chest') {
+        const chance = sp.kind === 'chance';
+        body = '<div class="spacecard ' + sp.kind + '"><div class="big">' + (chance ? '❓' : '🧰') + '</div><div class="ttl">' + escapeHtml(sp.name) + '</div><div class="sub">Draw the top card, then tap what it says</div></div>';
+        actions = '<button type="button" onclick="openCardActionsModal(\'' + pid + '\')" class="w-full py-2.5 btn-gold btn3d text-sm">🎴 Do what the card says</button>' + okBtn('Nothing to do');
+      } else if (sp.kind === 'gotojail') {
+        body = '<div class="spacecard gotojail"><div class="big">🚔</div><div class="ttl">Go to Jail</div><div class="sub">Go directly to Jail. Do not pass GO, do not collect ' + fmtMoney(amt(RULES.goSalary)) + '.</div></div>';
+        actions = okBtn('Off to Jail');
+      } else if (sp.kind === 'jail') {
+        body = '<div class="spacecard jail"><div class="big">👋</div><div class="ttl">Just Visiting</div><div class="sub">Wave to whoever is behind bars</div></div>';
+        actions = okBtn('OK');
+      } else if (sp.kind === 'parking') {
+        const pot = state.settings.freeParkingPot || 0;
+        body = '<div class="spacecard"><div class="big">🅿️</div><div class="ttl">Free Parking</div><div class="sub">' + (state.settings.freeParkingEnabled ? ('Jackpot: ' + fmtMoney(pot)) : 'Take a breather') + '</div></div>';
+        actions = (state.settings.freeParkingEnabled && pot > 0)
+          ? '<button type="button" onclick="landingCollectFP(\'' + pid + '\')" class="w-full py-2.5 btn-green btn3d text-sm">Collect ' + fmtMoney(pot) + '</button>'
+          : okBtn('OK');
+      } else {
+        body = '<div class="spacecard"><div class="big">🏁</div><div class="ttl">GO</div><div class="sub">' + fmtMoney(amt(RULES.goSalary)) + ' salary already paid</div></div>';
+        actions = okBtn('OK');
+      }
+
+      const rolled = t.lastTotal ? '<div class="flex gap-1 shrink-0">' + dieHtml(t.dice[0]) + dieHtml(t.dice[1]) + '</div>' : '';
+      openModal(
+        '<div class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-2">'
+        + '<div class="flex items-center gap-2 min-w-0"><span class="token" style="border-color:' + p.color + '">' + p.emoji + '</span>'
+        + '<div class="min-w-0"><div class="text-[10px] font-bold caps text-amber-300 truncate">' + escapeHtml(p.name) + ' landed on</div>'
+        + '<div class="font-display font-extrabold text-base truncate">' + escapeHtml(sp.name) + '</div></div></div>'
+        + rolled + '</div>'
+        + '<div class="p-4 space-y-2.5">' + body + actions
+        + (state.turn.phase === 'roll' && state.turn.currentId === pid && state.turn.doubles > 0 ? '<div class="text-[11px] font-bold text-center text-rose-700">🎲 Doubles: roll again after this</div>' : '')
+        + '</div>'
+      );
+    }
+
+    function landingBuy(pid, propId) {
+      const p = getPlayerById(pid);
+      const prop = getPropById(propId);
+      const ps = state.properties[propId];
+      if (!p || !prop || !ps || ps.ownerId) return;
+      const snap = createSnapshot();
+      ps.ownerId = pid; ps.mortgaged = false; ps.houses = 0;
+      p.cash -= prop.price;
+      st(pid).bought++;
+      pushHistory(p.emoji + ' ' + p.name + ' bought ' + prop.name + ' (' + fmtMoney(prop.price) + ')', snap);
+      closeModal();
+      renderAll();
+      pulseCard(pid);
+      showToast(p.name + ' bought ' + prop.name, p.cash < 0 ? 'amber' : 'emerald');
+    }
+
+    function landingPayRent(pid, propId, due) {
+      const p = getPlayerById(pid);
+      const prop = getPropById(propId);
+      const ps = state.properties[propId];
+      const owner = ps && ps.ownerId ? getPlayerById(ps.ownerId) : null;
+      if (!p || !prop || !owner) return;
+      const snap = createSnapshot();
+      p.cash -= due;
+      owner.cash += due;
+      recordRent(pid, owner.id, due, propId);
+      pushHistory(p.emoji + ' ' + p.name + ' → ' + owner.emoji + ' ' + owner.name + ': ' + fmtMoney(due) + ' [Rent: ' + prop.name + ']', snap);
+      closeModal();
+      renderAll();
+      pulseCard(owner.id);
+      if (p.cash < 0) showToast(p.name + ' is short: mortgage, sell or declare bankruptcy', 'amber');
+      else showToast('Rent paid', 'emerald');
+    }
+
+    function landingPayTax(pid, due, name) {
+      const p = getPlayerById(pid);
+      if (!p) return;
+      const snap = createSnapshot();
+      p.cash -= due;
+      payToPot(due);
+      st(pid).taxes += due;
+      pushHistory(p.emoji + ' ' + p.name + ' paid ' + name + ' (' + fmtMoney(due) + ')', snap);
+      closeModal();
+      renderAll();
+    }
+
+    function landingCollectFP(pid) {
+      const p = getPlayerById(pid);
+      const pot = state.settings.freeParkingPot || 0;
+      if (!p || pot <= 0) return;
+      const snap = createSnapshot();
+      p.cash += pot;
+      state.settings.freeParkingPot = 0;
+      pushHistory(p.emoji + ' ' + p.name + ' hit the Free Parking jackpot (+' + fmtMoney(pot) + ')', snap);
+      closeModal();
+      renderAll();
+      pulseCard(pid);
+      showToast('🅿️ Jackpot! +' + fmtMoney(pot), 'emerald');
+    }
+
+    /* ===================== TRADES ===================== */
+    function groupHasBuildings(g) {
+      return getActiveProperties().some(p => p.group === g && state.properties[p.id] && state.properties[p.id].houses > 0);
+    }
+
+    function openTradeModal() {
+      const act = getActivePlayers();
+      if (act.length < 2) { showToast('You need two players to trade', 'amber'); return; }
+      const cur = state.settings.diceEnabled ? getCurrentPlayer() : null;
+      const a = cur ? cur.id : act[0].id;
+      const b = (act.find(p => p.id !== a) || act[1]).id;
+      tradeState = { a: a, b: b, aProps: [], bProps: [], aCash: 0, bCash: 0, aCard: false, bCard: false };
+      renderTradeModal();
+    }
+
+    function tradeSetPlayer(side, pid) {
+      const other = side === 'a' ? 'b' : 'a';
+      if (tradeState[other] === pid) {
+        tradeState[other] = tradeState[side];
+        tradeState[other + 'Props'] = []; tradeState[other + 'Cash'] = 0; tradeState[other + 'Card'] = false;
+      }
+      tradeState[side] = pid;
+      tradeState[side + 'Props'] = []; tradeState[side + 'Cash'] = 0; tradeState[side + 'Card'] = false;
+      renderTradeModal();
+    }
+
+    function tradeToggleProp(side, propId) {
+      const list = tradeState[side + 'Props'];
+      const i = list.indexOf(propId);
+      if (i >= 0) list.splice(i, 1); else list.push(propId);
+      renderTradeModal();
+    }
+
+    function tradeToggleCard(side) {
+      tradeState[side + 'Card'] = !tradeState[side + 'Card'];
+      renderTradeModal();
+    }
+
+    function tradeSideHtml(side) {
+      const ts = tradeState;
+      const pid = ts[side];
+      const p = getPlayerById(pid);
+      const sel = '<select class="field" onchange="tradeSetPlayer(\'' + side + '\', this.value)">'
+        + getActivePlayers().map(x => '<option value="' + x.id + '"' + (x.id === pid ? ' selected' : '') + '>' + x.emoji + ' ' + escapeHtml(x.name) + ' (' + fmtMoney(x.cash) + ')</option>').join('') + '</select>';
+      const owned = getActiveProperties().filter(pr => state.properties[pr.id] && state.properties[pr.id].ownerId === pid);
+      const chips = owned.length
+        ? owned.map(pr => {
+          const ps = state.properties[pr.id];
+          const built = pr.houseCost > 0 && groupHasBuildings(pr.group);
+          const on = ts[side + 'Props'].indexOf(pr.id) >= 0;
+          return '<button type="button" class="pchip' + (on ? ' on' : '') + '"' + (built ? ' disabled title="Sell the buildings on this colour set first"' : '') + ' onclick="tradeToggleProp(\'' + side + '\', \'' + pr.id + '\')">'
+            + '<span class="sw" style="background-color:' + COLOR_META[pr.group].bg + '"></span><span class="truncate flex-1">' + escapeHtml(pr.name) + '</span>'
+            + (ps.mortgaged ? '<span class="mini-badge bg-red-100">M</span>' : '') + (built ? '<span>🏠</span>' : '') + '</button>';
+        }).join('')
+        : '<div class="col-span-full text-[11px] text-slate-500">No deeds to offer</div>';
+      const card = p && p.jailCards > 0
+        ? '<button type="button" class="pchip' + (ts[side + 'Card'] ? ' on' : '') + '" onclick="tradeToggleCard(\'' + side + '\')">🎫 Get Out of Jail Free card</button>'
+        : '';
+      return '<div class="panel space-y-2">'
+        + '<label class="lbl">' + (side === 'a' ? 'This player gives' : 'In exchange, this player gives') + '</label>' + sel
+        + '<div class="grid grid-cols-2 gap-1.5">' + chips + '</div>'
+        + card
+        + '<div class="flex items-center gap-2"><span class="text-xs font-bold shrink-0">+ Cash</span>'
+        + '<input type="number" inputmode="numeric" min="0" placeholder="0" value="' + (ts[side + 'Cash'] || '') + '" class="field" oninput="tradeState.' + side + 'Cash = Math.max(0, Math.round(Number(this.value) || 0))"></div>'
+        + '</div>';
+    }
+
+    function renderTradeModal() {
+      const interestNote = state.settings.mortgageInterest ? 'Whoever receives a mortgaged deed pays the bank 10% interest straight away.' : 'Mortgage interest on trades is off in Settings.';
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">🤝 Make a trade</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + tradeSideHtml('a')
+        + '<div class="text-center font-display font-extrabold text-lg leading-none">⇅</div>'
+        + tradeSideHtml('b')
+        + '<div class="text-[10px] text-slate-500 text-center">' + interestNote + ' Deeds with buildings on their colour set can’t be traded until the buildings are sold.</div>'
+        + '<button type="button" onclick="confirmTrade()" class="w-full py-2.5 btn-green btn3d text-sm">Shake on it</button>'
+        + '</div>'
+      );
+    }
+
+    function confirmTrade() {
+      const ts = tradeState;
+      const A = getPlayerById(ts.a), B = getPlayerById(ts.b);
+      if (!A || !B || A.id === B.id) { showToast('Pick two different players', 'amber'); return; }
+      const nothing = !ts.aProps.length && !ts.bProps.length && !ts.aCash && !ts.bCash && !ts.aCard && !ts.bCard;
+      if (nothing) { showToast('Add something to the trade first', 'amber'); return; }
+      if ((ts.aCard && A.jailCards < 1) || (ts.bCard && B.jailCards < 1)) { showToast('That jail card is gone', 'amber'); return; }
+      const snap = createSnapshot();
+      let interest = 0;
+      const move = (ids, to) => ids.forEach(id => {
+        const ps = state.properties[id];
+        const pr = getPropById(id);
+        if (!ps || !pr) return;
+        ps.ownerId = to.id;
+        if (ps.mortgaged && state.settings.mortgageInterest) {
+          const fee = Math.round(pr.mortgage * 0.1);
+          to.cash -= fee; interest += fee;
+        }
+      });
+      move(ts.aProps, B);
+      move(ts.bProps, A);
+      A.cash -= ts.aCash; B.cash += ts.aCash;
+      B.cash -= ts.bCash; A.cash += ts.bCash;
+      if (ts.aCard) { A.jailCards--; B.jailCards++; }
+      if (ts.bCard) { B.jailCards--; A.jailCards++; }
+      st(A.id).trades++; st(B.id).trades++;
+      const describe = (ids, cash, card) => {
+        const parts = ids.map(id => getPropById(id).name);
+        if (cash) parts.push(fmtMoney(cash));
+        if (card) parts.push('jail card');
+        return parts.length ? parts.join(', ') : 'nothing';
+      };
+      pushHistory('🤝 ' + A.emoji + ' ' + A.name + ' gave ' + describe(ts.aProps, ts.aCash, ts.aCard) + ' for ' + B.emoji + ' ' + B.name + '’s ' + describe(ts.bProps, ts.bCash, ts.bCard) + (interest ? ' (+' + fmtMoney(interest) + ' mortgage interest)' : ''), snap);
+      tradeState = null;
+      closeModal();
+      renderAll();
+      pulseCard(A.id); pulseCard(B.id);
+      showToast('Trade done 🤝', 'emerald');
+    }
+
+    /* ===================== AUCTIONS ===================== */
+    function openAuctionModal(propId) {
+      const unowned = getActiveProperties().filter(p => state.properties[p.id] && !state.properties[p.id].ownerId);
+      if (!unowned.length) { showToast('Every deed is already owned', 'amber'); return; }
+      const pick = propId && unowned.some(p => p.id === propId) ? propId : unowned[0].id;
+      auctionState = { propId: pick, bid: 0, leader: null, out: [] };
+      renderAuctionModal();
+    }
+
+    function auctionSetProp(id) {
+      auctionState.propId = id;
+      auctionState.bid = 0; auctionState.leader = null; auctionState.out = [];
+      renderAuctionModal();
+    }
+
+    function auctionBid(pid, inc) {
+      if (auctionState.out.indexOf(pid) >= 0) return;
+      auctionState.bid += inc;
+      auctionState.leader = pid;
+      renderAuctionModal();
+    }
+
+    function auctionToggleOut(pid) {
+      const i = auctionState.out.indexOf(pid);
+      if (i >= 0) auctionState.out.splice(i, 1);
+      else {
+        auctionState.out.push(pid);
+        if (auctionState.leader === pid) auctionState.leader = null;
+      }
+      renderAuctionModal();
+    }
+
+    function renderAuctionModal() {
+      const as = auctionState;
+      const prop = getPropById(as.propId);
+      const unowned = getActiveProperties().filter(p => state.properties[p.id] && !state.properties[p.id].ownerId);
+      const leader = as.leader ? getPlayerById(as.leader) : null;
+      const incs = [amt(10), amt(50), amt(100)];
+      const left = getActivePlayers().filter(p => as.out.indexOf(p.id) < 0);
+      const rows = getActivePlayers().map(p => {
+        const out = as.out.indexOf(p.id) >= 0;
+        const lead = as.leader === p.id;
+        return '<div class="bidrow' + (lead ? ' lead' : '') + (out ? ' out' : '') + '">'
+          + '<span class="token" style="border-color:' + p.color + ';width:26px;height:26px;font-size:13px;border-width:2px">' + p.emoji + '</span>'
+          + '<div class="flex-1 min-w-0"><div class="text-xs font-bold truncate">' + escapeHtml(p.name) + (lead ? ' 👑' : '') + '</div><div class="text-[10px] text-slate-500 tabular-nums">' + fmtMoney(p.cash) + '</div></div>'
+          + incs.map(i => '<button type="button" class="inc" onclick="auctionBid(\'' + p.id + '\', ' + i + ')"' + (out ? ' disabled' : '') + '>+' + i + '</button>').join('')
+          + '<button type="button" class="inc" onclick="auctionToggleOut(\'' + p.id + '\')">' + (out ? 'Back' : 'Pass') + '</button>'
+          + '</div>';
+      }).join('');
+      const call = leader
+        ? (left.length <= 1 ? 'Everyone else passed!' : 'Going once, going twice…')
+        : 'Tap + to bid';
+      openModal(
+        '<div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-felt-950 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">🔨 Auction</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + '<select class="field" onchange="auctionSetProp(this.value)">' + unowned.map(p => '<option value="' + p.id + '"' + (p.id === as.propId ? ' selected' : '') + '>' + escapeHtml(p.name) + ' · list price ' + fmtMoney(p.price) + '</option>').join('') + '</select>'
+        + '<div class="panel text-center"><div class="text-[10px] font-bold caps text-slate-500">Highest bid</div><div class="bid-amt">' + fmtMoney(as.bid) + '</div>'
+        + '<div class="text-[11px] font-bold text-slate-700">' + (leader ? leader.emoji + ' ' + escapeHtml(leader.name) + ' · ' : '') + call + '</div></div>'
+        + '<div class="space-y-1.5">' + rows + '</div>'
+        + '<button type="button" onclick="confirmAuction()" class="w-full py-2.5 btn-red btn3d text-sm"' + (leader ? '' : ' disabled') + '>' + (leader ? 'Sold to ' + escapeHtml(leader.name) + ' for ' + fmtMoney(as.bid) : 'Waiting for a bid') + '</button>'
+        + '<div class="text-[10px] text-slate-500 text-center">' + (prop ? escapeHtml(prop.name) + ' · ' : '') + 'Anyone can bid, including the player who passed on buying it.</div>'
+        + '</div>'
+      );
+    }
+
+    function confirmAuction() {
+      const as = auctionState;
+      const winner = getPlayerById(as.leader);
+      const prop = getPropById(as.propId);
+      const ps = state.properties[as.propId];
+      if (!winner || !prop || !ps || ps.ownerId) return;
+      const snap = createSnapshot();
+      ps.ownerId = winner.id; ps.mortgaged = false; ps.houses = 0;
+      winner.cash -= as.bid;
+      st(winner.id).bought++;
+      pushHistory('🔨 ' + winner.emoji + ' ' + winner.name + ' won ' + prop.name + ' at auction for ' + fmtMoney(as.bid), snap);
+      auctionState = null;
+      closeModal();
+      renderAll();
+      pulseCard(winner.id);
+      showToast('Sold! ' + prop.name + ' → ' + winner.name, 'emerald');
+    }
+
+    /* ===================== BANKRUPTCY ===================== */
+    function openBankruptcyModal(pid) {
+      const act = getActivePlayers();
+      if (!act.length) return;
+      const debtor = pid && getPlayerById(pid) && !getPlayerById(pid).bankrupt ? pid : act[0].id;
+      bankruptState = { debtor: debtor, creditor: 'bank' };
+      renderBankruptcyModal();
+    }
+
+    function renderBankruptcyModal() {
+      const bs = bankruptState;
+      const d = getPlayerById(bs.debtor);
+      if (!d) return;
+      const deeds = getActiveProperties().filter(pr => state.properties[pr.id] && state.properties[pr.id].ownerId === d.id);
+      let bldgCash = 0, bldgCount = 0, mortgaged = 0, interest = 0;
+      deeds.forEach(pr => {
+        const ps = state.properties[pr.id];
+        if (ps.houses > 0) { bldgCount += ps.houses === 5 ? 1 : ps.houses; bldgCash += Math.round(ps.houses * pr.houseCost / 2); }
+        if (ps.mortgaged) { mortgaged++; interest += Math.round(pr.mortgage * 0.1); }
+      });
+      const cashAfter = d.cash + bldgCash;
+      const toBank = bs.creditor === 'bank';
+      const c = toBank ? null : getPlayerById(bs.creditor);
+      const lines = [];
+      if (bldgCount) lines.push('Sells ' + bldgCount + ' building' + (bldgCount > 1 ? 's' : '') + ' back to the bank for ' + fmtMoney(bldgCash));
+      if (toBank) {
+        lines.push('All ' + deeds.length + ' deeds go back to the bank, unmortgaged. Auction them off with 🔨');
+        lines.push('Cash left (' + fmtMoney(Math.max(0, cashAfter)) + ') goes to the bank');
+      } else if (c) {
+        lines.push(c.emoji + ' ' + escapeHtml(c.name) + ' gets ' + fmtMoney(Math.max(0, cashAfter)) + ' cash and ' + deeds.length + ' deeds');
+        if (mortgaged) lines.push(mortgaged + ' of them are mortgaged' + (state.settings.mortgageInterest ? ': ' + escapeHtml(c.name) + ' pays ' + fmtMoney(interest) + ' interest' : ''));
+      }
+      if (d.jailCards) lines.push(d.jailCards + ' Get Out of Jail Free card' + (d.jailCards > 1 ? 's' : '') + (toBank ? ' go back to the deck' : ' change hands'));
+      openModal(
+        '<div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">💀 Bankruptcy</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + '<div><label class="lbl">Who is bankrupt?</label><select class="field" onchange="bankruptState.debtor=this.value; if(bankruptState.creditor===this.value) bankruptState.creditor=\'bank\'; renderBankruptcyModal()">'
+        + getActivePlayers().map(p => '<option value="' + p.id + '"' + (p.id === bs.debtor ? ' selected' : '') + '>' + p.emoji + ' ' + escapeHtml(p.name) + ' (' + fmtMoney(p.cash) + ')</option>').join('') + '</select></div>'
+        + '<div><label class="lbl">They owe</label><select class="field" onchange="bankruptState.creditor=this.value; renderBankruptcyModal()">'
+        + '<option value="bank"' + (toBank ? ' selected' : '') + '>🏦 The Bank (tax, card, fine)</option>'
+        + getActivePlayers().filter(p => p.id !== bs.debtor).map(p => '<option value="' + p.id + '"' + (p.id === bs.creditor ? ' selected' : '') + '>' + p.emoji + ' ' + escapeHtml(p.name) + ' (rent or debt)</option>').join('') + '</select></div>'
+        + '<div class="panel space-y-1">' + lines.map(l => '<div class="text-[11px] font-semibold text-slate-700">• ' + l + '</div>').join('') + '</div>'
+        + '<button type="button" onclick="confirmBankruptcy()" class="w-full py-2.5 btn-red btn3d text-sm">Declare ' + escapeHtml(d.name) + ' bankrupt</button>'
+        + '<div class="text-[10px] text-slate-500 text-center">' + escapeHtml(d.name) + ' leaves the game. Undo brings them back.</div>'
+        + '</div>'
+      );
+    }
+
+    function confirmBankruptcy() {
+      const bs = bankruptState;
+      const d = getPlayerById(bs.debtor);
+      if (!d || d.bankrupt) return;
+      const c = bs.creditor === 'bank' ? null : getPlayerById(bs.creditor);
+      const snap = createSnapshot();
+      let interest = 0;
+      getActiveProperties().forEach(pr => {
+        const ps = state.properties[pr.id];
+        if (!ps || ps.ownerId !== d.id) return;
+        if (ps.houses > 0) { d.cash += Math.round(ps.houses * pr.houseCost / 2); ps.houses = 0; }
+        if (c) {
+          ps.ownerId = c.id;
+          if (ps.mortgaged && state.settings.mortgageInterest) { const fee = Math.round(pr.mortgage * 0.1); c.cash -= fee; interest += fee; }
+        } else {
+          ps.ownerId = null; ps.mortgaged = false;
+        }
+      });
+      if (c) { c.cash += Math.max(0, d.cash); c.jailCards += d.jailCards; }
+      d.cash = 0; d.jailCards = 0; d.inJail = false; d.jailTurns = 0; d.bankrupt = true;
+      if (state.turn.currentId === d.id) advanceTurn();
+      pushHistory('💀 ' + d.emoji + ' ' + d.name + ' went bankrupt to ' + (c ? c.emoji + ' ' + c.name : 'the Bank') + (interest ? ' (' + fmtMoney(interest) + ' mortgage interest)' : ''), snap);
+      bankruptState = null;
+      renderAll();
+      const left = getActivePlayers();
+      if (left.length === 1) {
+        showToast('🏆 ' + left[0].name + ' wins the game!', 'emerald');
+        openRecapModal();
+      } else {
+        closeModal();
+        showToast(d.name + ' is out of the game', 'amber');
+      }
+    }
+
+    /* ===================== GAME RECAP ===================== */
+    function fmtDuration(ms) {
+      const m = Math.max(0, Math.round(ms / 60000));
+      return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+    }
+
+    function netWorthChartSvg() {
+      const tl = state.timeline;
+      if (tl.length < 2) return '<div class="text-[11px] text-slate-500 text-center py-4">Play a few moves to see the net worth race.</div>';
+      const W = 300, H = 120;
+      let max = 0, min = 0;
+      tl.forEach(pt => Object.keys(pt.nw).forEach(k => { const v = pt.nw[k]; if (v > max) max = v; if (v < min) min = v; }));
+      if (max === min) max = min + 1;
+      const n = tl.length;
+      const x = i => (i / (n - 1)) * W;
+      const y = v => 4 + (H - 8) - ((v - min) / (max - min)) * (H - 8);
+      const lines = state.players.map(p => {
+        const pts = [];
+        tl.forEach((pt, i) => { if (typeof pt.nw[p.id] === 'number') pts.push(x(i).toFixed(1) + ',' + y(pt.nw[p.id]).toFixed(1)); });
+        return pts.length > 1 ? '<polyline fill="none" stroke="' + escapeHtml(p.color) + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>' : '';
+      }).join('');
+      const zero = min < 0 ? '<line x1="0" x2="' + W + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '" stroke="#1d1d1b" stroke-opacity="0.35" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>' : '';
+      const legend = state.players.map(p => {
+        const last = tl[n - 1].nw[p.id];
+        return '<span class="mini-badge bg-white"><span class="w-2 h-2 rounded-full" style="background-color:' + escapeHtml(p.color) + '"></span>' + escapeHtml(p.name) + ' ' + (typeof last === 'number' ? fmtMoney(last) : '') + '</span>';
+      }).join('');
+      return '<div class="flex justify-between text-[9px] font-bold text-slate-500"><span>' + fmtMoney(max) + '</span><span>Net worth, move by move</span></div>'
+        + '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="width:100%;height:120px;display:block;border-bottom:2px solid #1d1d1b">' + zero + lines + '</svg>'
+        + '<div class="flex flex-wrap gap-1 mt-1.5">' + legend + '</div>';
+    }
+
+    function recapAwards() {
+      const players = state.players;
+      const best = key => {
+        let top = null;
+        players.forEach(p => { const v = st(p.id)[key] || 0; if (v > 0 && (!top || v > top.v)) top = { p: p, v: v }; });
+        return top;
+      };
+      const out = [];
+      const who = p => p.emoji + ' ' + p.name;
+      const landlord = best('rentReceived');
+      if (landlord) out.push({ k: '🏠 Top landlord', v: who(landlord.p), s: 'Collected ' + fmtMoney(landlord.v) + ' in rent' });
+      const big = state.records.biggestRent;
+      if (big && big.amount > 0) {
+        const payer = getPlayerById(big.fromId), prop = getPropById(big.propId);
+        out.push({ k: '💥 Biggest hit', v: payer ? who(payer) : 'Someone', s: 'Paid ' + fmtMoney(big.amount) + (prop ? ' on ' + prop.name : '') });
+      }
+      let hot = null;
+      getActiveProperties().forEach(pr => { const ps = state.properties[pr.id]; if (ps && ps.totalRentEarned > 0 && (!hot || ps.totalRentEarned > hot.ps.totalRentEarned)) hot = { pr: pr, ps: ps }; });
+      if (hot) out.push({ k: '🔥 Hottest deed', v: hot.pr.name, s: fmtMoney(hot.ps.totalRentEarned) + ' from ' + hot.ps.landings + ' landings' });
+      let spot = -1;
+      state.spaceLandings.forEach((v, i) => { if (v > 0 && (spot < 0 || v > state.spaceLandings[spot])) spot = i; });
+      if (spot >= 0) out.push({ k: '🎯 Most-landed space', v: getSpace(spot).name, s: state.spaceLandings[spot] + ' landings' });
+      const jail = best('jailTimes');
+      if (jail) out.push({ k: '🚔 Jailbird', v: who(jail.p), s: 'Locked up ' + jail.v + '×' });
+      const dbl = best('doubles');
+      if (dbl) out.push({ k: '🎲 Doubles king', v: who(dbl.p), s: dbl.v + ' doubles rolled' });
+      const laps = best('goPasses');
+      if (laps) out.push({ k: '🏁 Most laps', v: who(laps.p), s: 'Passed GO ' + laps.v + '×' });
+      const tax = best('taxes');
+      if (tax) out.push({ k: '🧾 Taxman’s friend', v: who(tax.p), s: 'Paid ' + fmtMoney(tax.v) + ' in tax' });
+      const deals = best('trades');
+      if (deals) out.push({ k: '🤝 Deal maker', v: who(deals.p), s: deals.v + ' trades' });
+      return out;
+    }
+
+    function recapRanking() {
+      return state.players.map(p => ({ p: p, a: calcPlayerAssets(p.id) }))
+        .sort((x, y) => (x.p.bankrupt - y.p.bankrupt) || (y.a.total - x.a.total));
+    }
+
+    function openRecapModal() {
+      const ranked = recapRanking();
+      const top = ranked[0];
+      const over = getActivePlayers().length === 1;
+      const rolls = state.rollHist.reduce((s, v) => s + v, 0);
+      const awards = recapAwards();
+      const maxRoll = Math.max(1, ...state.rollHist.slice(2));
+      const hist = rolls
+        ? '<div class="panel"><div class="text-[10px] font-bold caps text-slate-500 mb-1">Dice totals (' + rolls + ' rolls)</div>'
+          + '<div class="hist">' + state.rollHist.slice(2).map(v => '<div style="height:' + Math.round(v / maxRoll * 100) + '%" title="' + v + '"></div>').join('') + '</div>'
+          + '<div class="hist-l">' + [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => '<span>' + n + '</span>').join('') + '</div></div>'
+        : '';
+      openModal(
+        '<div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-felt-950 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">📊 Game Recap</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-black/10 hover:bg-black/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + (top ? '<div class="panel flex items-center gap-2.5"><span class="text-2xl">👑</span><span class="token" style="border-color:' + top.p.color + '">' + top.p.emoji + '</span>'
+          + '<div class="flex-1 min-w-0"><div class="font-display font-extrabold text-sm truncate">' + escapeHtml(top.p.name) + (over ? ' wins!' : ' is leading') + '</div>'
+          + '<div class="text-[11px] font-semibold text-slate-600">Worth ' + fmtMoney(top.a.total) + '</div></div></div>' : '')
+        + '<div class="grid grid-cols-3 gap-1.5 text-center">'
+        + '<div class="award"><div class="a-k">Played</div><div class="a-v">' + fmtDuration(Date.now() - state.startedAt) + '</div></div>'
+        + '<div class="award"><div class="a-k">Moves</div><div class="a-v">' + state.history.length + '</div></div>'
+        + '<div class="award"><div class="a-k">Rent paid</div><div class="a-v">' + fmtMoney(getActiveProperties().reduce((s, pr) => s + ((state.properties[pr.id] || {}).totalRentEarned || 0), 0)) + '</div></div>'
+        + '</div>'
+        + '<div class="panel">' + netWorthChartSvg() + '</div>'
+        + (awards.length ? '<div class="grid grid-cols-2 gap-1.5">' + awards.map(a => '<div class="award"><div class="a-k">' + a.k + '</div><div class="a-v">' + escapeHtml(a.v) + '</div><div class="a-s">' + escapeHtml(a.s) + '</div></div>').join('') + '</div>'
+          : '<div class="text-[11px] text-slate-500 text-center">Awards appear once rent starts flowing.</div>')
+        + hist
+        + '<div class="grid grid-cols-2 gap-2"><button type="button" onclick="shareRecap()" class="py-2.5 btn-red btn3d text-xs">📣 Share recap</button>'
+        + '<button type="button" onclick="closeModal()" class="py-2.5 btn-cream btn3d text-xs">Close</button></div>'
+        + '</div>'
+      );
+    }
+
+    function shareRecap() {
+      const ranked = recapRanking();
+      const lines = ['🎩 Monopoly night · ' + getCurrentEdition().label + ' · ' + fmtDuration(Date.now() - state.startedAt)];
+      ranked.forEach((r, i) => lines.push((i === 0 ? '👑 ' : (i + 1) + '. ') + r.p.name + ': ' + (r.p.bankrupt ? 'bankrupt' : fmtMoney(r.a.total))));
+      recapAwards().forEach(a => lines.push(a.k + ': ' + a.v + ' (' + a.s + ')'));
+      shareText(lines.join('\n'), 'Game recap');
+    }
+
+    function shareText(text, title) {
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard', 'emerald'), () => showToast('Could not copy', 'amber'));
+      } else {
+        showToast('Sharing is not available here', 'amber');
+      }
+    }
+
+    /* ===================== BACKUP, RESTORE & SHARE LINKS ===================== */
+    function exportableState() {
+      const s = JSON.parse(JSON.stringify(state));
+      delete s.undoStack;
+      s.settings.timerRunning = false;
+      return s;
+    }
+
+    function exportGameFile() {
+      const data = JSON.stringify({ app: 'bank-ledger', v: 1, savedAt: new Date().toISOString(), state: exportableState() });
+      const name = 'bank-ledger-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json';
+      const blob = new Blob([data], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      showToast('Saved ' + name, 'emerald');
+    }
+
+    function importGameFile(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const obj = JSON.parse(r.result);
+          confirmLoadGame(obj && obj.state ? obj.state : obj);
+        } catch (_) { showToast('That file is not a Bank & Ledger backup', 'amber'); }
+      };
+      r.readAsText(f);
+      input.value = '';
+    }
+
+    function b64urlFromBytes(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function bytesFromB64url(str) {
+      let s = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function encodeGame() {
+      const s = exportableState();
+      s.history = (s.history || []).slice(0, 40);
+      if (s.timeline && s.timeline.length > 80) {
+        const step = s.timeline.length / 80;
+        const last = s.timeline[s.timeline.length - 1];
+        s.timeline = Array.from({ length: 80 }, (_, i) => s.timeline[Math.floor(i * step)]).concat([last]);
+      }
+      const bytes = new TextEncoder().encode(JSON.stringify(s));
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+          return 'z' + b64urlFromBytes(new Uint8Array(buf));
+        } catch (_) {}
+      }
+      return 'j' + b64urlFromBytes(bytes);
+    }
+
+    async function decodeGame(code) {
+      let bytes = bytesFromB64url(code.slice(1));
+      if (code[0] === 'z') {
+        const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+        bytes = new Uint8Array(buf);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    async function shareGameLink() {
+      try {
+        const url = location.href.split('#')[0] + '#game=' + (await encodeGame());
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Bank & Ledger game', text: 'Pick up our Monopoly game where we left off:', url: url }); return; }
+          catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(url);
+          showToast('Game link copied', 'emerald');
+          return;
+        }
+        openModal('<div class="p-4 space-y-2"><div class="font-bold text-sm">Copy this link</div><textarea readonly class="field" rows="5" onclick="this.select()">' + escapeHtml(url) + '</textarea><button type="button" onclick="closeModal()" class="w-full py-2.5 btn-cream btn3d text-xs">Done</button></div>');
+      } catch (_) {
+        showToast('Could not make a link', 'amber');
+      }
+    }
+
+    function cleanText(v, max, fallback) {
+      const s = String(v == null ? '' : v).replace(/[<>"'&`]/g, '').trim().slice(0, max);
+      return s || fallback;
+    }
+
+    // Make an imported game safe to render: it may come from someone else's link
+    function sanitizeGame(raw) {
+      if (!raw || !Array.isArray(raw.players) || !raw.players.length || !raw.properties || typeof raw.properties !== 'object') return null;
+      const num = v => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0);
+      const ids = {};
+      const players = raw.players.slice(0, 8).map((p, i) => {
+        let id = String(p && p.id || '');
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || ids[id]) id = 'pl_imp' + i;
+        ids[id] = true;
+        return {
+          id: id,
+          name: cleanText(p.name, 24, 'Player ' + (i + 1)),
+          emoji: cleanText(p.emoji, 8, DEFAULT_EMOJIS[i % DEFAULT_EMOJIS.length]),
+          color: /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : DEFAULT_COLORS[i % DEFAULT_COLORS.length],
+          cash: num(p.cash),
+          position: Math.min(39, Math.max(0, num(p.position))),
+          inJail: !!p.inJail,
+          jailTurns: Math.min(2, Math.max(0, num(p.jailTurns))),
+          jailCards: Math.min(2, Math.max(0, num(p.jailCards))),
+          bankrupt: !!p.bankrupt,
+        };
+      });
+      const rs = raw.settings || {};
+      const settings = {
+        edition: EDITIONS[rs.edition] ? rs.edition : 'sg',
+        startingCash: num(rs.startingCash) || 1500,
+        freeParkingEnabled: !!rs.freeParkingEnabled,
+        freeParkingPot: Math.max(0, num(rs.freeParkingPot)),
+        timerSecondsLeft: Math.max(0, num(rs.timerSecondsLeft)) || 3600,
+        timerRunning: false,
+        diceEnabled: rs.diceEnabled !== false,
+        officialBuilding: rs.officialBuilding !== false,
+        keepAwake: rs.keepAwake !== false,
+        mortgageInterest: rs.mortgageInterest !== false,
+      };
+      const properties = {};
+      (EDITIONS[settings.edition].properties).forEach(pr => {
+        const ps = raw.properties[pr.id] || {};
+        properties[pr.id] = {
+          ownerId: ids[ps.ownerId] ? ps.ownerId : null,
+          mortgaged: !!ps.mortgaged,
+          houses: Math.min(5, Math.max(0, num(ps.houses))),
+          landings: Math.max(0, num(ps.landings)),
+          totalRentEarned: Math.max(0, num(ps.totalRentEarned)),
+        };
+      });
+      const stats = {};
+      players.forEach(p => {
+        const s = (raw.stats && raw.stats[p.id]) || {};
+        stats[p.id] = defaultStats();
+        Object.keys(stats[p.id]).forEach(k => { stats[p.id][k] = Math.max(0, num(s[k])); });
+      });
+      const history = Array.isArray(raw.history) ? raw.history.slice(0, 250).map(h => ({ id: num(h && h.id) || Math.random(), desc: String(h && h.desc || '').slice(0, 300), time: String(h && h.time || '').slice(0, 12) })) : [];
+      const timeline = Array.isArray(raw.timeline) ? raw.timeline.slice(-400).map(pt => {
+        const nw = {};
+        players.forEach(p => { if (pt && pt.nw && typeof pt.nw[p.id] === 'number') nw[p.id] = num(pt.nw[p.id]); });
+        return { t: num(pt && pt.t), nw: nw };
+      }) : [];
+      const rt = raw.turn || {};
+      const br = raw.records && raw.records.biggestRent;
+      return {
+        settings: settings,
+        players: players,
+        properties: properties,
+        history: history,
+        undoStack: [],
+        turn: {
+          currentId: ids[rt.currentId] ? rt.currentId : null,
+          phase: rt.phase === 'end' ? 'end' : 'roll',
+          doubles: Math.min(2, Math.max(0, num(rt.doubles))),
+          dice: Array.isArray(rt.dice) ? rt.dice.slice(0, 2).map(v => Math.min(6, Math.max(1, num(v)))) : [1, 1],
+          lastTotal: Math.min(12, Math.max(0, num(rt.lastTotal))),
+          landing: null,
+        },
+        stats: stats,
+        records: { biggestRent: br && num(br.amount) > 0 ? { amount: num(br.amount), propId: properties[br.propId] ? br.propId : null, fromId: ids[br.fromId] ? br.fromId : null, toId: ids[br.toId] ? br.toId : null } : null },
+        spaceLandings: Array.isArray(raw.spaceLandings) && raw.spaceLandings.length === 40 ? raw.spaceLandings.map(v => Math.max(0, num(v))) : null,
+        rollHist: Array.isArray(raw.rollHist) && raw.rollHist.length === 13 ? raw.rollHist.map(v => Math.max(0, num(v))) : null,
+        timeline: timeline,
+        startedAt: num(raw.startedAt) || Date.now(),
+      };
+    }
+
+    function confirmLoadGame(raw) {
+      const s = sanitizeGame(raw);
+      if (!s) { showToast('That is not a Bank & Ledger game', 'amber'); clearGameHash(); return; }
+      window.__pendingGame = s;
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">Load this game?</h3>'
+        + '<button type="button" onclick="clearGameHash(); closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5">'
+        + '<div class="panel space-y-1">'
+        + '<div class="text-[10px] font-bold caps text-slate-500">' + escapeHtml(EDITIONS[s.settings.edition].label) + ' · ' + s.history.length + ' moves</div>'
+        + s.players.map(p => '<div class="flex items-center justify-between text-xs font-bold"><span>' + p.emoji + ' ' + escapeHtml(p.name) + (p.bankrupt ? ' (bankrupt)' : '') + '</span><span class="tabular-nums">' + EDITIONS[s.settings.edition].currency + p.cash.toLocaleString() + '</span></div>').join('')
+        + '</div>'
+        + '<div class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">This replaces the game saved on this phone. Save a backup first if you want to keep it.</div>'
+        + '<div class="grid grid-cols-2 gap-2"><button type="button" onclick="loadPendingGame()" class="py-2.5 btn-green btn3d text-sm">Load game</button>'
+        + '<button type="button" onclick="clearGameHash(); closeModal()" class="py-2.5 btn-cream btn3d text-sm">Keep mine</button></div>'
+        + '</div>'
+      );
+    }
+
+    function loadPendingGame() {
+      const s = window.__pendingGame;
+      if (!s) return;
+      state = s;
+      ensureStateShape();
+      saveState();
+      window.__pendingGame = null;
+      clearGameHash();
+      closeModal();
+      renderAll();
+      showToast('Game loaded', 'emerald');
+    }
+
+    function clearGameHash() {
+      if (location.hash.indexOf('#game=') === 0) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { location.hash = ''; }
+      }
+    }
+
+    /* ===================== KEEP AWAKE & INSTALL ===================== */
+    async function requestWakeLock() {
+      if (!state || !state.settings.keepAwake || !('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } catch (_) { wakeLock = null; }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) { try { wakeLock.release(); } catch (_) {} wakeLock = null; }
+    }
+
+    function isStandalone() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    }
+
+    function installApp() {
+      if (isStandalone()) { showToast('Already on your home screen', 'emerald'); return; }
+      if (deferredInstallPrompt) {
+        const ev = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        ev.prompt();
+        return;
+      }
+      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      openModal(
+        '<div class="px-5 py-3.5 bg-felt-800 text-cream-50 flex items-center justify-between">'
+        + '<h3 class="font-display font-bold text-base caps">📲 Add to home screen</h3>'
+        + '<button type="button" onclick="closeModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 font-bold">✕</button></div>'
+        + '<div class="p-4 space-y-2.5 text-xs font-semibold text-slate-700">'
+        + (ios
+          ? '<div class="panel">1. In Safari, tap the <b>Share</b> button (the square with an arrow).<br>2. Scroll and tap <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>.</div>'
+          : '<div class="panel">1. Open the browser menu (<b>⋮</b>).<br>2. Tap <b>Install app</b> or <b>Add to Home screen</b>.</div>')
+        + '<div>It opens full screen like an app, and works with no signal once it has been opened online.</div>'
+        + '<button type="button" onclick="closeModal()" class="w-full py-2.5 btn-cream btn3d text-xs">Got it</button>'
+        + '</div>'
+      );
+    }
+
+    function bootExtras() {
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('bankledger-sw.js', { scope: './bankledger' }).catch(() => {});
+      }
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+      document.addEventListener('pointerdown', () => { requestWakeLock(); }, { passive: true });
+      requestWakeLock();
+      checkGameHash();
+      window.addEventListener('hashchange', checkGameHash);
+    }
+
+    function checkGameHash() {
+      const m = location.hash.match(/^#game=([A-Za-z0-9_-]+)/);
+      if (m) {
+        decodeGame(m[1]).then(confirmLoadGame).catch(() => { showToast('That game link is broken', 'amber'); clearGameHash(); });
+      }
     }
 
     /* ===================== FULL SCREEN & MODAL HELPERS ===================== */
@@ -2422,6 +4054,7 @@
         switchTab('players');
         renderAll();
         updateFullScreenIcon();
+        bootExtras();
       } catch (err) {
         const b = document.getElementById('app-error-banner');
         if (b) {

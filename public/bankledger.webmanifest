@@ -1,0 +1,16 @@
+{
+  "name": "Monopoly Bank & Ledger",
+  "short_name": "Bank Ledger",
+  "description": "Banker, dice and scorekeeper for Monopoly night. Works offline.",
+  "start_url": "./bankledger.html",
+  "scope": "./bankledger",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cfe6d1",
+  "theme_color": "#d42232",
+  "icons": [
+    { "src": "bankledger-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "bankledger-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "bankledger-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
