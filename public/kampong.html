@@ -57,12 +57,13 @@
     /* Board */
     main { max-width: 620px; margin: 0 auto; padding: 0 6px 16px; }
     #board-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; container-type: inline-size; }
-    #board { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr)); gap: 0.45cqw; }
+    #board { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); gap: 0.4cqw; }
     .cell { position: relative; background: var(--tile); border-radius: 1.2cqw; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 0 0.3cqw 0.4cqw; box-shadow: inset 0 -0.5cqw 0 rgba(0, 0, 0, 0.12); color: var(--ink); }
-    .cell .band { width: calc(100% + 0.6cqw); height: 2.3cqw; flex-shrink: 0; margin-bottom: 0.4cqw; }
-    .cell .ic { font-size: 3.4cqw; line-height: 1; margin-top: 0.6cqw; }
-    .cell .nm { font-size: 1.75cqw; font-weight: 800; line-height: 1.08; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; letter-spacing: -0.02em; }
-    .cell .pr { font-size: 1.75cqw; font-weight: 700; color: var(--muted); margin-top: auto; line-height: 1; font-variant-numeric: tabular-nums; }
+    .cell .band { width: calc(100% + 0.6cqw); height: 2cqw; flex-shrink: 0; margin-bottom: 0.4cqw; }
+    .cell .ic { font-size: 3.1cqw; line-height: 1; margin-top: 0.6cqw; }
+    .cell .nm { font-size: 1.6cqw; font-weight: 800; line-height: 1.08; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; letter-spacing: -0.02em; }
+    .cell .nm.long { font-size: 1.3cqw; letter-spacing: -0.03em; }
+    .cell .pr { font-size: 1.6cqw; font-weight: 700; color: var(--muted); margin-top: auto; line-height: 1; font-variant-numeric: tabular-nums; }
     .cell .lv { font-size: 2.6cqw; line-height: 1; margin-top: auto; }
     .cell.owned { box-shadow: inset 0 0 0 0.55cqw var(--own), inset 0 -0.5cqw 0 rgba(0, 0, 0, 0.12); }
     .cell .bot-line { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 0.3cqw; line-height: 1; }
@@ -70,21 +71,23 @@
     .cell .od { font-size: 2.1cqw; }
     .cell.pawned::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(27, 42, 47, 0.18) 0 0.8cqw, transparent 0.8cqw 1.8cqw); }
     .cell.corner { justify-content: center; background: #fff1cf; }
-    .cell.corner .ic { font-size: 5.2cqw; margin-top: 0; }
-    .cell.corner .nm { font-size: 1.9cqw; margin-top: 0.4cqw; }
+    .cell.corner .ic { font-size: 4.8cqw; margin-top: 0; }
+    .cell.corner .nm { font-size: 1.75cqw; margin-top: 0.4cqw; }
     .cell.c-callup { background: #ffd9d2; }
     .cell.c-camp { background: #dfe9d6; }
     .cell.c-voiddeck { background: #d9eef0; }
     .cell.t-kopi { background: #f1e3d0; }
     .cell.t-lucky { background: #fde3ee; }
     .cell.t-tax, .cell.t-proptax { background: #ecebe6; }
+    .cell.t-hawker { background: #fff0d9; }
+    .cell.t-hawker .band { background: repeating-linear-gradient(90deg, #d94f3d 0 1.4cqw, #fff 1.4cqw 2.8cqw); }
     .cell.t-mrt .band { background: repeating-linear-gradient(90deg, #56656a 0 2cqw, #8a9a9f 2cqw 4cqw); }
     .cell.hl { animation: hl 1.4s ease-in-out infinite; }
     @keyframes hl { 0%, 100% { filter: none; } 50% { filter: brightness(1.12) saturate(1.2); } }
 
     /* Tokens */
     #tokens { position: absolute; inset: 0; pointer-events: none; }
-    .tok { position: absolute; width: 6.6cqw; height: 6.6cqw; margin: -3.3cqw 0 0 -3.3cqw; border-radius: 50%; background: #fff; border: 0.75cqw solid var(--c); font-size: 3.7cqw; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35); transition: left 0.15s ease, top 0.15s ease, transform 0.15s; z-index: 2; }
+    .tok { position: absolute; width: 6.2cqw; height: 6.2cqw; margin: -3.1cqw 0 0 -3.1cqw; border-radius: 50%; background: #fff; border: 0.75cqw solid var(--c); font-size: 3.7cqw; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35); transition: left 0.15s ease, top 0.15s ease, transform 0.15s; z-index: 2; }
     .tok.me { width: 8.4cqw; height: 8.4cqw; margin: -4.2cqw 0 0 -4.2cqw; font-size: 4.8cqw; z-index: 4; animation: me 1.3s ease-in-out infinite; }
     @keyframes me { 0%, 100% { box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(242, 184, 75, 0.9); } 50% { box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35), 0 0 0 1.4cqw rgba(242, 184, 75, 0); } }
     .tok.hop { transform: translateY(-1.6cqw) scale(1.08); }
@@ -94,7 +97,7 @@
     @keyframes floatUp { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; margin-top: -7cqw; } }
 
     /* Centre panel */
-    .center { grid-area: 2 / 2 / 9 / 9; background: var(--sea-2); border-radius: 2.4cqw; margin: 0.9cqw; padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.8cqw; color: #fff; box-shadow: inset 0 0 0 0.4cqw rgba(242, 184, 75, 0.35); overflow: hidden; position: relative; }
+    .center { grid-area: 2 / 2 / 10 / 10; background: var(--sea-2); border-radius: 2.4cqw; margin: 0.9cqw; padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.8cqw; color: #fff; box-shadow: inset 0 0 0 0.4cqw rgba(242, 184, 75, 0.35); overflow: hidden; position: relative; }
     .c-top { display: flex; align-items: center; gap: 2cqw; }
     .c-tok { width: 9cqw; height: 9cqw; border-radius: 50%; background: #fff; border: 0.8cqw solid var(--c); display: flex; align-items: center; justify-content: center; font-size: 5cqw; flex-shrink: 0; }
     .c-who { flex: 1; min-width: 0; }
@@ -248,8 +251,8 @@
     'use strict';
 
     /* ===================== GAME DATA (original) ===================== */
-    const SAVE_KEY = 'kampong_to_condo_v1';
-    const SALARY = 200, PAYDAY_BONUS = 100, CAMP_FEE = 50, CAMP_SPACE = 8;
+    const SAVE_KEY = 'kampong_to_condo_v2';
+    const SALARY = 200, PAYDAY_BONUS = 100, CAMP_FEE = 50, CAMP_SPACE = 9;
     const TOKENS = ['🦁', '🚕', '🍜', '🌺', '🐱', '🧋', '🦆', '🐟', '🛺', '🥥'];
     const COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899'];
     const BOT_NAMES = ['Ah Boy', 'Siti', 'Raj', 'Mei Ling', 'Uncle Lim', 'Farah'];
@@ -271,18 +274,20 @@
       { t: 'estate',   d: 'north', name: 'Woodlands', price: 60 },
       { t: 'lucky',    name: 'Lucky Draw', icon: '🎁' },
       { t: 'estate',   d: 'north', name: 'Yishun', price: 60 },
-      { t: 'mrt',      name: 'Buona Vista MRT', short: 'Buona Vista', price: 200 },
       { t: 'estate',   d: 'north', name: 'Sembawang', price: 80 },
+      { t: 'mrt',      name: 'Buona Vista MRT', short: 'Buona Vista', price: 200 },
       { t: 'estate',   d: 'west',  name: 'Boon Lay', price: 100 },
-      { t: 'tax',      name: 'S&CC Charges', icon: '🧾', amount: 100 },
-      { t: 'camp',     name: 'Reservist Camp', icon: '⛺' },
-      { t: 'estate',   d: 'west',  name: 'Jurong West', price: 100 },
       { t: 'kopi',     name: 'Kopi Talk', icon: '☕' },
+      { t: 'estate',   d: 'west',  name: 'Jurong West', price: 100 },
+      { t: 'camp',     name: 'Reservist Camp', icon: '⛺' },
       { t: 'estate',   d: 'west',  name: 'Clementi', price: 120 },
-      { t: 'mrt',      name: 'Serangoon MRT', short: 'Serangoon', price: 200 },
+      { t: 'tax',      name: 'S&CC Charges', icon: '🧾', amount: 100 },
       { t: 'estate',   d: 'ne',    name: 'Punggol', price: 140 },
+      { t: 'mrt',      name: 'Serangoon MRT', short: 'Serangoon', price: 200 },
       { t: 'estate',   d: 'ne',    name: 'Sengkang', price: 140 },
+      { t: 'kopi',     name: 'Kopi Talk', icon: '☕' },
       { t: 'estate',   d: 'ne',    name: 'Hougang', price: 160 },
+      { t: 'hawker',   name: 'Old Airport Road Hawker Centre', short: 'Old Airport Rd', icon: '🍜', price: 150 },
       { t: 'voiddeck', name: 'Void Deck', icon: '🪑' },
       { t: 'estate',   d: 'mature', name: 'Toa Payoh', price: 180 },
       { t: 'lucky',    name: 'Lucky Draw', icon: '🎁' },
@@ -290,16 +295,20 @@
       { t: 'estate',   d: 'mature', name: 'Ang Mo Kio', price: 200 },
       { t: 'mrt',      name: 'Tampines MRT', short: 'Tampines', price: 200 },
       { t: 'estate',   d: 'enclave', name: 'Tiong Bahru', price: 220 },
+      { t: 'kopi',     name: 'Kopi Talk', icon: '☕' },
       { t: 'estate',   d: 'enclave', name: 'Katong', price: 220 },
       { t: 'callup',   name: 'Call-Up Letter', icon: '✉️' },
       { t: 'estate',   d: 'enclave', name: 'Holland Village', short: 'Holland V', price: 240 },
-      { t: 'kopi',     name: 'Kopi Talk', icon: '☕' },
+      { t: 'lucky',    name: 'Lucky Draw', icon: '🎁' },
       { t: 'estate',   d: 'prime', name: 'Dempsey Hill', short: 'Dempsey', price: 280 },
       { t: 'mrt',      name: 'Outram Park MRT', short: 'Outram Park', price: 200 },
       { t: 'estate',   d: 'prime', name: 'Newton', price: 300 },
+      { t: 'hawker',   name: 'Lau Pa Sat Hawker Centre', short: 'Lau Pa Sat', icon: '🍢', price: 150 },
       { t: 'proptax',  name: 'Property Tax', icon: '🏛️' },
       { t: 'estate',   d: 'prime', name: 'Marina Bay', price: 350 },
     ];
+    const N = SPACES.length, SIDE = N / 4 + 1;
+    const HAWKER_RENT = [40, 100];
 
     const CARDS = {
       kopi: [
@@ -326,8 +335,8 @@
         { id: 'l3',  text: 'ERP charges pile up this month. Pay S$40.', fx: { type: 'pay', amount: 40 } },
         { id: 'l4',  text: 'You drop your phone at the hawker centre. Pay S$80 for a new screen.', fx: { type: 'pay', amount: 80 } },
         { id: 'l5',  text: 'Advance to Payday and collect your salary.', fx: { type: 'moveTo', pos: 0 } },
-        { id: 'l6',  text: 'Book a staycation: advance to Marina Bay. Collect Payday if you pass it.', fx: { type: 'moveTo', pos: 31 } },
-        { id: 'l7',  text: 'Weekend brunch date: advance to Holland Village. Collect Payday if you pass it.', fx: { type: 'moveTo', pos: 25 } },
+        { id: 'l6',  text: 'Book a staycation: advance to Marina Bay. Collect Payday if you pass it.', fx: { type: 'moveTo', pos: 35 } },
+        { id: 'l7',  text: 'Weekend brunch date: advance to Holland Village. Collect Payday if you pass it.', fx: { type: 'moveTo', pos: 28 } },
         { id: 'l8',  text: 'Tuition fees are due. Pay S$100.', fx: { type: 'pay', amount: 100 } },
         { id: 'l9',  text: 'You sell your old textbooks online. Collect S$30.', fx: { type: 'gain', amount: 30 } },
         { id: 'l10', text: 'Book Out Pass. Keep this card and use it to leave Reservist Camp for free.', fx: { type: 'pass' } },
@@ -357,7 +366,7 @@
     const P = id => state.players.find(p => p.id === id) || null;
     const active = () => state.players.filter(p => !p.bankrupt);
     const cur = () => state.players[state.turn.cur] || null;
-    const isBuyable = i => SPACES[i].t === 'estate' || SPACES[i].t === 'mrt';
+    const isBuyable = i => SPACES[i].t === 'estate' || SPACES[i].t === 'mrt' || SPACES[i].t === 'hawker';
     const spaceName = i => SPACES[i].name;
     const shortName = i => SPACES[i].short || SPACES[i].name;
 
@@ -366,6 +375,7 @@
       return [Math.max(4, round5(p * 0.08)), round5(p * 0.45), round5(p * 1.2), round5(p * 2.6)];
     }
     function ownedBy(pid) { return SPACES.map((_, i) => i).filter(i => isBuyable(i) && state.own[i].o === pid); }
+    function hawkerCount(pid) { return SPACES.filter((s, i) => s.t === 'hawker' && state.own[i].o === pid).length; }
     function mrtCount(pid) { return SPACES.filter((s, i) => s.t === 'mrt' && state.own[i].o === pid).length; }
     function districtSpaces(d) { return SPACES.map((_, i) => i).filter(i => SPACES[i].d === d); }
     function ownsDistrict(pid, d) { return districtSpaces(d).every(i => state.own[i].o === pid); }
@@ -376,6 +386,7 @@
       const sp = SPACES[i], os = state.own[i];
       if (!os || !os.o || os.pw) return 0;
       if (sp.t === 'mrt') return MRT_FARES[Math.max(0, mrtCount(os.o) - 1)];
+      if (sp.t === 'hawker') return HAWKER_RENT[Math.max(0, hawkerCount(os.o) - 1)];
       const r = rentTable(sp);
       if (os.lv > 0) return r[os.lv];
       return ownsDistrict(os.o, sp.d) ? r[0] * 2 : r[0];
@@ -433,7 +444,7 @@
         v: 1, startedAt: Date.now(), players: players, own: own, kitty: 0,
         turn: { cur: 0, phase: 'roll', doubles: 0, dice: [1, 1], total: 0, msg: null, cardNote: null, offer: null, debt: null, discount: 0, noReroll: false },
         decks: { kopi: shuffle(CARDS.kopi.map(c => c.id)), lucky: shuffle(CARDS.lucky.map(c => c.id)) },
-        auction: null, log: [], timeline: [], landings: new Array(32).fill(0), rollHist: new Array(13).fill(0),
+        auction: null, log: [], timeline: [], landings: new Array(N).fill(0), rollHist: new Array(13).fill(0),
         stats: {}, records: { bigRent: null }, settings: { auctions: setup.auctions !== false, speed: setup.speed || 'normal', rounds: setup.rounds || 0 },
         over: false, winner: null, turns: 0, round: 1, botOffers: {},
       };
@@ -663,7 +674,7 @@
       const delay = botFast() ? 70 : 175;
       const step = () => {
         if (left <= 0) { busy = false; done(); return; }
-        p.pos = (p.pos + dir + 32) % 32;
+        p.pos = (p.pos + dir + N) % N;
         left--;
         if (dir > 0 && p.pos === 0) {
           addCash(p, SALARY);
@@ -688,7 +699,7 @@
       const t = T();
       const i = p.pos, sp = SPACES[i];
       state.landings[i]++;
-      if (sp.t === 'estate' || sp.t === 'mrt') {
+      if (isBuyable(i)) {
         const os = state.own[i];
         if (!os.o) {
           const price = t.discount ? round5(sp.price * (1 - t.discount)) : sp.price;
@@ -706,7 +717,7 @@
         } else {
           const owner = P(os.o);
           const rent = rentFor(i);
-          const how = sp.t === 'mrt' ? 'MRT fare (' + mrtCount(owner.id) + ' station' + (mrtCount(owner.id) > 1 ? 's' : '') + ' owned)' : (os.lv > 0 ? LEVEL_NAME[os.lv] + ' rent' : (ownsDistrict(owner.id, sp.d) ? 'double rent, full district' : 'rent'));
+          const how = sp.t === 'mrt' ? 'MRT fare (' + mrtCount(owner.id) + ' station' + (mrtCount(owner.id) > 1 ? 's' : '') + ' owned)' : sp.t === 'hawker' ? (hawkerCount(owner.id) > 1 ? 'they own both hawker centres' : 'makan bill') : (os.lv > 0 ? LEVEL_NAME[os.lv] + ' rent' : (ownsDistrict(owner.id, sp.d) ? 'double rent, full district' : 'rent'));
           const msg = { icon: '💸', title: 'Paid ' + fmt(rent) + ' to ' + owner.name, text: owner.token + ' ' + owner.name + ' owns ' + sp.name + ': ' + how + '.' };
           if (charge(p, owner.id, rent, 'rent at ' + sp.name, { k: 'after', msg: msg }, { rent: true, pos: i })) {
             if (p.bankrupt) finish({ icon: '💀', title: 'Bankrupt', text: p.name + ' could not pay the rent.' });
@@ -796,20 +807,20 @@
         }
         case 'move': moveSteps(p, fx.steps, () => land(p)); return;
         case 'moveTo': {
-          const steps = (fx.pos - p.pos + 32) % 32 || 32;
+          const steps = (fx.pos - p.pos + N) % N || N;
           moveSteps(p, steps, () => land(p));
           return;
         }
         case 'nextEstate': {
           let s = 1;
-          while (SPACES[(p.pos + s) % 32].t !== 'estate') s++;
-          t.discount = state.own[(p.pos + s) % 32].o ? 0 : fx.discount;
+          while (SPACES[(p.pos + s) % N].t !== 'estate') s++;
+          t.discount = state.own[(p.pos + s) % N].o ? 0 : fx.discount;
           moveSteps(p, s, () => land(p));
           return;
         }
         case 'nextMrt': {
           let s = 1;
-          while (SPACES[(p.pos + s) % 32].t !== 'mrt') s++;
+          while (SPACES[(p.pos + s) % N].t !== 'mrt') s++;
           moveSteps(p, s, () => land(p));
           return;
         }
@@ -873,7 +884,7 @@
 
     function rideMrt(to) {
       const p = cur();
-      const steps = (to - p.pos + 32) % 32;
+      const steps = (to - p.pos + N) % N;
       log('🚇 ' + p.token + ' ' + p.name + ' rode to ' + spaceName(to));
       moveSteps(p, steps, () => { finish({ icon: '🚇', title: 'Rode to ' + spaceName(to), text: 'Free ride on your own line.' }); save(); render(); });
     }
@@ -993,6 +1004,7 @@
         else if (mine > 0 && !theirs) v = sp.price * 1.1;
       }
       if (sp.t === 'mrt') v = sp.price * (0.9 + 0.15 * mrtCount(bot.id));
+      if (sp.t === 'hawker') v = sp.price * (hawkerCount(bot.id) ? 1.3 : 0.85);
       return Math.min(Math.round(v), bot.cash - 60);
     }
     function botsBid() {
@@ -1203,10 +1215,11 @@
       return '<div class="die ' + (cls || '') + '">' + h + '</div>';
     }
     function gridPos(i) {
-      if (i <= 8) return [1, i + 1];
-      if (i <= 16) return [i - 7, 9];
-      if (i <= 24) return [9, 9 - (i - 16)];
-      return [9 - (i - 24), 1];
+      const q = SIDE - 1;
+      if (i <= q) return [1, i + 1];
+      if (i <= 2 * q) return [i - q + 1, SIDE];
+      if (i <= 3 * q) return [SIDE, SIDE - (i - 2 * q)];
+      return [SIDE - (i - 3 * q), 1];
     }
 
     function render() {
@@ -1226,16 +1239,16 @@
       if (['payday', 'camp', 'voiddeck', 'callup'].indexOf(sp.t) >= 0) {
         return '<button type="button" class="cell corner c-' + sp.t + hl + '" style="' + pos + '" onclick="openSpace(' + i + ')"><span class="ic">' + sp.icon + '</span><span class="nm">' + esc(sp.name) + '</span></button>';
       }
-      if (sp.t === 'estate' || sp.t === 'mrt') {
+      if (isBuyable(i)) {
         const os = state.own[i];
         const owner = os.o ? P(os.o) : null;
         const band = sp.t === 'estate' ? '<span class="band" style="background:' + DISTRICTS[sp.d].color + '"></span>' : '<span class="band"></span>';
-        const icon = sp.t === 'mrt' ? '<span class="ic" style="font-size:2.6cqw;margin-top:0">🚇</span>' : '';
+        const icon = sp.t === 'mrt' ? '<span class="ic" style="font-size:2.4cqw;margin-top:0">🚇</span>' : sp.t === 'hawker' ? '<span class="ic" style="font-size:2.4cqw;margin-top:0">' + sp.icon + '</span>' : '';
         const bottom = owner
           ? (os.lv > 0 ? '<span class="lv">' + LEVEL_ICON[os.lv] + '</span>' : '<span class="pr">' + (os.pw ? 'pawned' : fmt(rentFor(i))) + '</span>')
           : '<span class="pr">' + fmt(sp.price) + '</span>';
         return '<button type="button" class="cell t-' + sp.t + (owner ? ' owned' : '') + (os.pw ? ' pawned' : '') + hl + '" style="' + pos + (owner ? ';--own:' + owner.color : '') + '" onclick="openSpace(' + i + ')">'
-          + band + icon + '<span class="nm" lang="en">' + esc(shortName(i)) + '</span>'
+          + band + icon + '<span class="nm' + (shortName(i).split(' ').some(w => w.length > 8) ? ' long' : '') + '" lang="en">' + esc(shortName(i)) + '</span>'
           + '<span class="bot-line">' + (owner ? '<span class="od">' + owner.token + '</span>' : '') + bottom + '</span></button>';
       }
       return '<button type="button" class="cell t-' + sp.t + hl + '" style="' + pos + '" onclick="openSpace(' + i + ')"><span class="ic">' + sp.icon + '</span><span class="nm">' + esc(sp.name) + '</span></button>';
@@ -1284,9 +1297,9 @@
       }
       if (t.phase === 'buy') {
         const o = t.offer, sp = SPACES[o.pos];
-        const col = sp.d ? DISTRICTS[sp.d].color : '#56656a';
-        const rent = sp.t === 'mrt' ? 'Fare ' + fmt(MRT_FARES[mrtCount(p.id)] || 25) + ' and up' : 'Rent ' + fmt(rentTable(sp)[0]) + ' · Tower ' + fmt(rentTable(sp)[3]);
-        h += '<div class="offer"><div class="ob" style="background:' + col + '"></div><div class="oi"><div style="min-width:0"><div class="on">' + esc(sp.name) + '</div><div class="os">' + (sp.d ? esc(DISTRICTS[sp.d].name) + ' · ' : 'MRT · ') + rent + '</div></div>'
+        const col = sp.d ? DISTRICTS[sp.d].color : sp.t === 'hawker' ? '#d94f3d' : '#56656a';
+        const rent = sp.t === 'hawker' ? 'Rent ' + fmt(HAWKER_RENT[0]) + ', or ' + fmt(HAWKER_RENT[1]) + ' with both' : sp.t === 'mrt' ? 'Fare ' + fmt(MRT_FARES[mrtCount(p.id)] || 25) + ' and up' : 'Rent ' + fmt(rentTable(sp)[0]) + ' · Tower ' + fmt(rentTable(sp)[3]);
+        h += '<div class="offer"><div class="ob" style="background:' + col + '"></div><div class="oi"><div style="min-width:0"><div class="on">' + esc(sp.name) + '</div><div class="os">' + (sp.d ? esc(DISTRICTS[sp.d].name) + ' · ' : sp.t === 'hawker' ? 'Hawker centre · ' : 'MRT · ') + rent + '</div></div>'
           + '<div class="op">' + (o.price < o.full ? '<s>' + fmt(o.full) + '</s> ' : '') + fmt(o.price) + '</div></div></div>';
         if (human) h += '<div class="acts"><button type="button" class="btn jade big" onclick="buyOffer()"' + (p.cash < o.price ? ' disabled' : '') + '>Buy ' + fmt(o.price) + '</button>'
           + '<button type="button" class="btn ghost" onclick="declineOffer()">' + (state.settings.auctions ? 'Auction' : 'Pass') + '</button></div>'
@@ -1336,8 +1349,8 @@
         const [r, c] = gridPos(p.pos);
         const offs = n === 1 ? [[0, 0]] : n === 2 ? [[-1, 0], [1, 0]] : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0], [0, -1]];
         const o = offs[k] || [0, 0];
-        el.style.left = 'calc(' + ((c - 0.5) / 9 * 100) + '% + ' + (o[0] * 2.4) + 'cqw)';
-        el.style.top = 'calc(' + ((r - 0.5) / 9 * 100) + '% + ' + (o[1] * 2.2 + (n === 1 ? 0.8 : 0)) + 'cqw)';
+        el.style.left = 'calc(' + ((c - 0.5) / SIDE * 100) + '% + ' + (o[0] * 2.4) + 'cqw)';
+        el.style.top = 'calc(' + ((r - 0.5) / SIDE * 100) + '% + ' + (o[1] * 2.2 + (n === 1 ? 0.8 : 0)) + 'cqw)';
         el.classList.toggle('me', !!me && me.id === p.id && !state.over);
         el.classList.toggle('camp', p.inCamp);
       });
@@ -1350,8 +1363,8 @@
       const el = document.createElement('div');
       el.className = 'float' + (amount < 0 ? ' bad' : '');
       el.textContent = (amount > 0 ? '+' : '-') + fmt(Math.abs(amount));
-      el.style.left = ((c - 0.5) / 9 * 100) + '%';
-      el.style.top = ((r - 0.5) / 9 * 100) + '%';
+      el.style.left = ((c - 0.5) / SIDE * 100) + '%';
+      el.style.top = ((r - 0.5) / SIDE * 100) + '%';
       document.getElementById('tokens').appendChild(el);
       setTimeout(() => el.remove(), 1600);
     }
@@ -1403,6 +1416,13 @@
           + '<div class="dr"><span>Price · pawn value</span><span>' + fmt(sp.price) + ' · ' + fmt(sp.price / 2) + '</span></div>'
           + '<div class="dr"><span>Each upgrade</span><span>' + fmt(d.up) + '</span></div></div>';
       }
+      if (sp.t === 'hawker') {
+        const n = owner ? hawkerCount(owner.id) : 0;
+        return '<div class="deedbox"><div class="dh" style="background:#d94f3d"><div class="k">Hawker centre</div><div class="n">' + sp.icon + ' ' + esc(sp.name) + '</div></div>'
+          + HAWKER_RENT.map((f, k) => '<div class="dr' + (owner && !os.pw && k === n - 1 ? ' hi' : '') + '"><span>' + (k ? 'Both hawker centres owned' : 'One hawker centre owned') + '</span><span>' + fmt(f) + '</span></div>').join('')
+          + '<div class="dr"><span>Price · pawn value</span><span>' + fmt(sp.price) + ' · ' + fmt(sp.price / 2) + '</span></div>'
+          + '<div class="dr"><span>Upgrades</span><span>none</span></div></div>';
+      }
       if (sp.t === 'mrt') {
         const n = owner ? mrtCount(owner.id) : 0;
         return '<div class="deedbox"><div class="dh" style="background:#56656a"><div class="k">MRT interchange</div><div class="n">' + esc(sp.name) + '</div></div>'
@@ -1448,12 +1468,12 @@
       }
       if (!mine.length) h += '<div class="note" style="margin-top:10px">No estates yet.</div>';
       const byGroup = {};
-      mine.forEach(i => { const g = SPACES[i].d || 'mrt'; (byGroup[g] = byGroup[g] || []).push(i); });
+      mine.forEach(i => { const g = SPACES[i].d || SPACES[i].t; (byGroup[g] = byGroup[g] || []).push(i); });
       Object.keys(byGroup).forEach(g => {
-        h += '<div class="lbl">' + (g === 'mrt' ? '🚇 MRT stations' : esc(DISTRICTS[g].name) + (ownsDistrict(pid, g) ? ' · full district ✨' : ' · ' + byGroup[g].length + ' of 3')) + '</div><div class="stack">';
+        h += '<div class="lbl">' + (g === 'mrt' ? '🚇 MRT stations' : g === 'hawker' ? '🍜 Hawker centres' : esc(DISTRICTS[g].name) + (ownsDistrict(pid, g) ? ' · full district ✨' : ' · ' + byGroup[g].length + ' of 3')) + '</div><div class="stack">';
         byGroup[g].forEach(i => {
           const sp = SPACES[i], os = state.own[i];
-          const col = sp.d ? DISTRICTS[sp.d].color : '#56656a';
+          const col = sp.d ? DISTRICTS[sp.d].color : sp.t === 'hawker' ? '#d94f3d' : '#56656a';
           let acts = '';
           if (isMe) {
             if (sp.t === 'estate' && os.lv < 3 && !os.pw) acts += '<button type="button" class="sbtn go sm" onclick="upgrade(' + i + ')"' + (canUpgrade(i) && p.cash >= DISTRICTS[sp.d].up ? '' : ' disabled') + '>⬆ Upgrade ' + fmt(DISTRICTS[sp.d].up) + '</button>';
@@ -1463,7 +1483,7 @@
           }
           const why = isMe && sp.t === 'estate' && !canUpgrade(i) && os.lv < 3 ? '<div class="note" style="font-size:11px;margin-top:4px">' + upgradeWhyNot(i) + '</div>' : '';
           h += '<div class="erow"><div class="eb" style="background:' + col + '"></div><div class="ein"><div class="row"><div class="grow"><div class="en">' + esc(sp.name) + ' ' + (os.lv ? LEVEL_ICON[os.lv] : '') + '</div>'
-            + '<div class="es">' + (os.pw ? 'Pawned · no rent' : (sp.t === 'estate' ? LEVEL_NAME[os.lv] + ' · rent ' : 'Fare ') + fmt(rentFor(i))) + '</div></div></div>'
+            + '<div class="es">' + (os.pw ? 'Pawned · no rent' : (sp.t === 'estate' ? LEVEL_NAME[os.lv] + ' · rent ' : sp.t === 'hawker' ? 'Rent ' : 'Fare ') + fmt(rentFor(i))) + '</div></div></div>'
             + (acts ? '<div class="ea">' + acts + '</div>' : '') + why + '</div></div>';
         });
         h += '</div>';
@@ -1513,7 +1533,7 @@
       const list = ownedBy(pid);
       const chips = list.length ? list.map(i => {
         const sp = SPACES[i], ok = tradeable(i), on = d[side + 'Give'].indexOf(i) >= 0;
-        return '<button type="button" class="tchip' + (on ? ' on' : '') + '"' + (ok ? '' : ' disabled title="Sell the upgrades in this district first"') + ' onclick="tradeToggle(\'' + side + '\',' + i + ')"><span class="sw" style="background:' + (sp.d ? DISTRICTS[sp.d].color : '#56656a') + '"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(shortName(i)) + '</span>' + (state.own[i].pw ? '🏦' : '') + '</button>';
+        return '<button type="button" class="tchip' + (on ? ' on' : '') + '"' + (ok ? '' : ' disabled title="Sell the upgrades in this district first"') + ' onclick="tradeToggle(\'' + side + '\',' + i + ')"><span class="sw" style="background:' + (sp.d ? DISTRICTS[sp.d].color : sp.t === 'hawker' ? '#d94f3d' : '#56656a') + '"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(shortName(i)) + '</span>' + (state.own[i].pw ? '🏦' : '') + '</button>';
       }).join('') : '<div class="note">No estates</div>';
       return '<div class="grid2">' + chips + '</div>'
         + (p.passes ? '<button type="button" class="tchip' + (d[side + 'Pass'] ? ' on' : '') + '" style="margin-top:6px" onclick="tradeSet(\'' + side + 'Pass\',' + !d[side + 'Pass'] + ')">🎫 Book Out Pass</button>' : '')
@@ -1705,6 +1725,7 @@
         + '<p><b>Your turn.</b> Roll and your token walks round the board. Pass <b>Payday</b> to collect ' + fmt(SALARY) + '. Land right on it for a ' + fmt(PAYDAY_BONUS) + ' bonus.</p>'
         + '<p><b>Estates.</b> Land on an unowned estate to buy it, or send it to auction. Anyone who lands on yours pays you rent, automatically.</p>'
         + '<p><b>Districts.</b> Own all 3 estates of a colour and rent doubles. Then you can upgrade evenly: 🏠 Terrace → 🏢 Condo → 🏙️ Tower. Rent shoots up each time.</p>'
+        + '<p><b>Hawker centres.</b> Old Airport Road and Lau Pa Sat charge ' + fmt(HAWKER_RENT[0]) + ' a visit, or ' + fmt(HAWKER_RENT[1]) + ' if one player owns both.</p>'
         + '<p><b>MRT.</b> Fares grow with every station you own. Land on your own station and you can ride free to another of yours.</p>'
         + '<p><b>Cards.</b> ☕ Kopi Talk and 🎁 Lucky Draw cards play themselves: the game moves you and does the sums.</p>'
         + '<p><b>Reservist Camp.</b> The Call-Up Letter, a card or three doubles in a row send you there. Roll doubles to book out, pay ' + fmt(CAMP_FEE) + ', or use a 🎫 Book Out Pass. After three misses you pay and go. You still collect rent while you’re in.</p>'
