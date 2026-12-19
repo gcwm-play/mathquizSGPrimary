@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Kampong to Condo</title>
+  <meta name="description" content="A Singapore property board game for 2 to 6 players on one phone. Buy estates, upgrade to towers, ride the MRT and survive reservist call-ups.">
+  <meta name="theme-color" content="#0e3b43">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kampong">
+  <link rel="manifest" href="kampong.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="kampong-icon-192.png">
+  <link rel="apple-touch-icon" href="kampong-icon-180.png">
+  <style>
+    :root {
+      --sea: #0e3b43;
+      --sea-2: #0b2f36;
+      --tile: #fbf5e6;
+      --ink: #1b2a2f;
+      --coral: #ef6f5e;
+      --gold: #f2b84b;
+      --jade: #2fa58a;
+      --muted: #6b7a7f;
+      --font: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--sea);
+      background-image:
+        radial-gradient(circle at 12px 12px, rgba(242, 184, 75, 0.13) 2px, transparent 2.5px),
+        radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.05) 6px, transparent 7px);
+      background-size: 24px 24px, 24px 24px;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 620px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; }
+    .brand { font-weight: 900; font-size: 19px; letter-spacing: -0.01em; color: #fff; line-height: 1; }
+    .brand span { color: var(--gold); font-size: 13px; font-weight: 800; padding: 0 2px; }
+    .brand small { display: block; font-size: 9.5px; font-weight: 700; color: #9cc3c4; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+    .hbtns { display: flex; gap: 6px; }
+    .hbtn { width: 36px; height: 36px; border-radius: 11px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .hbtn:active { transform: scale(0.94); }
+
+    /* Board */
+    main { max-width: 620px; margin: 0 auto; padding: 0 6px 16px; }
+    #board-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; container-type: inline-size; }
+    #board { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr)); gap: 0.45cqw; }
+    .cell { position: relative; background: var(--tile); border-radius: 1.2cqw; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; padding: 0 0.3cqw 0.4cqw; box-shadow: inset 0 -0.5cqw 0 rgba(0, 0, 0, 0.12); color: var(--ink); }
+    .cell .band { width: calc(100% + 0.6cqw); height: 2.3cqw; flex-shrink: 0; margin-bottom: 0.4cqw; }
+    .cell .ic { font-size: 3.4cqw; line-height: 1; margin-top: 0.6cqw; }
+    .cell .nm { font-size: 1.75cqw; font-weight: 800; line-height: 1.08; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; letter-spacing: -0.02em; }
+    .cell .pr { font-size: 1.75cqw; font-weight: 700; color: var(--muted); margin-top: auto; line-height: 1; font-variant-numeric: tabular-nums; }
+    .cell .lv { font-size: 2.6cqw; line-height: 1; margin-top: auto; }
+    .cell.owned { box-shadow: inset 0 0 0 0.55cqw var(--own), inset 0 -0.5cqw 0 rgba(0, 0, 0, 0.12); }
+    .cell .bot-line { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 0.3cqw; line-height: 1; }
+    .cell .bot-line .pr, .cell .bot-line .lv { margin-top: 0; }
+    .cell .od { font-size: 2.1cqw; }
+    .cell.pawned::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, rgba(27, 42, 47, 0.18) 0 0.8cqw, transparent 0.8cqw 1.8cqw); }
+    .cell.corner { justify-content: center; background: #fff1cf; }
+    .cell.corner .ic { font-size: 5.2cqw; margin-top: 0; }
+    .cell.corner .nm { font-size: 1.9cqw; margin-top: 0.4cqw; }
+    .cell.c-callup { background: #ffd9d2; }
+    .cell.c-camp { background: #dfe9d6; }
+    .cell.c-voiddeck { background: #d9eef0; }
+    .cell.t-kopi { background: #f1e3d0; }
+    .cell.t-lucky { background: #fde3ee; }
+    .cell.t-tax, .cell.t-proptax { background: #ecebe6; }
+    .cell.t-mrt .band { background: repeating-linear-gradient(90deg, #56656a 0 2cqw, #8a9a9f 2cqw 4cqw); }
+    .cell.hl { animation: hl 1.4s ease-in-out infinite; }
+    @keyframes hl { 0%, 100% { filter: none; } 50% { filter: brightness(1.12) saturate(1.2); } }
+
+    /* Tokens */
+    #tokens { position: absolute; inset: 0; pointer-events: none; }
+    .tok { position: absolute; width: 6.6cqw; height: 6.6cqw; margin: -3.3cqw 0 0 -3.3cqw; border-radius: 50%; background: #fff; border: 0.75cqw solid var(--c); font-size: 3.7cqw; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35); transition: left 0.15s ease, top 0.15s ease, transform 0.15s; z-index: 2; }
+    .tok.me { width: 8.4cqw; height: 8.4cqw; margin: -4.2cqw 0 0 -4.2cqw; font-size: 4.8cqw; z-index: 4; animation: me 1.3s ease-in-out infinite; }
+    @keyframes me { 0%, 100% { box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(242, 184, 75, 0.9); } 50% { box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35), 0 0 0 1.4cqw rgba(242, 184, 75, 0); } }
+    .tok.hop { transform: translateY(-1.6cqw) scale(1.08); }
+    .tok.camp::after { content: "⛺"; position: absolute; right: -1.4cqw; bottom: -1.2cqw; font-size: 2.6cqw; }
+    .float { position: absolute; transform: translate(-50%, -100%); font-weight: 900; font-size: 3.2cqw; padding: 0.3cqw 1.2cqw; border-radius: 99px; background: var(--jade); color: #fff; white-space: nowrap; z-index: 6; animation: floatUp 1.5s ease-out forwards; box-shadow: 0 0.5cqw 0 rgba(0, 0, 0, 0.25); }
+    .float.bad { background: var(--coral); }
+    @keyframes floatUp { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; margin-top: -7cqw; } }
+
+    /* Centre panel */
+    .center { grid-area: 2 / 2 / 9 / 9; background: var(--sea-2); border-radius: 2.4cqw; margin: 0.9cqw; padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.8cqw; color: #fff; box-shadow: inset 0 0 0 0.4cqw rgba(242, 184, 75, 0.35); overflow: hidden; position: relative; }
+    .c-top { display: flex; align-items: center; gap: 2cqw; }
+    .c-tok { width: 9cqw; height: 9cqw; border-radius: 50%; background: #fff; border: 0.8cqw solid var(--c); display: flex; align-items: center; justify-content: center; font-size: 5cqw; flex-shrink: 0; }
+    .c-who { flex: 1; min-width: 0; }
+    .c-name { font-weight: 900; font-size: 4.1cqw; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-sub { font-size: 2.7cqw; font-weight: 700; color: #9cc3c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dice { display: flex; gap: 1.2cqw; flex-shrink: 0; }
+    .die { width: 8cqw; height: 8cqw; background: #fff; border-radius: 1.8cqw; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 1cqw; box-shadow: inset -0.6cqw -0.6cqw 0 rgba(0, 0, 0, 0.1), 0 0.6cqw 0 rgba(0, 0, 0, 0.35); }
+    .die i { width: 1.45cqw; height: 1.45cqw; border-radius: 50%; background: var(--ink); align-self: center; justify-self: center; visibility: hidden; }
+    .die i.on { visibility: visible; }
+    .die.dbl { box-shadow: 0 0 0 0.6cqw var(--gold), 0 0.6cqw 0 rgba(0, 0, 0, 0.35); }
+    .die.rolling { animation: dieRoll 0.65s cubic-bezier(0.3, 0.7, 0.4, 1); }
+    @keyframes dieRoll { 0% { transform: rotate(0); } 30% { transform: translateY(-3cqw) rotate(-140deg); } 60% { transform: rotate(-270deg); } 100% { transform: rotate(-360deg); } }
+    .msg { background: rgba(255, 255, 255, 0.07); border-radius: 2cqw; padding: 2cqw 2.4cqw; display: flex; gap: 2cqw; align-items: flex-start; flex: 1; min-height: 0; overflow: auto; }
+    .msg .mi { font-size: 5.4cqw; line-height: 1; }
+    .msg .mt { font-weight: 900; font-size: 3.4cqw; line-height: 1.15; }
+    .msg .mx { font-size: 2.85cqw; font-weight: 600; color: #d5e6e6; line-height: 1.3; margin-top: 0.6cqw; }
+    .cardnote { background: #fff8e6; color: var(--ink); border-radius: 1.6cqw; padding: 1.4cqw 2cqw; font-size: 2.7cqw; font-weight: 700; line-height: 1.3; display: flex; gap: 1.4cqw; align-items: flex-start; }
+    .cardnote.lucky { background: #ffe6f0; }
+    .cardnote b { display: block; font-size: 2.2cqw; letter-spacing: 0.08em; text-transform: uppercase; color: #a05a1c; }
+    .cardnote.lucky b { color: #b0306a; }
+    .offer { background: #fff; color: var(--ink); border-radius: 2cqw; overflow: hidden; }
+    .offer .ob { height: 2.6cqw; }
+    .offer .oi { padding: 1.6cqw 2.2cqw; display: flex; justify-content: space-between; align-items: center; gap: 2cqw; }
+    .offer .on { font-weight: 900; font-size: 3.5cqw; line-height: 1.1; }
+    .offer .os { font-size: 2.5cqw; font-weight: 700; color: var(--muted); }
+    .offer .op { font-weight: 900; font-size: 4cqw; font-variant-numeric: tabular-nums; }
+    .offer .op s { font-size: 2.6cqw; color: var(--muted); font-weight: 700; }
+    .acts { display: flex; gap: 1.6cqw; }
+    .acts > * { flex: 1; }
+    .btn { border-radius: 2.2cqw; padding: 2.1cqw 1cqw; font-weight: 900; font-size: 3.3cqw; line-height: 1.1; box-shadow: 0 0.7cqw 0 rgba(0, 0, 0, 0.35); transition: transform 0.08s, box-shadow 0.08s; }
+    .btn:active:not(:disabled) { transform: translateY(0.5cqw); box-shadow: 0 0.2cqw 0 rgba(0, 0, 0, 0.35); }
+    .btn.go { background: var(--gold); color: var(--ink); }
+    .btn.coral { background: var(--coral); color: #fff; }
+    .btn.jade { background: var(--jade); color: #fff; }
+    .btn.ghost { background: rgba(255, 255, 255, 0.12); color: #fff; box-shadow: none; border: 0.3cqw solid rgba(255, 255, 255, 0.2); }
+    .btn.big { font-size: 4.2cqw; padding: 2.6cqw 1cqw; letter-spacing: 0.04em; }
+    .minis { display: flex; gap: 1.4cqw; }
+    .minis .btn { font-size: 2.7cqw; padding: 1.5cqw 0.6cqw; font-weight: 800; }
+    .thinking { font-size: 3cqw; font-weight: 800; color: var(--gold); text-align: center; }
+
+    /* Player strip */
+    #players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    #players.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pl { display: flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.12); border-radius: 13px; padding: 6px 8px; color: #fff; text-align: left; min-width: 0; }
+    .pl.now { background: rgba(242, 184, 75, 0.16); border-color: var(--gold); }
+    .pl.out { opacity: 0.4; }
+    .pl .pt { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 3px solid var(--c); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .pl .pn { font-weight: 800; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pl .pc { font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .pl .pc.neg { color: var(--coral); }
+    .pl .pb { font-size: 10px; font-weight: 700; color: #9cc3c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .foot { text-align: center; margin-top: 12px; font-size: 11px; color: #9cc3c4; font-weight: 600; }
+    .foot a, .foot button { color: var(--gold); font-weight: 800; text-decoration: underline; }
+
+    /* Sheets */
+    #sheet-bg { position: fixed; inset: 0; background: rgba(5, 20, 24, 0.62); z-index: 50; display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+    #sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--tile); border-radius: 22px 22px 0 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35); animation: up 0.22s ease-out; }
+    @keyframes up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+    .sh-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sh-t { font-weight: 900; font-size: 18px; }
+    .sh-x { width: 32px; height: 32px; border-radius: 10px; background: #e9e1cd; font-weight: 900; }
+    .sbtn { border-radius: 12px; padding: 11px 10px; font-weight: 900; font-size: 14px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22); }
+    .sbtn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22); }
+    .sbtn.go { background: var(--gold); }
+    .sbtn.coral { background: var(--coral); color: #fff; }
+    .sbtn.jade { background: var(--jade); color: #fff; }
+    .sbtn.plain { background: #fff; border: 1.5px solid #ddd3bc; box-shadow: 0 3px 0 #ddd3bc; }
+    .sbtn.dark { background: var(--ink); color: #fff; }
+    .sbtn.sm { padding: 7px 8px; font-size: 12px; border-radius: 9px; }
+    .w100 { width: 100%; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > .grow { flex: 1; min-width: 0; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .stack > * + * { margin-top: 8px; }
+    .lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 5px; }
+    .card { background: #fff; border-radius: 14px; border: 1.5px solid #e6dcc4; padding: 10px; }
+    .field { width: 100%; border-radius: 10px; border: 1.5px solid #ddd3bc; background: #fff; padding: 8px 10px; font-weight: 700; font-size: 14px; }
+    .note { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+    .warn { background: #fff0d6; border: 1.5px solid #f2c46d; color: #6b4b0f; border-radius: 12px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; }
+    .chipbtn { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 800; background: #fff; border: 1.5px solid #ddd3bc; }
+    .chipbtn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Setup rows */
+    .srow { display: flex; align-items: center; gap: 7px; background: #fff; border: 1.5px solid #e6dcc4; border-radius: 13px; padding: 7px; }
+    .srow .tokpick { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--c); background: #fff; font-size: 20px; flex-shrink: 0; }
+    .srow input { flex: 1; min-width: 0; border: none; background: #f6f0e1; border-radius: 9px; padding: 8px; font-weight: 800; font-size: 14px; }
+    .srow .kind { border-radius: 9px; padding: 8px 8px; font-weight: 800; font-size: 12px; background: #eef5f3; white-space: nowrap; }
+    .srow .kind.bot { background: #e7e3f8; }
+    .srow .rm { width: 30px; height: 30px; border-radius: 9px; background: #f6e2dc; color: #a33; font-weight: 900; flex-shrink: 0; }
+
+    /* Estate rows */
+    .erow { display: flex; align-items: stretch; gap: 0; background: #fff; border: 1.5px solid #e6dcc4; border-radius: 12px; overflow: hidden; }
+    .erow .eb { width: 8px; flex-shrink: 0; }
+    .erow .ein { flex: 1; min-width: 0; padding: 7px 9px; }
+    .erow .en { font-weight: 900; font-size: 13.5px; }
+    .erow .es { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .erow .ea { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .deedbox { border-radius: 16px; overflow: hidden; background: #fff; border: 1.5px solid #e6dcc4; }
+    .deedbox .dh { padding: 12px; color: #fff; }
+    .deedbox .dh .k { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+    .deedbox .dh .n { font-size: 20px; font-weight: 900; line-height: 1.1; }
+    .deedbox .dr { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 13px; font-weight: 700; border-top: 1px solid #f0e8d6; font-variant-numeric: tabular-nums; }
+    .deedbox .dr.hi { background: #fff4d6; font-weight: 900; }
+
+    /* Auction & trade */
+    .bid { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #e6dcc4; border-radius: 12px; padding: 6px 8px; }
+    .bid.lead { border-color: var(--gold); background: #fff7e0; }
+    .bid.out { opacity: 0.45; }
+    .bid .bt { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--c); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .bigamt { font-size: 32px; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .tchip { display: flex; align-items: center; gap: 6px; text-align: left; background: #fff; border: 1.5px solid #e6dcc4; border-radius: 10px; padding: 6px 8px; font-size: 12px; font-weight: 800; min-width: 0; }
+    .tchip.on { border-color: var(--ink); background: #fff4d6; box-shadow: 0 0 0 1.5px var(--ink); }
+    .tchip .sw { width: 8px; height: 20px; border-radius: 3px; flex-shrink: 0; }
+
+    /* Log & recap */
+    .log { font-size: 12.5px; font-weight: 600; }
+    .log div { padding: 6px 2px; border-bottom: 1px solid #ebe2cc; }
+    .award { background: #fff; border: 1.5px solid #e6dcc4; border-radius: 12px; padding: 8px 9px; min-width: 0; }
+    .award .ak { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .award .av { font-weight: 900; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .award .as { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank { display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid #e6dcc4; border-radius: 12px; padding: 8px 10px; }
+    .rank.win { border-color: var(--gold); background: #fff7e0; }
+    .howto p { font-size: 13px; font-weight: 600; line-height: 1.5; margin: 0 0 8px; }
+    .howto b { font-weight: 900; }
+
+    #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; pointer-events: none; }
+    #toast div { background: var(--ink); color: #fff; font-weight: 800; font-size: 13px; padding: 9px 16px; border-radius: 99px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Kampong <span>to</span> Condo<small>A Singapore property game</small></div>
+    <div class="hbtns">
+      <button type="button" class="hbtn" onclick="openLog()" title="Game log">📜</button>
+      <button type="button" class="hbtn" onclick="openMenu()" title="Menu">☰</button>
+    </div>
+  </header>
+  <main>
+    <div id="board-wrap">
+      <div id="board"></div>
+      <div id="tokens"></div>
+    </div>
+    <div id="players"></div>
+    <div class="foot"><span id="round"></span><button type="button" onclick="openHowTo()">How to play</button> · Everything is saved on this phone</div>
+  </main>
+  <div id="sheet-bg" class="hidden" onclick="if (event.target === this && sheetClosable) closeSheet()"><div id="sheet"></div></div>
+  <div id="toast"></div>
+
+  <script>
+    'use strict';
+
+    /* ===================== GAME DATA (original) ===================== */
+    const SAVE_KEY = 'kampong_to_condo_v1';
+    const SALARY = 200, PAYDAY_BONUS = 100, CAMP_FEE = 50, CAMP_SPACE = 8;
+    const TOKENS = ['🦁', '🚕', '🍜', '🌺', '🐱', '🧋', '🦆', '🐟', '🛺', '🥥'];
+    const COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899'];
+    const BOT_NAMES = ['Ah Boy', 'Siti', 'Raj', 'Mei Ling', 'Uncle Lim', 'Farah'];
+    const LEVEL_ICON = ['', '🏠', '🏢', '🏙️'];
+    const LEVEL_NAME = ['Empty plot', 'Terrace', 'Condo', 'Tower'];
+    const MRT_FARES = [25, 50, 100, 200];
+
+    const DISTRICTS = {
+      north:   { name: 'Heartland North', color: '#d6453b', up: 50 },
+      west:    { name: 'Westside',        color: '#1f9a54', up: 70 },
+      ne:      { name: 'North-East',      color: '#8e3fb5', up: 90 },
+      mature:  { name: 'Mature Towns',    color: '#ea8a17', up: 110 },
+      enclave: { name: 'Hip Enclaves',    color: '#2b6fd6', up: 130 },
+      prime:   { name: 'Prime Core',      color: '#b0832a', up: 160 },
+    };
+
+    const SPACES = [
+      { t: 'payday',   name: 'Payday', icon: '💰' },
+      { t: 'estate',   d: 'north', name: 'Woodlands', price: 60 },
+      { t: 'lucky',    name: 'Lucky Draw', icon: '🎁' },
+      { t: 'estate',   d: 'north', name: 'Yishun', price: 60 },
+      { t: 'mrt',      name: 'Buona Vista MRT', short: 'Buona Vista', price: 200 },
+      { t: 'estate',   d: 'north', name: 'Sembawang', price: 80 },
+      { t: 'estate',   d: 'west',  name: 'Boon Lay', price: 100 },
+      { t: 'tax',      name: 'S&CC Charges', icon: '🧾', amount: 100 },
+      { t: 'camp',     name: 'Reservist Camp', icon: '⛺' },
+      { t: 'estate',   d: 'west',  name: 'Jurong West', price: 100 },
+      { t: 'kopi',     name: 'Kopi Talk', icon: '☕' },
+      { t: 'estate',   d: 'west',  name: 'Clementi', price: 120 },
+      { t: 'mrt',      name: 'Serangoon MRT', short: 'Serangoon', price: 200 },
+      { t: 'estate',   d: 'ne',    name: 'Punggol', price: 140 },
+      { t: 'estate',   d: 'ne',    name: 'Sengkang', price: 140 },
+      { t: 'estate',   d: 'ne',    name: 'Hougang', price: 160 },
+      { t: 'voiddeck', name: 'Void Deck', icon: '🪑' },
+      { t: 'estate',   d: 'mature', name: 'Toa Payoh', price: 180 },
+      { t: 'lucky',    name: 'Lucky Draw', icon: '🎁' },
+      { t: 'estate',   d: 'mature', name: 'Queenstown', price: 180 },
+      { t: 'estate',   d: 'mature', name: 'Ang Mo Kio', price: 200 },
+      { t: 'mrt',      name: 'Tampines MRT', short: 'Tampines', price: 200 },
+      { t: 'estate',   d: 'enclave', name: 'Tiong Bahru', price: 220 },
+      { t: 'estate',   d: 'enclave', name: 'Katong', price: 220 },
+      { t: 'callup',   name: 'Call-Up Letter', icon: '✉️' },
+      { t: 'estate',   d: 'enclave', name: 'Holland Village', short: 'Holland V', price: 240 },
+      { t: 'kopi',     name: 'Kopi Talk', icon: '☕' },
+      { t: 'estate',   d: 'prime', name: 'Dempsey Hill', short: 'Dempsey', price: 280 },
+      { t: 'mrt',      name: 'Outram Park MRT', short: 'Outram Park', price: 200 },
+      { t: 'estate',   d: 'prime', name: 'Newton', price: 300 },
+      { t: 'proptax',  name: 'Property Tax', icon: '🏛️' },
+      { t: 'estate',   d: 'prime', name: 'Marina Bay', price: 350 },
+    ];
+
+    const CARDS = {
+      kopi: [
+        { id: 'k1',  text: 'Kopitiam uncle swears prices are going up. The bank pays you S$10 for every estate you own.', fx: { type: 'perEstate', amount: 10 } },
+        { id: 'k2',  text: 'Your neighbour’s karaoke goes on till 2am. Pay S$50 for earplugs.', fx: { type: 'pay', amount: 50 } },
+        { id: 'k3',  text: 'En-bloc fever! Move ahead to the next estate. If nobody owns it, you can buy it at 20% off.', fx: { type: 'nextEstate', discount: 0.2 } },
+        { id: 'k4',  text: 'The town council repaints your blocks. Pay S$15 for every upgrade you own.', fx: { type: 'perLevel', amount: 15 } },
+        { id: 'k5',  text: 'Cooling measures announced! Every player pays S$20 per upgrade they own into the Kopi Kitty.', fx: { type: 'allPerLevel', amount: 20 } },
+        { id: 'k6',  text: 'Hari Raya open house at your place. Every player gives you S$20 for the rendang.', fx: { type: 'collectEach', amount: 20 } },
+        { id: 'k7',  text: 'Hop on the train to the next MRT station. Collect Payday if you pass it.', fx: { type: 'nextMrt' } },
+        { id: 'k8',  text: 'Roadworks ahead. Go back 2 spaces.', fx: { type: 'move', steps: -2 } },
+        { id: 'k9',  text: 'Someone took the seat you chope-d with your tissue packet. You sulk and miss your next roll.', fx: { type: 'skip' } },
+        { id: 'k10', text: 'Reservist call-up! Report straight to Reservist Camp. No Payday on the way.', fx: { type: 'camp' } },
+        { id: 'k11', text: 'You grab an NDP funpack nobody wanted. Sell the extras: collect S$40.', fx: { type: 'gain', amount: 40 } },
+        { id: 'k12', text: 'The chicken rice queue is too long. Walk ahead 3 spaces instead.', fx: { type: 'move', steps: 3 } },
+        { id: 'k13', text: 'Book Out Pass. Keep this card and use it to leave Reservist Camp for free.', fx: { type: 'pass' } },
+        { id: 'k14', text: 'Your estates are famous for their prata. Collect S$25 for every district you own an estate in.', fx: { type: 'perDistrict', amount: 25 } },
+        { id: 'k15', text: 'Lift upgrading works in your block. Pay S$40 into the Kopi Kitty.', fx: { type: 'kitty', amount: 40 } },
+        { id: 'k16', text: 'A video of your void deck cat goes viral. Collect S$60 in sponsorships.', fx: { type: 'gain', amount: 60 } },
+      ],
+      lucky: [
+        { id: 'l1',  text: 'Your CPF interest comes in. Collect S$100.', fx: { type: 'gain', amount: 100 } },
+        { id: 'l2',  text: 'Ang pow from your favourite auntie! Collect S$50.', fx: { type: 'gain', amount: 50 } },
+        { id: 'l3',  text: 'ERP charges pile up this month. Pay S$40.', fx: { type: 'pay', amount: 40 } },
+        { id: 'l4',  text: 'You drop your phone at the hawker centre. Pay S$80 for a new screen.', fx: { type: 'pay', amount: 80 } },
+        { id: 'l5',  text: 'Advance to Payday and collect your salary.', fx: { type: 'moveTo', pos: 0 } },
+        { id: 'l6',  text: 'Book a staycation: advance to Marina Bay. Collect Payday if you pass it.', fx: { type: 'moveTo', pos: 31 } },
+        { id: 'l7',  text: 'Weekend brunch date: advance to Holland Village. Collect Payday if you pass it.', fx: { type: 'moveTo', pos: 25 } },
+        { id: 'l8',  text: 'Tuition fees are due. Pay S$100.', fx: { type: 'pay', amount: 100 } },
+        { id: 'l9',  text: 'You sell your old textbooks online. Collect S$30.', fx: { type: 'gain', amount: 30 } },
+        { id: 'l10', text: 'Book Out Pass. Keep this card and use it to leave Reservist Camp for free.', fx: { type: 'pass' } },
+        { id: 'l11', text: 'It’s your birthday! Every player gives you S$25.', fx: { type: 'collectEach', amount: 25 } },
+        { id: 'l12', text: 'You buy bubble tea for the whole table. Pay every player S$15.', fx: { type: 'payEach', amount: 15 } },
+        { id: 'l13', text: 'Wrong bus! Go back 3 spaces.', fx: { type: 'move', steps: -3 } },
+        { id: 'l14', text: 'Overtime pay comes through. Collect S$120.', fx: { type: 'gain', amount: 120 } },
+        { id: 'l15', text: 'You get a parking summons. Pay S$30 into the Kopi Kitty.', fx: { type: 'kitty', amount: 30 } },
+        { id: 'l16', text: 'You win the grand prize at the CC lucky draw! Collect S$200.', fx: { type: 'gain', amount: 200 } },
+      ],
+    };
+    const DECK_NAME = { kopi: 'Kopi Talk', lucky: 'Lucky Draw' };
+
+    /* ===================== STATE ===================== */
+    let state = null;
+    let busy = false;
+    let botTimer = null;
+    let tradeDraft = null;
+    let sheetClosable = true;
+    let currentSheet = null;
+    let wakeLock = null;
+
+    const round5 = x => Math.round(x / 5) * 5;
+    const fmt = n => (n < 0 ? '-' : '') + 'S$' + Math.abs(Math.round(n)).toLocaleString('en-SG');
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const T = () => state.turn;
+    const P = id => state.players.find(p => p.id === id) || null;
+    const active = () => state.players.filter(p => !p.bankrupt);
+    const cur = () => state.players[state.turn.cur] || null;
+    const isBuyable = i => SPACES[i].t === 'estate' || SPACES[i].t === 'mrt';
+    const spaceName = i => SPACES[i].name;
+    const shortName = i => SPACES[i].short || SPACES[i].name;
+
+    function rentTable(sp) {
+      const p = sp.price;
+      return [Math.max(4, round5(p * 0.08)), round5(p * 0.45), round5(p * 1.2), round5(p * 2.6)];
+    }
+    function ownedBy(pid) { return SPACES.map((_, i) => i).filter(i => isBuyable(i) && state.own[i].o === pid); }
+    function mrtCount(pid) { return SPACES.filter((s, i) => s.t === 'mrt' && state.own[i].o === pid).length; }
+    function districtSpaces(d) { return SPACES.map((_, i) => i).filter(i => SPACES[i].d === d); }
+    function ownsDistrict(pid, d) { return districtSpaces(d).every(i => state.own[i].o === pid); }
+    function levelsOf(pid) { return ownedBy(pid).reduce((s, i) => s + (state.own[i].lv || 0), 0); }
+    function estatesOf(pid) { return ownedBy(pid).filter(i => SPACES[i].t === 'estate').length; }
+
+    function rentFor(i) {
+      const sp = SPACES[i], os = state.own[i];
+      if (!os || !os.o || os.pw) return 0;
+      if (sp.t === 'mrt') return MRT_FARES[Math.max(0, mrtCount(os.o) - 1)];
+      const r = rentTable(sp);
+      if (os.lv > 0) return r[os.lv];
+      return ownsDistrict(os.o, sp.d) ? r[0] * 2 : r[0];
+    }
+
+    function netWorth(pid) {
+      const p = P(pid);
+      if (!p || p.bankrupt) return 0;
+      return p.cash + ownedBy(pid).reduce((s, i) => {
+        const sp = SPACES[i], os = state.own[i];
+        return s + (os.pw ? sp.price / 2 : sp.price) + (os.lv || 0) * (sp.d ? DISTRICTS[sp.d].up : 0);
+      }, 0);
+    }
+
+    function canUpgrade(i) {
+      const sp = SPACES[i], os = state.own[i];
+      if (sp.t !== 'estate' || !os.o || os.pw || os.lv >= 3) return false;
+      if (!ownsDistrict(os.o, sp.d)) return false;
+      const ds = districtSpaces(sp.d);
+      if (ds.some(j => state.own[j].pw)) return false;
+      return os.lv <= Math.min(...ds.map(j => state.own[j].lv));
+    }
+    function upgradeWhyNot(i) {
+      const sp = SPACES[i], os = state.own[i];
+      if (sp.t !== 'estate') return 'MRT stations can’t be upgraded';
+      if (os.lv >= 3) return 'Already a Tower';
+      if (os.pw) return 'Redeem it first';
+      if (!ownsDistrict(os.o, sp.d)) return 'Own all of ' + DISTRICTS[sp.d].name + ' to upgrade';
+      if (districtSpaces(sp.d).some(j => state.own[j].pw)) return 'Redeem the whole district first';
+      return 'Upgrade the rest of the district first';
+    }
+    function canSellUp(i) {
+      const sp = SPACES[i], os = state.own[i];
+      if (sp.t !== 'estate' || !os.o || os.lv <= 0) return false;
+      return os.lv >= Math.max(...districtSpaces(sp.d).map(j => state.own[j].lv));
+    }
+    function canPawn(i) {
+      const sp = SPACES[i], os = state.own[i];
+      if (!os.o || os.pw) return false;
+      if (sp.t === 'estate' && districtSpaces(sp.d).some(j => state.own[j].lv > 0)) return false;
+      return true;
+    }
+    const redeemCost = i => round5(SPACES[i].price * 0.55);
+
+    function newStats() { return { rentPaid: 0, rentGot: 0, laps: 0, camp: 0, doubles: 0, cards: 0, bought: 0, upgrades: 0, trades: 0 }; }
+
+    function newGame(setup) {
+      const players = setup.players.map((s, i) => ({
+        id: 'p' + i, name: s.name, token: s.token, color: COLORS[i % COLORS.length], bot: !!s.bot,
+        cash: setup.cash, pos: 0, inCamp: false, campTries: 0, passes: 0, skip: false, bankrupt: false,
+      }));
+      const own = {};
+      SPACES.forEach((s, i) => { if (isBuyable(i)) own[i] = { o: null, lv: 0, pw: false }; });
+      state = {
+        v: 1, startedAt: Date.now(), players: players, own: own, kitty: 0,
+        turn: { cur: 0, phase: 'roll', doubles: 0, dice: [1, 1], total: 0, msg: null, cardNote: null, offer: null, debt: null, discount: 0, noReroll: false },
+        decks: { kopi: shuffle(CARDS.kopi.map(c => c.id)), lucky: shuffle(CARDS.lucky.map(c => c.id)) },
+        auction: null, log: [], timeline: [], landings: new Array(32).fill(0), rollHist: new Array(13).fill(0),
+        stats: {}, records: { bigRent: null }, settings: { auctions: setup.auctions !== false, speed: setup.speed || 'normal', rounds: setup.rounds || 0 },
+        over: false, winner: null, turns: 0, round: 1, botOffers: {},
+      };
+      players.forEach(p => { state.stats[p.id] = newStats(); });
+      if (setup.quick) {
+        // Quick start: deal two random cheaper estates to each player
+        const pool = shuffle(SPACES.map((_, i) => i).filter(i => SPACES[i].t === 'estate' && SPACES[i].price <= 240));
+        players.forEach(p => { for (let k = 0; k < 2; k++) { const i = pool.pop(); if (i !== undefined) state.own[i].o = p.id; } });
+      }
+      recordTimeline();
+      log('🎲 New game: ' + players.map(p => p.token + ' ' + p.name).join(', '));
+      startTurn();
+    }
+
+    function shuffle(a) {
+      const r = a.slice();
+      for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+      return r;
+    }
+    function rand() {
+      if (window.crypto && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
+      return Math.random();
+    }
+    function d6() { return 1 + Math.floor(rand() * 6); }
+
+    function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {} }
+    function load() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || !Array.isArray(s.players) || !s.own || !s.turn) return false;
+        state = s;
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function log(text) {
+      const d = new Date();
+      state.log.unshift({ t: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), text: text });
+      if (state.log.length > 300) state.log.pop();
+    }
+    function recordTimeline() {
+      const nw = {};
+      state.players.forEach(p => { nw[p.id] = Math.round(netWorth(p.id)); });
+      state.timeline.push(nw);
+      if (state.timeline.length > 300) state.timeline = state.timeline.filter((_, i) => i % 2 === 0 || i > 250);
+    }
+
+    /* ===================== MONEY ===================== */
+    function addCash(p, amount, label) {
+      p.cash += amount;
+      if (label !== false) floatMoney(p.id, amount);
+    }
+
+    // Moves money. to: player id, 'bank', 'kitty' or 'each' (split between the other players)
+    function transfer(p, to, amount, reason, meta) {
+      addCash(p, -amount);
+      if (to === 'kitty') state.kitty += amount;
+      else if (to === 'each') {
+        const others = active().filter(o => o.id !== p.id);
+        const share = others.length ? Math.floor(amount / others.length) : 0;
+        others.forEach(o => addCash(o, share));
+      } else if (to !== 'bank') {
+        const r = P(to);
+        if (r) addCash(r, amount);
+      }
+      if (meta && meta.rent) {
+        state.stats[p.id].rentPaid += amount;
+        if (P(to)) state.stats[to].rentGot += amount;
+        if (!state.records.bigRent || amount > state.records.bigRent.amount) state.records.bigRent = { amount: amount, pos: meta.pos, from: p.id, to: to };
+      }
+      log(p.token + ' ' + p.name + ' paid ' + fmt(amount) + ' ' + (to === 'kitty' ? 'into the Kopi Kitty' : to === 'bank' ? 'to the bank' : to === 'each' ? 'to the other players' : 'to ' + P(to).token + ' ' + P(to).name) + ' · ' + reason);
+    }
+
+    // Charges a player. Returns true if it is settled now; false if the current player must raise cash first.
+    function charge(p, to, amount, reason, next, meta) {
+      if (amount <= 0) return true;
+      if (p.cash >= amount) { transfer(p, to, amount, reason, meta); return true; }
+      const isCur = cur() && p.id === cur().id;
+      if (p.bot || !isCur) {
+        autoRaise(p, amount);
+        if (p.cash >= amount) { transfer(p, to, amount, reason, meta); return true; }
+        goBankrupt(p, to, reason);
+        return true;
+      }
+      const t = T();
+      t.debt = { from: p.id, to: to, amount: amount, reason: reason, next: next || { k: 'after' }, meta: meta || null };
+      t.phase = 'debt';
+      t.msg = { icon: '😰', title: 'Short of cash', text: 'You owe ' + fmt(amount) + ' for ' + reason + '. Pawn estates or sell upgrades to find ' + fmt(amount - p.cash) + ' more, or declare bankruptcy.' };
+      return false;
+    }
+
+    function autoRaise(p, amount) {
+      let guard = 0;
+      while (p.cash < amount && guard++ < 60) {
+        const mine = ownedBy(p.id);
+        const sellable = mine.filter(canSellUp).sort((a, b) => DISTRICTS[SPACES[a].d].up - DISTRICTS[SPACES[b].d].up);
+        if (sellable.length) { sellUpgrade(sellable[0], true); continue; }
+        const pawnable = mine.filter(canPawn).sort((a, b) => SPACES[a].price - SPACES[b].price);
+        if (pawnable.length) { pawn(pawnable[0], true); continue; }
+        break;
+      }
+    }
+
+    function goBankrupt(p, to, reason) {
+      let raised = 0;
+      ownedBy(p.id).forEach(i => {
+        const os = state.own[i], sp = SPACES[i];
+        if (os.lv > 0) { raised += os.lv * Math.round(DISTRICTS[sp.d].up / 2); os.lv = 0; }
+      });
+      p.cash += raised;
+      const creditor = P(to);
+      if (creditor && !creditor.bankrupt) {
+        if (p.cash > 0) creditor.cash += p.cash;
+        ownedBy(p.id).forEach(i => { state.own[i].o = creditor.id; });
+        creditor.passes += p.passes;
+      } else {
+        ownedBy(p.id).forEach(i => { state.own[i] = { o: null, lv: 0, pw: false }; });
+        returnPasses(p.passes);
+      }
+      p.cash = 0; p.passes = 0; p.bankrupt = true; p.inCamp = false; p.skip = false;
+      log('💀 ' + p.token + ' ' + p.name + ' went bankrupt (' + reason + ')' + (creditor ? '. ' + creditor.name + ' takes everything.' : '. The bank takes the estates.'));
+      toast(p.name + ' is bankrupt!');
+      if (active().length <= 1) gameOver();
+    }
+
+    function returnPasses(n) {
+      for (let k = 0; k < n; k++) {
+        const deck = state.decks.kopi.indexOf('k13') < 0 ? 'kopi' : 'lucky';
+        const id = deck === 'kopi' ? 'k13' : 'l10';
+        if (state.decks[deck].indexOf(id) < 0) state.decks[deck].push(id);
+      }
+    }
+
+    /* ===================== TURN FLOW ===================== */
+    function startTurn() {
+      const t = T();
+      t.phase = 'roll'; t.dealt = false; t.doubles = 0; t.msg = null; t.cardNote = null; t.offer = null; t.debt = null; t.discount = 0; t.noReroll = false; t.total = 0;
+      const p = cur();
+      if (p && p.skip) {
+        p.skip = false;
+        t.phase = 'after';
+        t.msg = { icon: '😤', title: 'Turn skipped', text: p.name + ' is still sulking about that chope-d seat. Pass the phone on.' };
+        log(p.token + ' ' + p.name + ' missed a roll');
+      }
+      save();
+      render();
+    }
+
+    function rollDice() {
+      const t = T(), p = cur();
+      if (busy || !p || t.phase !== 'roll' || state.over) return;
+      busy = true;
+      const d1 = d6(), d2 = d6();
+      const dice = document.querySelectorAll('#dice .die');
+      dice.forEach(d => d.classList.add('rolling'));
+      const iv = setInterval(() => {
+        dice.forEach(d => { const on = PIPS[d6()]; d.querySelectorAll('i').forEach((pip, k) => pip.classList.toggle('on', on.indexOf(k) >= 0)); });
+      }, 85);
+      try { if (navigator.vibrate) navigator.vibrate(20); } catch (_) {}
+      setTimeout(() => { clearInterval(iv); busy = false; onRolled(d1, d2); }, botFast() ? 260 : 650);
+    }
+
+    function onRolled(d1, d2) {
+      const t = T(), p = cur();
+      const total = d1 + d2, dbl = d1 === d2;
+      t.dice = [d1, d2]; t.total = total; t.cardNote = null; t.msg = null;
+      state.rollHist[total]++;
+      if (dbl) state.stats[p.id].doubles++;
+      if (p.inCamp) {
+        t.doubles = 0; t.noReroll = true;
+        if (dbl) {
+          p.inCamp = false; p.campTries = 0;
+          log(p.token + ' ' + p.name + ' rolled doubles and booked out of camp');
+          moveSteps(p, total, () => land(p));
+          return;
+        }
+        p.campTries++;
+        if (p.campTries >= 3) {
+          log(p.token + ' ' + p.name + ' missed doubles 3 times: pays the book-out fee');
+          if (charge(p, 'kitty', CAMP_FEE, 'the book-out fee', { k: 'campMove', steps: total })) campMove(p, total);
+          else { save(); render(); }
+          return;
+        }
+        t.phase = 'after';
+        t.msg = { icon: '⛺', title: 'Still in camp', text: 'No doubles (' + d1 + ' and ' + d2 + '). That was try ' + p.campTries + ' of 3.' };
+        log(p.token + ' ' + p.name + ' stays in camp (' + p.campTries + '/3)');
+        save(); render();
+        return;
+      }
+      if (dbl) {
+        t.doubles++;
+        if (t.doubles >= 3) {
+          sendToCamp(p);
+          t.phase = 'after';
+          t.msg = { icon: '🚨', title: 'Three doubles!', text: 'Too fast, too furious. Report to Reservist Camp.' };
+          log(p.token + ' ' + p.name + ' rolled three doubles: off to camp');
+          save(); render();
+          return;
+        }
+      } else t.doubles = 0;
+      log(p.token + ' ' + p.name + ' rolled ' + d1 + ' + ' + d2);
+      moveSteps(p, total, () => land(p));
+    }
+
+    function campMove(p, steps) {
+      p.inCamp = false; p.campTries = 0;
+      moveSteps(p, steps, () => land(p));
+    }
+
+    function sendToCamp(p) {
+      p.pos = CAMP_SPACE; p.inCamp = true; p.campTries = 0;
+      state.stats[p.id].camp++;
+      const t = T();
+      if (cur() && cur().id === p.id) { t.doubles = 0; t.noReroll = true; }
+    }
+
+    // Animated walk. Forward moves pay salary when passing Payday.
+    function moveSteps(p, steps, done) {
+      const t = T();
+      t.phase = 'moving';
+      busy = true;
+      render();
+      const dir = steps < 0 ? -1 : 1;
+      let left = Math.abs(steps);
+      const delay = botFast() ? 70 : 175;
+      const step = () => {
+        if (left <= 0) { busy = false; done(); return; }
+        p.pos = (p.pos + dir + 32) % 32;
+        left--;
+        if (dir > 0 && p.pos === 0) {
+          addCash(p, SALARY);
+          state.stats[p.id].laps++;
+          log(p.token + ' ' + p.name + ' passed Payday (+' + fmt(SALARY) + ')');
+        }
+        const el = tokenEl(p);
+        if (el) { el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 120); }
+        renderTokens(); renderPlayers();
+        setTimeout(step, delay);
+      };
+      setTimeout(step, 60);
+    }
+
+    function finish(msg) {
+      const t = T();
+      t.phase = 'after';
+      if (msg) t.msg = msg;
+    }
+
+    function land(p) {
+      const t = T();
+      const i = p.pos, sp = SPACES[i];
+      state.landings[i]++;
+      if (sp.t === 'estate' || sp.t === 'mrt') {
+        const os = state.own[i];
+        if (!os.o) {
+          const price = t.discount ? round5(sp.price * (1 - t.discount)) : sp.price;
+          t.offer = { pos: i, price: price, full: sp.price };
+          t.phase = 'buy';
+          t.msg = null;
+        } else if (os.o === p.id) {
+          const others = SPACES.map((_, j) => j).filter(j => j !== i && SPACES[j].t === 'mrt' && state.own[j].o === p.id);
+          if (sp.t === 'mrt' && others.length) {
+            t.phase = 'mrt';
+            t.msg = { icon: '🚇', title: 'Your station', text: 'Ride free to another station you own, or stay here.' };
+          } else finish({ icon: '😌', title: 'Home sweet home', text: 'You own ' + sp.name + '. No rent to pay.' });
+        } else if (os.pw) {
+          finish({ icon: '😅', title: 'Pawned', text: sp.name + ' is pawned, so ' + P(os.o).name + ' collects no rent.' });
+        } else {
+          const owner = P(os.o);
+          const rent = rentFor(i);
+          const how = sp.t === 'mrt' ? 'MRT fare (' + mrtCount(owner.id) + ' station' + (mrtCount(owner.id) > 1 ? 's' : '') + ' owned)' : (os.lv > 0 ? LEVEL_NAME[os.lv] + ' rent' : (ownsDistrict(owner.id, sp.d) ? 'double rent, full district' : 'rent'));
+          const msg = { icon: '💸', title: 'Paid ' + fmt(rent) + ' to ' + owner.name, text: owner.token + ' ' + owner.name + ' owns ' + sp.name + ': ' + how + '.' };
+          if (charge(p, owner.id, rent, 'rent at ' + sp.name, { k: 'after', msg: msg }, { rent: true, pos: i })) {
+            if (p.bankrupt) finish({ icon: '💀', title: 'Bankrupt', text: p.name + ' could not pay the rent.' });
+            else finish(msg);
+          }
+        }
+      } else if (sp.t === 'tax' || sp.t === 'proptax') {
+        const amount = sp.t === 'tax' ? sp.amount : 10 * estatesOf(p.id) + 25 * levelsOf(p.id);
+        if (amount <= 0) finish({ icon: sp.icon, title: sp.name, text: 'Nothing to pay: you own no estates yet. Lucky!' });
+        else {
+          const msg = { icon: sp.icon, title: sp.name + ': ' + fmt(amount), text: (sp.t === 'tax' ? 'Monthly service and conservancy charges' : 'S$10 per estate and S$25 per upgrade') + '. It goes into the Kopi Kitty.' };
+          if (charge(p, 'kitty', amount, sp.name, { k: 'after', msg: msg })) finish(p.bankrupt ? null : msg);
+        }
+      } else if (sp.t === 'kopi' || sp.t === 'lucky') {
+        drawCard(p, sp.t);
+      } else if (sp.t === 'payday') {
+        addCash(p, PAYDAY_BONUS);
+        log(p.token + ' ' + p.name + ' landed on Payday: +' + fmt(PAYDAY_BONUS) + ' bonus');
+        finish({ icon: '🎉', title: '13th-month bonus!', text: 'Landing right on Payday pays an extra ' + fmt(PAYDAY_BONUS) + ' on top of your salary.' });
+      } else if (sp.t === 'camp') {
+        finish({ icon: '👋', title: 'Just visiting', text: 'You wave to the guys doing reservist.' });
+      } else if (sp.t === 'voiddeck') {
+        const pot = state.kitty;
+        if (pot > 0) {
+          addCash(p, pot); state.kitty = 0;
+          log(p.token + ' ' + p.name + ' collected the Kopi Kitty: ' + fmt(pot));
+          finish({ icon: '🫖', title: 'Kopi Kitty: ' + fmt(pot), text: 'All the taxes and fines in the pot are yours.' });
+        } else finish({ icon: '🪑', title: 'Void Deck', text: 'The Kopi Kitty is empty. Enjoy the breeze.' });
+      } else if (sp.t === 'callup') {
+        sendToCamp(p);
+        log(p.token + ' ' + p.name + ' got a call-up letter');
+        finish({ icon: '✉️', title: 'Call-up letter!', text: 'Report to Reservist Camp right away. No Payday on the way.' });
+      }
+      t.discount = 0;
+      save();
+      render();
+    }
+
+    function drawCard(p, deck) {
+      const t = T();
+      if (!state.decks[deck].length) state.decks[deck] = shuffle(CARDS[deck].map(c => c.id).filter(id => !(id === 'k13' || id === 'l10')));
+      const id = state.decks[deck].shift();
+      const card = CARDS[deck].find(c => c.id === id);
+      state.stats[p.id].cards++;
+      if (card.fx.type !== 'pass') state.decks[deck].push(id);
+      t.cardNote = { deck: deck, text: card.text };
+      log('🎴 ' + p.token + ' ' + p.name + ' · ' + DECK_NAME[deck] + ': ' + card.text);
+      applyCard(p, card);
+    }
+
+    function applyCard(p, card) {
+      const t = T(), fx = card.fx;
+      const done = (icon, title) => finish({ icon: icon, title: title, text: '' });
+      switch (fx.type) {
+        case 'gain': addCash(p, fx.amount); done('😄', '+' + fmt(fx.amount)); break;
+        case 'pay': if (charge(p, 'bank', fx.amount, 'a card', { k: 'after', msg: { icon: '😬', title: '-' + fmt(fx.amount), text: '' } })) done('😬', '-' + fmt(fx.amount)); break;
+        case 'kitty': if (charge(p, 'kitty', fx.amount, 'a card', { k: 'after', msg: { icon: '🫖', title: fmt(fx.amount) + ' into the Kopi Kitty', text: '' } })) done('🫖', fmt(fx.amount) + ' into the Kopi Kitty'); break;
+        case 'perEstate': { const a = fx.amount * estatesOf(p.id); addCash(p, a); done('📈', '+' + fmt(a) + ' for ' + estatesOf(p.id) + ' estates'); break; }
+        case 'perDistrict': {
+          const n = Object.keys(DISTRICTS).filter(d => districtSpaces(d).some(i => state.own[i].o === p.id)).length;
+          addCash(p, n * fx.amount); done('🥞', '+' + fmt(n * fx.amount) + ' for ' + n + ' districts'); break;
+        }
+        case 'perLevel': {
+          const a = fx.amount * levelsOf(p.id);
+          if (!a) { done('🎨', 'No upgrades, nothing to pay'); break; }
+          if (charge(p, 'bank', a, 'repainting', { k: 'after', msg: { icon: '🎨', title: '-' + fmt(a), text: '' } })) done('🎨', '-' + fmt(a));
+          break;
+        }
+        case 'allPerLevel': {
+          active().filter(o => o.id !== p.id).forEach(o => { const a = fx.amount * levelsOf(o.id); if (a) charge(o, 'kitty', a, 'cooling measures'); });
+          const mine = fx.amount * levelsOf(p.id);
+          const m = { icon: '🧊', title: 'Cooling measures', text: 'You paid ' + fmt(mine) + '.' };
+          if (charge(p, 'kitty', mine, 'cooling measures', { k: 'after', msg: m })) finish(m);
+          break;
+        }
+        case 'collectEach': {
+          let got = 0;
+          active().filter(o => o.id !== p.id).forEach(o => { const before = p.cash; charge(o, p.id, fx.amount, 'a card'); got += p.cash - before; });
+          done('🎊', '+' + fmt(got) + ' from the table');
+          break;
+        }
+        case 'payEach': {
+          const n = active().length - 1;
+          const total = fx.amount * n;
+          if (charge(p, 'each', total, 'bubble tea', { k: 'after', msg: { icon: '🧋', title: '-' + fmt(total), text: '' } })) done('🧋', '-' + fmt(total) + ' (' + fmt(fx.amount) + ' each)');
+          break;
+        }
+        case 'move': moveSteps(p, fx.steps, () => land(p)); return;
+        case 'moveTo': {
+          const steps = (fx.pos - p.pos + 32) % 32 || 32;
+          moveSteps(p, steps, () => land(p));
+          return;
+        }
+        case 'nextEstate': {
+          let s = 1;
+          while (SPACES[(p.pos + s) % 32].t !== 'estate') s++;
+          t.discount = state.own[(p.pos + s) % 32].o ? 0 : fx.discount;
+          moveSteps(p, s, () => land(p));
+          return;
+        }
+        case 'nextMrt': {
+          let s = 1;
+          while (SPACES[(p.pos + s) % 32].t !== 'mrt') s++;
+          moveSteps(p, s, () => land(p));
+          return;
+        }
+        case 'skip': p.skip = true; done('😤', 'Miss your next roll'); break;
+        case 'camp': sendToCamp(p); done('🪖', 'Off to Reservist Camp'); break;
+        case 'pass': p.passes++; done('🎫', 'Book Out Pass saved'); break;
+      }
+      save(); render();
+    }
+
+    function settleDebt() {
+      const t = T(), d = t.debt;
+      if (!d) return;
+      const p = P(d.from);
+      if (p.cash < d.amount) { toast('Still ' + fmt(d.amount - p.cash) + ' short'); return; }
+      transfer(p, d.to, d.amount, d.reason, d.meta);
+      t.debt = null;
+      closeSheet();
+      runNext(d.next, p);
+    }
+
+    function declareBankrupt() {
+      const t = T(), d = t.debt;
+      const p = d ? P(d.from) : cur();
+      if (!p) return;
+      goBankrupt(p, d ? d.to : 'bank', d ? d.reason : 'gave up');
+      t.debt = null;
+      closeSheet();
+      if (!state.over) finish({ icon: '💀', title: p.name + ' is bankrupt', text: 'Everything goes to ' + (d && P(d.to) ? P(d.to).name : 'the bank') + '. Pass the phone on.' });
+      save(); render();
+    }
+
+    function runNext(next, p) {
+      if (next && next.k === 'campMove') { campMove(p, next.steps); return; }
+      finish(next && next.msg ? next.msg : { icon: '✅', title: 'Paid', text: '' });
+      save(); render();
+    }
+
+    function buyOffer() {
+      const t = T(), p = cur(), o = t.offer;
+      if (!o || t.phase !== 'buy') return;
+      if (p.cash < o.price) { toast('Not enough cash. Pawn something or auction it'); return; }
+      addCash(p, -o.price);
+      state.own[o.pos].o = p.id;
+      state.stats[p.id].bought++;
+      log('🔑 ' + p.token + ' ' + p.name + ' bought ' + spaceName(o.pos) + ' for ' + fmt(o.price));
+      const sp = SPACES[o.pos];
+      const full = sp.d && ownsDistrict(p.id, sp.d);
+      t.offer = null;
+      finish({ icon: full ? '🏆' : '🔑', title: 'Bought ' + sp.name, text: full ? 'You own all of ' + DISTRICTS[sp.d].name + '! Rent doubles and you can now upgrade.' : 'Collect rent whenever someone lands here.' });
+      save(); render();
+    }
+
+    function declineOffer() {
+      const t = T(), o = t.offer;
+      if (!o) return;
+      t.offer = null;
+      if (state.settings.auctions && active().length > 1) startAuction(o.pos);
+      else { finish({ icon: '🙅', title: 'Passed', text: spaceName(o.pos) + ' stays with the bank.' }); save(); render(); }
+    }
+
+    function rideMrt(to) {
+      const p = cur();
+      const steps = (to - p.pos + 32) % 32;
+      log('🚇 ' + p.token + ' ' + p.name + ' rode to ' + spaceName(to));
+      moveSteps(p, steps, () => { finish({ icon: '🚇', title: 'Rode to ' + spaceName(to), text: 'Free ride on your own line.' }); save(); render(); });
+    }
+    function stayMrt() { finish({ icon: '🚉', title: 'Stayed put', text: '' }); save(); render(); }
+
+    function canRollAgain() {
+      const t = T(), p = cur();
+      return t.phase === 'after' && t.doubles > 0 && !t.noReroll && p && !p.inCamp && !p.bankrupt;
+    }
+    function rollAgain() {
+      const t = T();
+      if (!canRollAgain()) return;
+      t.phase = 'roll'; t.msg = null; t.cardNote = null;
+      save(); render();
+    }
+
+    function endTurn() {
+      const t = T();
+      if (t.phase !== 'after' || state.over) return;
+      state.turns++;
+      recordTimeline();
+      const n = state.players.length, prev = t.cur;
+      for (let k = 1; k <= n; k++) {
+        const idx = (t.cur + k) % n;
+        if (!state.players[idx].bankrupt) { t.cur = idx; break; }
+      }
+      if (t.cur <= prev) {
+        state.round = (state.round || 1) + 1;
+        if (state.settings.rounds && state.round > state.settings.rounds) { log('⏰ Round ' + state.settings.rounds + ' done: time’s up!'); gameOver(); return; }
+      }
+      startTurn();
+    }
+
+    function payCampFee() {
+      const p = cur(), t = T();
+      if (!p.inCamp || t.phase !== 'roll') return;
+      if (p.cash < CAMP_FEE) { toast('Not enough cash for the fee'); return; }
+      transfer(p, 'kitty', CAMP_FEE, 'the book-out fee');
+      p.inCamp = false; p.campTries = 0;
+      t.msg = { icon: '🎒', title: 'Booked out', text: 'Fee paid. Now roll!' };
+      save(); render();
+    }
+    function usePass() {
+      const p = cur(), t = T();
+      if (!p.inCamp || p.passes <= 0 || t.phase !== 'roll') return;
+      p.passes--; returnPasses(1);
+      p.inCamp = false; p.campTries = 0;
+      log('🎫 ' + p.token + ' ' + p.name + ' used a Book Out Pass');
+      t.msg = { icon: '🎫', title: 'Booked out free', text: 'Pass used. Now roll!' };
+      save(); render();
+    }
+
+    /* ===================== ESTATE ACTIONS ===================== */
+    function upgrade(i, silent) {
+      const os = state.own[i], p = P(os.o), sp = SPACES[i];
+      if (!canUpgrade(i)) { if (!silent) toast(upgradeWhyNot(i)); return; }
+      const cost = DISTRICTS[sp.d].up;
+      if (p.cash < cost) { if (!silent) toast('Upgrade costs ' + fmt(cost)); return; }
+      addCash(p, -cost, false);
+      os.lv++;
+      state.stats[p.id].upgrades++;
+      log('🏗️ ' + p.token + ' ' + p.name + ' upgraded ' + sp.name + ' to a ' + LEVEL_NAME[os.lv] + ' (' + fmt(cost) + ')');
+      afterEstateChange(silent);
+    }
+    function sellUpgrade(i, silent) {
+      const os = state.own[i], p = P(os.o), sp = SPACES[i];
+      if (!canSellUp(i)) { if (!silent) toast('Sell evenly: take from the other estates first'); return; }
+      const back = Math.round(DISTRICTS[sp.d].up / 2);
+      os.lv--;
+      addCash(p, back, false);
+      log('🔨 ' + p.token + ' ' + p.name + ' sold an upgrade on ' + sp.name + ' (+' + fmt(back) + ')');
+      afterEstateChange(silent);
+    }
+    function pawn(i, silent) {
+      const os = state.own[i], p = P(os.o), sp = SPACES[i];
+      if (!canPawn(i)) { if (!silent) toast('Sell the upgrades in this district first'); return; }
+      os.pw = true;
+      addCash(p, sp.price / 2, false);
+      log('🏦 ' + p.token + ' ' + p.name + ' pawned ' + sp.name + ' (+' + fmt(sp.price / 2) + ')');
+      afterEstateChange(silent);
+    }
+    function redeem(i, silent) {
+      const os = state.own[i], p = P(os.o);
+      const cost = redeemCost(i);
+      if (!os.pw) return;
+      if (p.cash < cost) { if (!silent) toast('Redeeming costs ' + fmt(cost)); return; }
+      os.pw = false;
+      addCash(p, -cost, false);
+      log('🔓 ' + p.token + ' ' + p.name + ' redeemed ' + spaceName(i) + ' (' + fmt(cost) + ')');
+      afterEstateChange(silent);
+    }
+    function afterEstateChange(silent) {
+      if (silent) return;
+      save(); render();
+      if (currentSheet === 'estates') openEstates(currentSheetArg);
+    }
+
+    /* ===================== AUCTIONS ===================== */
+    function startAuction(pos) {
+      const t = T();
+      t.phase = 'auction';
+      state.auction = { pos: pos, bid: 0, leader: null, out: [] };
+      log('🔨 ' + spaceName(pos) + ' goes to auction');
+      botsBid();
+      if (auctionDone()) return;
+      save(); render();
+      openAuction();
+    }
+    function botValue(bot, pos) {
+      const sp = SPACES[pos];
+      let v = sp.price * 0.85;
+      if (sp.d) {
+        const ds = districtSpaces(sp.d);
+        const mine = ds.filter(i => state.own[i].o === bot.id).length;
+        const theirs = ds.filter(i => state.own[i].o && state.own[i].o !== bot.id).length;
+        if (mine === ds.length - 1) v = sp.price * 1.5;
+        else if (mine > 0 && !theirs) v = sp.price * 1.1;
+      }
+      if (sp.t === 'mrt') v = sp.price * (0.9 + 0.15 * mrtCount(bot.id));
+      return Math.min(Math.round(v), bot.cash - 60);
+    }
+    function botsBid() {
+      const a = state.auction;
+      let changed = true, guard = 0;
+      while (changed && guard++ < 400) {
+        changed = false;
+        active().filter(b => b.bot && a.out.indexOf(b.id) < 0).forEach(b => {
+          if (a.leader === b.id) return;
+          const next = a.bid + 10;
+          if (next <= botValue(b, a.pos)) { a.bid = next; a.leader = b.id; changed = true; }
+          else a.out.push(b.id);
+        });
+      }
+    }
+    function auctionRaise(pid, inc) {
+      const a = state.auction, p = P(pid);
+      if (!a || a.out.indexOf(pid) >= 0) return;
+      if (a.bid + inc > p.cash) { toast(p.name + ' only has ' + fmt(p.cash)); return; }
+      a.bid += inc; a.leader = pid;
+      botsBid();
+      if (!auctionDone()) { save(); openAuction(); }
+    }
+    function auctionPass(pid) {
+      const a = state.auction;
+      if (!a || a.leader === pid) return;
+      if (a.out.indexOf(pid) < 0) a.out.push(pid);
+      if (!auctionDone()) { save(); openAuction(); }
+    }
+    function auctionDone() {
+      const a = state.auction;
+      const still = active().filter(p => a.out.indexOf(p.id) < 0 && p.id !== a.leader);
+      if (still.length) return false;
+      const sp = SPACES[a.pos];
+      if (a.leader) {
+        const w = P(a.leader);
+        addCash(w, -a.bid);
+        state.own[a.pos].o = w.id;
+        state.stats[w.id].bought++;
+        log('🔨 ' + w.token + ' ' + w.name + ' won ' + sp.name + ' for ' + fmt(a.bid));
+        finish({ icon: '🔨', title: 'Sold to ' + w.name, text: w.token + ' ' + w.name + ' wins ' + sp.name + ' for ' + fmt(a.bid) + '.' });
+      } else {
+        log('🔨 Nobody bid on ' + sp.name);
+        finish({ icon: '🔨', title: 'No bids', text: sp.name + ' stays with the bank.' });
+      }
+      state.auction = null;
+      closeSheet();
+      save(); render();
+      return true;
+    }
+
+    /* ===================== TRADES ===================== */
+    function tradeable(i) {
+      const sp = SPACES[i];
+      return !(sp.t === 'estate' && districtSpaces(sp.d).some(j => state.own[j].lv > 0));
+    }
+    function botTradeValue(bot, gets, gives) {
+      const val = (list, receiving) => list.reduce((s, i) => {
+        const sp = SPACES[i], os = state.own[i];
+        let v = os.pw ? sp.price * 0.5 : sp.price;
+        if (sp.d) {
+          const ds = districtSpaces(sp.d);
+          const after = ds.filter(j => (state.own[j].o === bot.id && gives.indexOf(j) < 0) || gets.indexOf(j) >= 0).length;
+          if (receiving && after === ds.length) v += sp.price * 1.6;
+          if (!receiving && ownsDistrict(bot.id, sp.d)) v += sp.price * 3;
+        }
+        return s + v;
+      }, 0);
+      return { in: val(gets, true), out: val(gives, false) };
+    }
+    function proposeTrade() {
+      const d = tradeDraft;
+      const a = P(d.a), b = P(d.b);
+      d.aCash = Math.max(0, Math.round(Number(document.getElementById('tr-acash').value) || 0));
+      d.bCash = Math.max(0, Math.round(Number(document.getElementById('tr-bcash').value) || 0));
+      if (!d.aGive.length && !d.bGive.length && !d.aCash && !d.bCash && !d.aPass && !d.bPass) { toast('Put something in the deal'); return; }
+      if (d.aCash > a.cash) { toast(a.name + ' only has ' + fmt(a.cash)); return; }
+      if (d.bCash > b.cash) { toast(b.name + ' only has ' + fmt(b.cash)); return; }
+      if (b.bot) {
+        const v = botTradeValue(b, d.aGive, d.bGive);
+        const ok = v.in + d.aCash + (d.aPass ? 40 : 0) >= v.out + d.bCash + (d.bPass ? 40 : 0) + 20;
+        if (!ok) { toast('🤖 ' + b.name + ': “Not worth it lah.”'); return; }
+        doTrade();
+        toast('🤖 ' + b.name + ': “Deal!”');
+        return;
+      }
+      openTradeConfirm();
+    }
+    function doTrade() {
+      const d = tradeDraft, a = P(d.a), b = P(d.b);
+      d.aGive.forEach(i => { state.own[i].o = b.id; });
+      d.bGive.forEach(i => { state.own[i].o = a.id; });
+      a.cash += d.bCash - d.aCash; b.cash += d.aCash - d.bCash;
+      if (d.aPass && a.passes > 0) { a.passes--; b.passes++; }
+      if (d.bPass && b.passes > 0) { b.passes--; a.passes++; }
+      state.stats[a.id].trades++; state.stats[b.id].trades++;
+      const desc = (list, cash, pass) => { const s = list.map(spaceName); if (cash) s.push(fmt(cash)); if (pass) s.push('a Book Out Pass'); return s.join(', ') || 'nothing'; };
+      log('🤝 ' + a.name + ' gave ' + desc(d.aGive, d.aCash, d.aPass) + ' for ' + b.name + '’s ' + desc(d.bGive, d.bCash, d.bPass));
+      tradeDraft = null;
+      closeSheet();
+      save(); render();
+    }
+
+    /* ===================== BOTS ===================== */
+    function botFast() { return state && state.settings.speed === 'fast'; }
+    function scheduleBot() {
+      if (botTimer || !state || state.over || busy) return;
+      const p = cur();
+      if (!p || !p.bot || currentSheet === 'botoffer') return;
+      const t = T();
+      if (['roll', 'buy', 'mrt', 'after'].indexOf(t.phase) < 0) return;
+      botTimer = setTimeout(() => { botTimer = null; botStep(); }, botFast() ? 160 : 850);
+    }
+    function botStep() {
+      const p = cur(), t = T();
+      if (!p || !p.bot || busy || state.over) return;
+      if (t.phase === 'roll') {
+        if (!t.dealt) { t.dealt = true; if (botDeals(p)) { save(); render(); return; } }
+        botManage(p);
+        if (p.inCamp) {
+          const unowned = SPACES.filter((s, i) => isBuyable(i) && !state.own[i].o).length;
+          if (p.passes > 0) usePass();
+          else if (p.cash > 450 && unowned > 5) payCampFee();
+        }
+        rollDice();
+      } else if (t.phase === 'buy') {
+        const o = t.offer, sp = SPACES[o.pos];
+        let want = p.cash - o.price >= 120;
+        if (sp.d) {
+          const ds = districtSpaces(sp.d);
+          if (ds.filter(i => state.own[i].o === p.id).length === ds.length - 1 && p.cash >= o.price) want = true;
+        }
+        if (want) buyOffer(); else declineOffer();
+      } else if (t.phase === 'mrt') {
+        stayMrt();
+      } else if (t.phase === 'after') {
+        botManage(p);
+        if (canRollAgain()) rollAgain(); else endTurn();
+      }
+    }
+    // Bots try to finish a district by buying or swapping the missing estate.
+    function botDeals(p) {
+      state.botOffers = state.botOffers || {};
+      for (const d of Object.keys(DISTRICTS)) {
+        const ds = districtSpaces(d);
+        if (ds.filter(i => state.own[i].o === p.id).length !== ds.length - 1) continue;
+        const miss = ds.find(i => state.own[i].o !== p.id);
+        const os = state.own[miss];
+        if (!os.o || !tradeable(miss)) continue;
+        const x = P(os.o);
+        const key = p.id + ':' + miss;
+        if (state.botOffers[key] && state.turns - state.botOffers[key] < 12) continue;
+        state.botOffers[key] = state.turns;
+        // A swap: something x needs to finish one of x's districts
+        let swap = null;
+        for (const d2 of Object.keys(DISTRICTS)) {
+          if (d2 === d) continue;
+          const ds2 = districtSpaces(d2);
+          if (ds2.filter(i => state.own[i].o === x.id).length !== ds2.length - 1) continue;
+          const m2 = ds2.find(i => state.own[i].o !== x.id);
+          if (state.own[m2].o === p.id && tradeable(m2)) { swap = m2; break; }
+        }
+        const sp = SPACES[miss];
+        const cash = swap !== null ? Math.max(0, round5((sp.price - SPACES[swap].price) * 0.5)) : round5(sp.price * 1.5);
+        if (cash > p.cash - 100) continue;
+        const draft = { a: p.id, b: x.id, aGive: swap !== null ? [swap] : [], bGive: [miss], aCash: cash, bCash: 0, aPass: false, bPass: false };
+        if (x.bot) {
+          const xOwnsTwo = ds.filter(i => state.own[i].o === x.id).length >= 2;
+          if (xOwnsTwo) continue;
+          if (swap === null && rand() < 0.35) continue;
+          tradeDraft = draft;
+          doTrade();
+          toast('🤝 ' + p.name + ' and ' + x.name + ' made a deal');
+          return true;
+        }
+        tradeDraft = draft;
+        openBotOffer();
+        return true;
+      }
+      return false;
+    }
+    function openBotOffer() {
+      const d = tradeDraft, a = P(d.a), b = P(d.b);
+      const give = d.aGive.map(i => '<b>' + esc(spaceName(i)) + '</b>').concat(d.aCash ? ['<b>' + fmt(d.aCash) + '</b>'] : []).join(' + ');
+      openSheet(head('🤖 Offer for ' + b.token + ' ' + esc(b.name), false)
+        + deedHtml(d.bGive[0])
+        + '<div class="card" style="margin-top:8px"><div class="note" style="font-size:14px;color:var(--ink)">' + a.token + ' ' + esc(a.name) + ' offers ' + give + ' for your <b>' + esc(spaceName(d.bGive[0])) + '</b>. That would complete their ' + esc(DISTRICTS[SPACES[d.bGive[0]].d].name) + ' district.</div></div>'
+        + '<div class="grid2" style="margin-top:10px"><button type="button" class="sbtn jade" onclick="doTrade(); scheduleBot()">Accept</button><button type="button" class="sbtn plain" onclick="tradeDraft=null; closeSheet(); scheduleBot()">No thanks</button></div>', 'botoffer', false);
+    }
+
+    function botManage(p) {
+      ownedBy(p.id).filter(i => state.own[i].pw).forEach(i => { if (p.cash - redeemCost(i) > 350) redeem(i, true); });
+      let guard = 0, did = true;
+      while (did && guard++ < 20) {
+        did = false;
+        const opts = ownedBy(p.id).filter(canUpgrade).sort((a, b) => SPACES[b].price - SPACES[a].price);
+        for (const i of opts) {
+          if (p.cash - DISTRICTS[SPACES[i].d].up > 260) { upgrade(i, true); did = true; break; }
+        }
+      }
+    }
+
+    /* ===================== RENDER ===================== */
+    const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    function dieHtml(n, cls) {
+      let h = '';
+      for (let k = 0; k < 9; k++) h += '<i class="' + (PIPS[n].indexOf(k) >= 0 ? 'on' : '') + '"></i>';
+      return '<div class="die ' + (cls || '') + '">' + h + '</div>';
+    }
+    function gridPos(i) {
+      if (i <= 8) return [1, i + 1];
+      if (i <= 16) return [i - 7, 9];
+      if (i <= 24) return [9, 9 - (i - 16)];
+      return [9 - (i - 24), 1];
+    }
+
+    function render() {
+      if (!state) return;
+      renderBoard();
+      renderTokens();
+      renderPlayers();
+      scheduleBot();
+    }
+
+    function cellHtml(i) {
+      const sp = SPACES[i];
+      const [r, c] = gridPos(i);
+      const pos = 'grid-area:' + r + '/' + c;
+      const me = cur();
+      const hl = me && me.pos === i && !state.over ? ' hl' : '';
+      if (['payday', 'camp', 'voiddeck', 'callup'].indexOf(sp.t) >= 0) {
+        return '<button type="button" class="cell corner c-' + sp.t + hl + '" style="' + pos + '" onclick="openSpace(' + i + ')"><span class="ic">' + sp.icon + '</span><span class="nm">' + esc(sp.name) + '</span></button>';
+      }
+      if (sp.t === 'estate' || sp.t === 'mrt') {
+        const os = state.own[i];
+        const owner = os.o ? P(os.o) : null;
+        const band = sp.t === 'estate' ? '<span class="band" style="background:' + DISTRICTS[sp.d].color + '"></span>' : '<span class="band"></span>';
+        const icon = sp.t === 'mrt' ? '<span class="ic" style="font-size:2.6cqw;margin-top:0">🚇</span>' : '';
+        const bottom = owner
+          ? (os.lv > 0 ? '<span class="lv">' + LEVEL_ICON[os.lv] + '</span>' : '<span class="pr">' + (os.pw ? 'pawned' : fmt(rentFor(i))) + '</span>')
+          : '<span class="pr">' + fmt(sp.price) + '</span>';
+        return '<button type="button" class="cell t-' + sp.t + (owner ? ' owned' : '') + (os.pw ? ' pawned' : '') + hl + '" style="' + pos + (owner ? ';--own:' + owner.color : '') + '" onclick="openSpace(' + i + ')">'
+          + band + icon + '<span class="nm" lang="en">' + esc(shortName(i)) + '</span>'
+          + '<span class="bot-line">' + (owner ? '<span class="od">' + owner.token + '</span>' : '') + bottom + '</span></button>';
+      }
+      return '<button type="button" class="cell t-' + sp.t + hl + '" style="' + pos + '" onclick="openSpace(' + i + ')"><span class="ic">' + sp.icon + '</span><span class="nm">' + esc(sp.name) + '</span></button>';
+    }
+
+    function renderBoard() {
+      const b = document.getElementById('board');
+      b.innerHTML = SPACES.map((_, i) => cellHtml(i)).join('') + '<div class="center" id="center">' + centerHtml() + '</div>';
+    }
+
+    function centerHtml() {
+      const t = T(), p = cur();
+      if (state.over) {
+        const w = P(state.winner);
+        return '<div class="c-top"><span class="c-tok" style="--c:' + (w ? w.color : '#999') + '">' + (w ? w.token : '🏁') + '</span><div class="c-who"><div class="c-name">' + (w ? esc(w.name) + ' wins!' : 'Game over') + '</div><div class="c-sub">Worth ' + fmt(w ? netWorth(w.id) : 0) + '</div></div></div>'
+          + '<div class="msg"><span class="mi">🏆</span><div><div class="mt">Game over</div><div class="mx">See the recap for the awards and the net worth race.</div></div></div>'
+          + '<div class="acts"><button type="button" class="btn go big" onclick="openRecap()">Recap</button><button type="button" class="btn ghost" onclick="openSetup(true)">New game</button></div>';
+      }
+      if (!p) return '';
+      const dbl = t.total > 0 && t.dice[0] === t.dice[1];
+      const where = p.inCamp ? '⛺ In Reservist Camp' : '📍 ' + spaceName(p.pos);
+      let h = '<div class="c-top"><span class="c-tok" style="--c:' + p.color + '">' + p.token + '</span>'
+        + '<div class="c-who"><div class="c-name">' + esc(p.name) + (p.bot ? ' 🤖' : '') + '</div><div class="c-sub">' + fmt(p.cash) + ' · ' + esc(where) + '</div></div>'
+        + '<div class="dice" id="dice">' + dieHtml(t.dice[0], dbl ? 'dbl' : '') + dieHtml(t.dice[1], dbl ? 'dbl' : '') + '</div></div>';
+      if (t.cardNote) {
+        h += '<div class="cardnote ' + t.cardNote.deck + '"><span style="font-size:4.4cqw;line-height:1">' + (t.cardNote.deck === 'kopi' ? '☕' : '🎁') + '</span><div><b>' + DECK_NAME[t.cardNote.deck] + '</b>' + esc(t.cardNote.text) + '</div></div>';
+      }
+      const human = !p.bot;
+      const minis = human ? '<div class="minis"><button type="button" class="btn ghost" onclick="openEstates(\'' + p.id + '\')">🏘️ My estates</button><button type="button" class="btn ghost" onclick="openTrade()">🤝 Trade</button></div>' : '';
+      const msgBox = m => m ? '<div class="msg"><span class="mi">' + m.icon + '</span><div><div class="mt">' + esc(m.title) + '</div>' + (m.text ? '<div class="mx">' + esc(m.text) + '</div>' : '') + '</div></div>' : '';
+
+      if (t.phase === 'moving') return h + msgBox(t.msg || { icon: '🚶', title: 'On the move…', text: '' });
+      if (t.phase === 'roll') {
+        if (p.inCamp) {
+          h += msgBox(t.msg || { icon: '⛺', title: 'Reservist Camp', text: 'Roll doubles to book out (try ' + (p.campTries + 1) + ' of 3), or pay ' + fmt(CAMP_FEE) + '.' });
+          if (human) h += '<div class="acts"><button type="button" class="btn ghost" onclick="payCampFee()">Pay ' + fmt(CAMP_FEE) + '</button>'
+            + '<button type="button" class="btn ghost" onclick="usePass()"' + (p.passes > 0 ? '' : ' disabled') + '>🎫 Pass' + (p.passes ? ' ×' + p.passes : '') + '</button>'
+            + '<button type="button" class="btn go" onclick="rollDice()">Roll 🎲</button></div>' + minis;
+          else h += '<div class="thinking">🤖 Thinking…</div>';
+          return h;
+        }
+        h += msgBox(t.msg || (t.doubles > 0 ? { icon: '🎲', title: 'Doubles!', text: 'Roll again.' } : { icon: p.token, title: esc(p.name) + ', your roll', text: p.bot ? '' : 'Tip: tap any space on the board to see its details.' }));
+        if (human) h += '<div class="acts"><button type="button" class="btn go big" onclick="rollDice()">Roll 🎲</button></div>' + minis;
+        else h += '<div class="thinking">🤖 Rolling…</div>';
+        return h;
+      }
+      if (t.phase === 'buy') {
+        const o = t.offer, sp = SPACES[o.pos];
+        const col = sp.d ? DISTRICTS[sp.d].color : '#56656a';
+        const rent = sp.t === 'mrt' ? 'Fare ' + fmt(MRT_FARES[mrtCount(p.id)] || 25) + ' and up' : 'Rent ' + fmt(rentTable(sp)[0]) + ' · Tower ' + fmt(rentTable(sp)[3]);
+        h += '<div class="offer"><div class="ob" style="background:' + col + '"></div><div class="oi"><div style="min-width:0"><div class="on">' + esc(sp.name) + '</div><div class="os">' + (sp.d ? esc(DISTRICTS[sp.d].name) + ' · ' : 'MRT · ') + rent + '</div></div>'
+          + '<div class="op">' + (o.price < o.full ? '<s>' + fmt(o.full) + '</s> ' : '') + fmt(o.price) + '</div></div></div>';
+        if (human) h += '<div class="acts"><button type="button" class="btn jade big" onclick="buyOffer()"' + (p.cash < o.price ? ' disabled' : '') + '>Buy ' + fmt(o.price) + '</button>'
+          + '<button type="button" class="btn ghost" onclick="declineOffer()">' + (state.settings.auctions ? 'Auction' : 'Pass') + '</button></div>'
+          + (p.cash < o.price ? '<div class="thinking" style="font-size:2.6cqw">Not enough cash: pawn or sell in My estates, or auction it.</div>' : '') + minis;
+        else h += '<div class="thinking">🤖 Deciding…</div>';
+        return h;
+      }
+      if (t.phase === 'mrt') {
+        h += msgBox(t.msg);
+        if (human) {
+          const opts = SPACES.map((_, j) => j).filter(j => j !== p.pos && SPACES[j].t === 'mrt' && state.own[j].o === p.id);
+          h += '<div class="acts">' + opts.map(j => '<button type="button" class="btn go" onclick="rideMrt(' + j + ')">🚇 ' + esc(shortName(j)) + '</button>').join('') + '<button type="button" class="btn ghost" onclick="stayMrt()">Stay</button></div>';
+        } else h += '<div class="thinking">🤖 Thinking…</div>';
+        return h;
+      }
+      if (t.phase === 'auction') {
+        return h + msgBox({ icon: '🔨', title: 'Auction: ' + spaceName(state.auction.pos), text: 'Everyone can bid.' })
+          + '<div class="acts"><button type="button" class="btn go big" onclick="openAuction()">Open auction</button></div>';
+      }
+      if (t.phase === 'debt') {
+        const d = t.debt;
+        return h + msgBox(t.msg)
+          + '<div class="acts"><button type="button" class="btn go" onclick="openEstates(\'' + p.id + '\')">Raise cash</button><button type="button" class="btn jade" onclick="settleDebt()"' + (p.cash >= d.amount ? '' : ' disabled') + '>Pay ' + fmt(d.amount) + '</button></div>';
+      }
+      // after
+      h += msgBox(t.msg || { icon: '👍', title: 'Done', text: '' });
+      if (human || p.bankrupt) {
+        h += '<div class="acts">' + (canRollAgain() ? '<button type="button" class="btn go big" onclick="rollAgain()">Doubles! Roll again</button>' : '<button type="button" class="btn coral big" onclick="endTurn()">End turn ›</button>') + '</div>' + (p.bankrupt ? '' : minis);
+      } else h += '<div class="thinking">🤖 …</div>';
+      return h;
+    }
+
+    function tokenEl(p) { return document.getElementById('tok-' + p.id); }
+    function renderTokens() {
+      const layer = document.getElementById('tokens');
+      const me = cur();
+      const groups = {};
+      active().forEach(p => { (groups[p.pos] = groups[p.pos] || []).push(p); });
+      state.players.forEach(p => {
+        let el = tokenEl(p);
+        if (p.bankrupt) { if (el) el.remove(); return; }
+        if (!el) { el = document.createElement('div'); el.id = 'tok-' + p.id; el.className = 'tok'; layer.appendChild(el); }
+        el.textContent = p.token;
+        el.style.setProperty('--c', p.color);
+        const g = groups[p.pos];
+        const k = g.indexOf(p), n = g.length;
+        const [r, c] = gridPos(p.pos);
+        const offs = n === 1 ? [[0, 0]] : n === 2 ? [[-1, 0], [1, 0]] : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0], [0, -1]];
+        const o = offs[k] || [0, 0];
+        el.style.left = 'calc(' + ((c - 0.5) / 9 * 100) + '% + ' + (o[0] * 2.4) + 'cqw)';
+        el.style.top = 'calc(' + ((r - 0.5) / 9 * 100) + '% + ' + (o[1] * 2.2 + (n === 1 ? 0.8 : 0)) + 'cqw)';
+        el.classList.toggle('me', !!me && me.id === p.id && !state.over);
+        el.classList.toggle('camp', p.inCamp);
+      });
+    }
+
+    function floatMoney(pid, amount) {
+      const p = P(pid);
+      if (!p || !amount || !document.getElementById('tokens')) return;
+      const [r, c] = gridPos(p.pos);
+      const el = document.createElement('div');
+      el.className = 'float' + (amount < 0 ? ' bad' : '');
+      el.textContent = (amount > 0 ? '+' : '-') + fmt(Math.abs(amount));
+      el.style.left = ((c - 0.5) / 9 * 100) + '%';
+      el.style.top = ((r - 0.5) / 9 * 100) + '%';
+      document.getElementById('tokens').appendChild(el);
+      setTimeout(() => el.remove(), 1600);
+    }
+
+    function renderPlayers() {
+      const rd = document.getElementById('round');
+      if (rd) rd.textContent = 'Round ' + (state.round || 1) + (state.settings.rounds ? ' of ' + state.settings.rounds : '') + ' · Kopi Kitty ' + fmt(state.kitty) + ' · ';
+      const el = document.getElementById('players');
+      const me = cur();
+      el.classList.toggle('many', state.players.length > 4);
+      el.innerHTML = state.players.map(p => {
+        const badges = [];
+        badges.push(ownedBy(p.id).length + ' 🏘️');
+        if (p.inCamp) badges.push('⛺');
+        if (p.passes) badges.push('🎫' + p.passes);
+        if (p.skip) badges.push('😤');
+        return '<button type="button" class="pl' + (me && me.id === p.id && !state.over ? ' now' : '') + (p.bankrupt ? ' out' : '') + '" onclick="openEstates(\'' + p.id + '\')">'
+          + '<span class="pt" style="--c:' + p.color + '">' + p.token + '</span>'
+          + '<span style="min-width:0;flex:1"><div class="pn">' + esc(p.name) + (p.bot ? ' 🤖' : '') + '</div>'
+          + '<div class="pc' + (p.cash < 0 ? ' neg' : '') + '">' + (p.bankrupt ? 'Bankrupt' : fmt(p.cash)) + '</div>'
+          + '<div class="pb">' + (p.bankrupt ? '' : badges.join(' · ')) + '</div></span></button>';
+      }).join('');
+    }
+
+    /* ===================== SHEETS ===================== */
+    let currentSheetArg = null;
+    function openSheet(html, name, closable) {
+      currentSheet = name || null;
+      sheetClosable = closable !== false;
+      document.getElementById('sheet').innerHTML = html;
+      document.getElementById('sheet-bg').classList.remove('hidden');
+    }
+    function closeSheet() {
+      document.getElementById('sheet-bg').classList.add('hidden');
+      currentSheet = null; currentSheetArg = null;
+    }
+    const head = (title, closable) => '<div class="sh-h"><div class="sh-t">' + title + '</div>' + (closable === false ? '' : '<button type="button" class="sh-x" onclick="closeSheet()">✕</button>') + '</div>';
+
+    function deedHtml(i) {
+      const sp = SPACES[i], os = state.own[i];
+      const owner = os && os.o ? P(os.o) : null;
+      if (sp.t === 'estate') {
+        const d = DISTRICTS[sp.d], r = rentTable(sp);
+        const full = owner && ownsDistrict(owner.id, sp.d);
+        const hi = owner && !os.pw ? (os.lv > 0 ? os.lv + 1 : (full ? 1 : 0)) : -1;
+        const rows = [['Rent', r[0]], ['Full district', r[0] * 2], ['🏠 Terrace', r[1]], ['🏢 Condo', r[2]], ['🏙️ Tower', r[3]]];
+        return '<div class="deedbox"><div class="dh" style="background:' + d.color + '"><div class="k">' + esc(d.name) + '</div><div class="n">' + esc(sp.name) + '</div></div>'
+          + rows.map((x, k) => '<div class="dr' + (k === hi ? ' hi' : '') + '"><span>' + x[0] + '</span><span>' + fmt(x[1]) + '</span></div>').join('')
+          + '<div class="dr"><span>Price · pawn value</span><span>' + fmt(sp.price) + ' · ' + fmt(sp.price / 2) + '</span></div>'
+          + '<div class="dr"><span>Each upgrade</span><span>' + fmt(d.up) + '</span></div></div>';
+      }
+      if (sp.t === 'mrt') {
+        const n = owner ? mrtCount(owner.id) : 0;
+        return '<div class="deedbox"><div class="dh" style="background:#56656a"><div class="k">MRT interchange</div><div class="n">' + esc(sp.name) + '</div></div>'
+          + MRT_FARES.map((f, k) => '<div class="dr' + (owner && !os.pw && k === n - 1 ? ' hi' : '') + '"><span>' + (k + 1) + ' station' + (k ? 's' : '') + ' owned</span><span>' + fmt(f) + '</span></div>').join('')
+          + '<div class="dr"><span>Price · pawn value</span><span>' + fmt(sp.price) + ' · ' + fmt(sp.price / 2) + '</span></div>'
+          + '<div class="dr"><span>Land on your own station</span><span>ride free</span></div></div>';
+      }
+      const info = {
+        payday: 'Collect ' + fmt(SALARY) + ' every time you pass. Land right on it for a ' + fmt(PAYDAY_BONUS) + ' 13th-month bonus.',
+        camp: 'If you are just passing, you are only visiting. If you are called up: roll doubles to book out, pay ' + fmt(CAMP_FEE) + ', or use a Book Out Pass. After 3 misses you pay and go.',
+        voiddeck: 'Collect everything in the Kopi Kitty: ' + fmt(state.kitty) + ' right now.',
+        callup: 'Go straight to Reservist Camp. No Payday on the way.',
+        tax: 'Pay ' + fmt(sp.amount) + ' into the Kopi Kitty.',
+        proptax: 'Pay S$10 per estate plus S$25 per upgrade you own, into the Kopi Kitty.',
+        kopi: 'Draw a Kopi Talk card: neighbourhood news and gossip that can help or hurt.',
+        lucky: 'Draw a Lucky Draw card: personal windfalls and bills.',
+      }[sp.t];
+      return '<div class="card"><div style="font-size:34px">' + sp.icon + '</div><div style="font-weight:900;font-size:18px">' + esc(sp.name) + '</div><div class="note" style="margin-top:4px">' + info + '</div></div>';
+    }
+
+    function openSpace(i) {
+      const os = state.own[i];
+      const owner = os && os.o ? P(os.o) : null;
+      const here = active().filter(p => p.pos === i).map(p => p.token + ' ' + esc(p.name));
+      openSheet(head('Space ' + i) + deedHtml(i)
+        + (isBuyable(i) ? '<div class="note" style="margin-top:8px">' + (owner ? 'Owned by ' + owner.token + ' <b>' + esc(owner.name) + '</b>' + (os.pw ? ' (pawned)' : '') + (os.lv ? ' · ' + LEVEL_NAME[os.lv] : '') + ' · rent now ' + fmt(rentFor(i)) : 'For sale at ' + fmt(SPACES[i].price)) + '</div>' : '')
+        + (here.length ? '<div class="note" style="margin-top:6px">Here now: ' + here.join(', ') + '</div>' : ''), 'space');
+    }
+
+    function openEstates(pid) {
+      const p = P(pid);
+      if (!p) return;
+      currentSheetArg = pid;
+      const t = T();
+      const isMe = cur() && cur().id === pid && !p.bot && !p.bankrupt && ['roll', 'after', 'buy', 'debt'].indexOf(t.phase) >= 0 && !state.over;
+      const mine = ownedBy(pid);
+      const debt = t.phase === 'debt' && t.debt && t.debt.from === pid ? t.debt : null;
+      let h = head(p.token + ' ' + esc(p.name), !debt);
+      h += '<div class="row"><div class="grow"><div style="font-weight:900;font-size:24px">' + fmt(p.cash) + '</div><div class="note">Worth ' + fmt(netWorth(pid)) + ' · ' + mine.length + ' places' + (p.passes ? ' · 🎫 ' + p.passes + ' Book Out Pass' : '') + '</div></div></div>';
+      if (debt) {
+        h += '<div class="warn" style="margin-top:8px">You owe ' + fmt(debt.amount) + ' for ' + esc(debt.reason) + '. ' + (p.cash >= debt.amount ? 'You have enough now.' : 'Find ' + fmt(debt.amount - p.cash) + ' more.') + '</div>'
+          + '<div class="grid2" style="margin-top:8px"><button type="button" class="sbtn jade" onclick="settleDebt()"' + (p.cash >= debt.amount ? '' : ' disabled') + '>Pay ' + fmt(debt.amount) + '</button><button type="button" class="sbtn dark" onclick="declareBankrupt()">Declare bankrupt</button></div>';
+      }
+      if (!mine.length) h += '<div class="note" style="margin-top:10px">No estates yet.</div>';
+      const byGroup = {};
+      mine.forEach(i => { const g = SPACES[i].d || 'mrt'; (byGroup[g] = byGroup[g] || []).push(i); });
+      Object.keys(byGroup).forEach(g => {
+        h += '<div class="lbl">' + (g === 'mrt' ? '🚇 MRT stations' : esc(DISTRICTS[g].name) + (ownsDistrict(pid, g) ? ' · full district ✨' : ' · ' + byGroup[g].length + ' of 3')) + '</div><div class="stack">';
+        byGroup[g].forEach(i => {
+          const sp = SPACES[i], os = state.own[i];
+          const col = sp.d ? DISTRICTS[sp.d].color : '#56656a';
+          let acts = '';
+          if (isMe) {
+            if (sp.t === 'estate' && os.lv < 3 && !os.pw) acts += '<button type="button" class="sbtn go sm" onclick="upgrade(' + i + ')"' + (canUpgrade(i) && p.cash >= DISTRICTS[sp.d].up ? '' : ' disabled') + '>⬆ Upgrade ' + fmt(DISTRICTS[sp.d].up) + '</button>';
+            if (os.lv > 0) acts += '<button type="button" class="sbtn plain sm" onclick="sellUpgrade(' + i + ')"' + (canSellUp(i) ? '' : ' disabled') + '>Sell upgrade +' + fmt(Math.round(DISTRICTS[sp.d].up / 2)) + '</button>';
+            if (!os.pw) acts += '<button type="button" class="sbtn plain sm" onclick="pawn(' + i + ')"' + (canPawn(i) ? '' : ' disabled') + '>Pawn +' + fmt(sp.price / 2) + '</button>';
+            else acts += '<button type="button" class="sbtn jade sm" onclick="redeem(' + i + ')"' + (p.cash >= redeemCost(i) ? '' : ' disabled') + '>Redeem ' + fmt(redeemCost(i)) + '</button>';
+          }
+          const why = isMe && sp.t === 'estate' && !canUpgrade(i) && os.lv < 3 ? '<div class="note" style="font-size:11px;margin-top:4px">' + upgradeWhyNot(i) + '</div>' : '';
+          h += '<div class="erow"><div class="eb" style="background:' + col + '"></div><div class="ein"><div class="row"><div class="grow"><div class="en">' + esc(sp.name) + ' ' + (os.lv ? LEVEL_ICON[os.lv] : '') + '</div>'
+            + '<div class="es">' + (os.pw ? 'Pawned · no rent' : (sp.t === 'estate' ? LEVEL_NAME[os.lv] + ' · rent ' : 'Fare ') + fmt(rentFor(i))) + '</div></div></div>'
+            + (acts ? '<div class="ea">' + acts + '</div>' : '') + why + '</div></div>';
+        });
+        h += '</div>';
+      });
+      if (!isMe && !p.bankrupt && cur() && cur().id !== pid) h += '<div class="note" style="margin-top:10px">Only the player whose turn it is can upgrade, pawn or trade.</div>';
+      openSheet(h, 'estates', !debt);
+    }
+
+    function openAuction() {
+      const a = state.auction;
+      if (!a) return;
+      const sp = SPACES[a.pos];
+      const leader = a.leader ? P(a.leader) : null;
+      const incs = [10, 50, 100];
+      let h = head('🔨 Auction', false) + deedHtml(a.pos);
+      h += '<div class="card" style="margin-top:8px;text-align:center"><div class="note">Highest bid</div><div class="bigamt">' + fmt(a.bid) + '</div><div class="note">' + (leader ? leader.token + ' <b>' + esc(leader.name) + '</b> is winning' : 'No bids yet · list price ' + fmt(sp.price)) + '</div></div>';
+      h += '<div class="stack" style="margin-top:8px">' + active().map(p => {
+        const out = a.out.indexOf(p.id) >= 0, lead = a.leader === p.id;
+        let right;
+        if (p.bot) right = '<span class="note">' + (out ? 'out' : lead ? 'winning 🤖' : '🤖') + '</span>';
+        else if (out) right = '<span class="note">passed</span>';
+        else right = incs.map(n => '<button type="button" class="sbtn go sm" onclick="auctionRaise(\'' + p.id + '\',' + n + ')"' + (a.bid + n > p.cash ? ' disabled' : '') + '>+' + n + '</button>').join('')
+          + (lead ? '' : '<button type="button" class="sbtn plain sm" onclick="auctionPass(\'' + p.id + '\')">Pass</button>');
+        return '<div class="bid' + (lead ? ' lead' : '') + (out ? ' out' : '') + '"><span class="bt" style="--c:' + p.color + '">' + p.token + '</span><div class="grow" style="min-width:0;flex:1"><div style="font-weight:900;font-size:13px">' + esc(p.name) + (lead ? ' 👑' : '') + '</div><div class="note" style="font-size:11px">' + fmt(p.cash) + '</div></div>' + right + '</div>';
+      }).join('') + '</div>';
+      h += '<div class="note" style="margin-top:8px;text-align:center">Pass the phone round. It’s sold when everyone else has passed.</div>';
+      openSheet(h, 'auction', false);
+    }
+
+    function openTrade() {
+      const p = cur();
+      if (!p || p.bot) return;
+      const others = active().filter(o => o.id !== p.id);
+      if (!others.length) return;
+      if (!tradeDraft || tradeDraft.a !== p.id) tradeDraft = { a: p.id, b: others[0].id, aGive: [], bGive: [], aCash: 0, bCash: 0, aPass: false, bPass: false };
+      renderTrade();
+    }
+    function tradeSet(field, val) { tradeDraft[field] = val; if (field === 'b') { tradeDraft.bGive = []; tradeDraft.bPass = false; } renderTrade(); }
+    function tradeToggle(side, i) {
+      const list = tradeDraft[side + 'Give'];
+      const k = list.indexOf(i);
+      if (k >= 0) list.splice(k, 1); else list.push(i);
+      renderTrade();
+    }
+    function tradeSide(side) {
+      const d = tradeDraft, pid = d[side], p = P(pid);
+      const list = ownedBy(pid);
+      const chips = list.length ? list.map(i => {
+        const sp = SPACES[i], ok = tradeable(i), on = d[side + 'Give'].indexOf(i) >= 0;
+        return '<button type="button" class="tchip' + (on ? ' on' : '') + '"' + (ok ? '' : ' disabled title="Sell the upgrades in this district first"') + ' onclick="tradeToggle(\'' + side + '\',' + i + ')"><span class="sw" style="background:' + (sp.d ? DISTRICTS[sp.d].color : '#56656a') + '"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(shortName(i)) + '</span>' + (state.own[i].pw ? '🏦' : '') + '</button>';
+      }).join('') : '<div class="note">No estates</div>';
+      return '<div class="grid2">' + chips + '</div>'
+        + (p.passes ? '<button type="button" class="tchip' + (d[side + 'Pass'] ? ' on' : '') + '" style="margin-top:6px" onclick="tradeSet(\'' + side + 'Pass\',' + !d[side + 'Pass'] + ')">🎫 Book Out Pass</button>' : '')
+        + '<div class="row" style="margin-top:6px"><span style="font-weight:800;font-size:13px">+ cash</span><input id="tr-' + side + 'cash" class="field" type="number" inputmode="numeric" min="0" placeholder="0" value="' + (d[side + 'Cash'] || '') + '" oninput="tradeDraft.' + side + 'Cash=Math.max(0,Math.round(Number(this.value)||0))"></div>';
+    }
+    function renderTrade() {
+      const d = tradeDraft, a = P(d.a);
+      const others = active().filter(o => o.id !== a.id);
+      let h = head('🤝 Trade');
+      h += '<div class="lbl">Trade with</div><div class="row" style="flex-wrap:wrap">' + others.map(o => '<button type="button" class="chipbtn' + (o.id === d.b ? ' on' : '') + '" onclick="tradeSet(\'b\',\'' + o.id + '\')">' + o.token + ' ' + esc(o.name) + (o.bot ? ' 🤖' : '') + '</button>').join('') + '</div>';
+      h += '<div class="lbl">' + a.token + ' ' + esc(a.name) + ' gives</div>' + tradeSide('a');
+      h += '<div class="lbl">' + P(d.b).token + ' ' + esc(P(d.b).name) + ' gives</div>' + tradeSide('b');
+      h += '<div class="note" style="margin-top:8px">Pawned estates (🏦) stay pawned. Estates in a district with upgrades can’t be traded.</div>';
+      h += '<button type="button" class="sbtn jade w100" style="margin-top:10px" onclick="proposeTrade()">' + (P(d.b).bot ? 'Offer to 🤖 ' + esc(P(d.b).name) : 'Propose to ' + esc(P(d.b).name)) + '</button>';
+      openSheet(h, 'trade');
+    }
+    function openTradeConfirm() {
+      const d = tradeDraft, a = P(d.a), b = P(d.b);
+      const desc = (list, cash, pass) => { const s = list.map(i => '<b>' + esc(spaceName(i)) + '</b>'); if (cash) s.push('<b>' + fmt(cash) + '</b>'); if (pass) s.push('<b>a Book Out Pass</b>'); return s.join(', ') || 'nothing'; };
+      openSheet(head('Pass the phone to ' + b.token + ' ' + esc(b.name), false)
+        + '<div class="card"><div class="note" style="font-size:14px;color:var(--ink)">' + a.token + ' ' + esc(a.name) + ' offers ' + desc(d.aGive, d.aCash, d.aPass) + '<br><br>in exchange for your ' + desc(d.bGive, d.bCash, d.bPass) + '.</div></div>'
+        + '<div class="grid2" style="margin-top:10px"><button type="button" class="sbtn jade" onclick="doTrade()">Accept</button><button type="button" class="sbtn plain" onclick="toast(\'' + esc(b.name) + ' said no\'); renderTrade()">Decline</button></div>', 'tradeconfirm', false);
+    }
+
+    function openLog() {
+      if (!state) return;
+      openSheet(head('📜 Game log') + '<div class="log">' + state.log.map(l => '<div><span class="note">' + l.t + '</span> ' + esc(l.text) + '</div>').join('') + '</div>', 'log');
+    }
+
+    function openMenu() {
+      openSheet(head('Menu')
+        + '<div class="stack">'
+        + '<button type="button" class="sbtn go w100" onclick="openSetup(true)">🎲 New game</button>'
+        + (state && !state.over ? '<button type="button" class="sbtn plain w100" onclick="confirmEnd()">🏁 End game now and see who wins</button>' : '')
+        + (state ? '<button type="button" class="sbtn plain w100" onclick="openRecap()">📊 Recap so far</button>' : '')
+        + (state ? '<button type="button" class="sbtn plain w100" onclick="toggleSpeed()">🤖 Computer speed: ' + (state.settings.speed === 'fast' ? 'fast' : 'normal') + '</button>' : '')
+        + '<button type="button" class="sbtn plain w100" onclick="openHowTo()">📖 How to play</button>'
+        + '<a class="sbtn plain w100" style="display:block;text-align:center;text-decoration:none;color:inherit" href="home/">🏠 More games</a>'
+        + '</div>', 'menu');
+    }
+    function toggleSpeed() { state.settings.speed = state.settings.speed === 'fast' ? 'normal' : 'fast'; save(); openMenu(); }
+    function confirmEnd() {
+      openSheet(head('End the game?') + '<div class="note">The richest player (cash plus estates and upgrades) wins.</div><div class="grid2" style="margin-top:10px"><button type="button" class="sbtn coral" onclick="gameOver(); closeSheet(); openRecap()">End game</button><button type="button" class="sbtn plain" onclick="closeSheet()">Keep playing</button></div>', 'end');
+    }
+
+    function gameOver() {
+      if (!state || state.over) return;
+      recordTimeline();
+      const ranked = state.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || (netWorth(b.id) - netWorth(a.id)));
+      state.over = true;
+      state.winner = ranked[0].id;
+      log('🏆 ' + ranked[0].token + ' ' + ranked[0].name + ' wins!');
+      save();
+      render();
+      setTimeout(() => { if (state.over && currentSheet !== 'recap') openRecap(); }, 400);
+    }
+
+    function openRecap() {
+      if (!state) return;
+      const ranked = state.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || (netWorth(b.id) - netWorth(a.id)));
+      let h = head(state.over ? '🏆 Final results' : '📊 Recap so far');
+      h += '<div class="stack">' + ranked.map((p, k) => '<div class="rank' + (k === 0 ? ' win' : '') + '"><span style="font-size:18px;width:24px;text-align:center">' + (k === 0 ? '👑' : '#' + (k + 1)) + '</span><span class="bt" style="width:30px;height:30px;border-radius:50%;border:3px solid ' + p.color + ';background:#fff;display:flex;align-items:center;justify-content:center">' + p.token + '</span><div class="grow" style="flex:1;min-width:0"><div style="font-weight:900">' + esc(p.name) + '</div><div class="note" style="font-size:11px">' + (p.bankrupt ? 'Bankrupt' : 'Cash ' + fmt(p.cash) + ' · ' + ownedBy(p.id).length + ' places') + '</div></div><div style="font-weight:900">' + (p.bankrupt ? '—' : fmt(netWorth(p.id))) + '</div></div>').join('') + '</div>';
+      h += '<div class="lbl">Net worth race</div><div class="card">' + chartSvg() + '</div>';
+      const aw = awards();
+      if (aw.length) h += '<div class="lbl">Awards</div><div class="grid2">' + aw.map(a => '<div class="award"><div class="ak">' + a[0] + '</div><div class="av">' + esc(a[1]) + '</div><div class="as">' + esc(a[2]) + '</div></div>').join('') + '</div>';
+      h += '<div class="note" style="margin-top:8px">' + state.turns + ' turns · ' + Math.max(1, Math.round((Date.now() - state.startedAt) / 60000)) + ' min</div>';
+      h += '<div class="grid2" style="margin-top:10px"><button type="button" class="sbtn go" onclick="shareRecap()">📣 Share</button>' + (state.over ? '<button type="button" class="sbtn jade" onclick="rematch()">🔁 Rematch</button>' : '<button type="button" class="sbtn plain" onclick="closeSheet()">Back to game</button>') + '</div>';
+      openSheet(h, 'recap');
+    }
+
+    function chartSvg() {
+      const tl = state.timeline;
+      if (tl.length < 2) return '<div class="note">Play a few turns to see the race.</div>';
+      const W = 300, H = 110;
+      let max = 1;
+      tl.forEach(pt => Object.keys(pt).forEach(k => { if (pt[k] > max) max = pt[k]; }));
+      const x = i => (i / (tl.length - 1)) * W, y = v => H - 3 - (Math.max(0, v) / max) * (H - 6);
+      const lines = state.players.map(p => {
+        const pts = tl.map((pt, i) => typeof pt[p.id] === 'number' ? x(i).toFixed(1) + ',' + y(pt[p.id]).toFixed(1) : null).filter(Boolean);
+        return '<polyline fill="none" stroke="' + p.color + '" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>';
+      }).join('');
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="width:100%;height:110px;display:block">' + lines + '</svg>'
+        + '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">' + state.players.map(p => '<span class="note" style="font-size:11px"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + p.color + '"></span> ' + esc(p.name) + '</span>').join('') + '</div>';
+    }
+
+    function awards() {
+      const out = [];
+      const best = key => { let b = null; state.players.forEach(p => { const v = state.stats[p.id][key]; if (v > 0 && (!b || v > b.v)) b = { p: p, v: v }; }); return b; };
+      const who = p => p.token + ' ' + p.name;
+      let b;
+      if ((b = best('rentGot'))) out.push(['🏘️ Top landlord', who(b.p), 'Collected ' + fmt(b.v) + ' in rent']);
+      const br = state.records.bigRent;
+      if (br) out.push(['💥 Ouch of the game', who(P(br.from)), 'Paid ' + fmt(br.amount) + ' at ' + spaceName(br.pos)]);
+      let top = -1;
+      state.landings.forEach((v, i) => { if (v > 0 && (top < 0 || v > state.landings[top])) top = i; });
+      if (top >= 0) out.push(['🎯 Busiest space', spaceName(top), state.landings[top] + ' landings']);
+      if ((b = best('camp'))) out.push(['🪖 Reservist regular', who(b.p), 'Called up ' + b.v + '×']);
+      if ((b = best('upgrades'))) out.push(['🏗️ Developer', who(b.p), b.v + ' upgrades built']);
+      if ((b = best('laps'))) out.push(['💰 Most paydays', who(b.p), b.v + ' laps']);
+      if ((b = best('doubles'))) out.push(['🎲 Doubles king', who(b.p), b.v + ' doubles']);
+      if ((b = best('trades'))) out.push(['🤝 Deal maker', who(b.p), b.v + ' trades']);
+      return out;
+    }
+
+    function shareRecap() {
+      const ranked = state.players.slice().sort((a, b) => (a.bankrupt - b.bankrupt) || (netWorth(b.id) - netWorth(a.id)));
+      const lines = ['🏙️ Kampong to Condo · ' + state.turns + ' turns'];
+      ranked.forEach((p, k) => lines.push((k === 0 ? '👑 ' : (k + 1) + '. ') + p.token + ' ' + p.name + ': ' + (p.bankrupt ? 'bankrupt' : fmt(netWorth(p.id)))));
+      awards().forEach(a => lines.push(a[0] + ': ' + a[1] + ' (' + a[2] + ')'));
+      lines.push(location.href.split('#')[0]);
+      const text = lines.join('\n');
+      if (navigator.share) navigator.share({ title: 'Kampong to Condo', text: text }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied!'), () => toast('Could not copy'));
+    }
+
+    function rematch() {
+      const setup = { cash: 1500, rounds: state.settings.rounds, players: state.players.map(p => ({ name: p.name, token: p.token, bot: p.bot })), auctions: state.settings.auctions, speed: state.settings.speed };
+      closeSheet();
+      newGame(setup);
+    }
+
+    /* ===================== SETUP ===================== */
+    let setupDraft = null;
+    function openSetup(fromMenu) {
+      if (!setupDraft) {
+        setupDraft = {
+          cash: 1500, quick: false, auctions: true, rounds: 40,
+          players: [
+            { name: 'Player 1', token: TOKENS[0], bot: false },
+            { name: 'Player 2', token: TOKENS[1], bot: false },
+            { name: BOT_NAMES[0], token: TOKENS[2], bot: true },
+          ],
+        };
+      }
+      renderSetup(fromMenu);
+    }
+    function renderSetup(fromMenu) {
+      const d = setupDraft;
+      let h = head('🎲 New game', !!(state && fromMenu));
+      h += '<div class="stack">' + d.players.map((p, k) => '<div class="srow"><button type="button" class="tokpick" style="--c:' + COLORS[k] + '" onclick="setupToken(' + k + ')" title="Change token">' + p.token + '</button>'
+        + '<input value="' + esc(p.name) + '" maxlength="14" oninput="setupDraft.players[' + k + '].name=this.value">'
+        + '<button type="button" class="kind' + (p.bot ? ' bot' : '') + '" onclick="setupBot(' + k + ')">' + (p.bot ? '🤖 Computer' : '🙋 Human') + '</button>'
+        + (d.players.length > 2 ? '<button type="button" class="rm" onclick="setupRemove(' + k + ')">✕</button>' : '') + '</div>').join('') + '</div>';
+      if (d.players.length < 6) h += '<button type="button" class="sbtn plain w100" style="margin-top:8px" onclick="setupAdd()">+ Add player</button>';
+      h += '<div class="lbl">Starting cash</div><div class="row">' + [1000, 1500, 2000].map(c => '<button type="button" class="chipbtn' + (d.cash === c ? ' on' : '') + '" onclick="setupDraft.cash=' + c + '; renderSetup(' + !!fromMenu + ')">' + fmt(c) + '</button>').join('') + '</div>';
+      h += '<div class="lbl">Game length</div><div class="row" style="flex-wrap:wrap">' + [[20, '20 rounds · ~30 min'], [40, '40 rounds · ~1 hr'], [0, 'Until one is left']].map(c => '<button type="button" class="chipbtn' + (d.rounds === c[0] ? ' on' : '') + '" onclick="setupDraft.rounds=' + c[0] + '; renderSetup(' + !!fromMenu + ')">' + c[1] + '</button>').join('') + '</div>';
+      h += '<div class="lbl">Options</div><div class="row" style="flex-wrap:wrap">'
+        + '<button type="button" class="chipbtn' + (d.quick ? ' on' : '') + '" onclick="setupDraft.quick=!setupDraft.quick; renderSetup(' + !!fromMenu + ')">⚡ Quick start: 2 free estates each</button>'
+        + '<button type="button" class="chipbtn' + (d.auctions ? ' on' : '') + '" onclick="setupDraft.auctions=!setupDraft.auctions; renderSetup(' + !!fromMenu + ')">🔨 Auctions</button></div>';
+      if (state && !state.over) h += '<div class="warn" style="margin-top:10px">Starting a new game replaces the one in progress.</div>';
+      h += '<button type="button" class="sbtn go w100" style="margin-top:12px;font-size:16px" onclick="startFromSetup()">Start game</button>';
+      h += '<div class="note" style="margin-top:8px;text-align:center">Pass the phone round on your turn. Computer players take their turns by themselves.</div>';
+      openSheet(h, 'setup', !!(state && fromMenu));
+    }
+    function setupToken(k) {
+      const used = setupDraft.players.map(p => p.token);
+      let idx = TOKENS.indexOf(setupDraft.players[k].token);
+      for (let n = 0; n < TOKENS.length; n++) { idx = (idx + 1) % TOKENS.length; if (used.indexOf(TOKENS[idx]) < 0) break; }
+      setupDraft.players[k].token = TOKENS[idx];
+      renderSetup(true);
+    }
+    function setupBot(k) {
+      const p = setupDraft.players[k];
+      p.bot = !p.bot;
+      if (p.bot && /^Player \d$/.test(p.name)) p.name = BOT_NAMES[k % BOT_NAMES.length];
+      else if (!p.bot && BOT_NAMES.indexOf(p.name) >= 0) p.name = 'Player ' + (k + 1);
+      renderSetup(true);
+    }
+    function setupAdd() {
+      const used = setupDraft.players.map(p => p.token);
+      const k = setupDraft.players.length;
+      setupDraft.players.push({ name: 'Player ' + (k + 1), token: TOKENS.find(t => used.indexOf(t) < 0), bot: false });
+      renderSetup(true);
+    }
+    function setupRemove(k) { setupDraft.players.splice(k, 1); renderSetup(true); }
+    function startFromSetup() {
+      const d = setupDraft;
+      d.players.forEach((p, k) => { p.name = String(p.name || '').replace(/[<>"&'\\]/g, '').trim().slice(0, 14) || ('Player ' + (k + 1)); });
+      closeSheet();
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      document.getElementById('tokens').innerHTML = '';
+      newGame({ cash: d.cash, quick: d.quick, auctions: d.auctions, rounds: d.rounds, players: d.players.map(p => ({ name: p.name, token: p.token, bot: p.bot })), speed: state ? state.settings.speed : 'normal' });
+      requestWakeLock();
+    }
+
+    function openHowTo() {
+      openSheet(head('📖 How to play') + '<div class="howto">'
+        + '<p><b>Goal.</b> Be the last player standing, or the richest when you end the game.</p>'
+        + '<p><b>Your turn.</b> Roll and your token walks round the board. Pass <b>Payday</b> to collect ' + fmt(SALARY) + '. Land right on it for a ' + fmt(PAYDAY_BONUS) + ' bonus.</p>'
+        + '<p><b>Estates.</b> Land on an unowned estate to buy it, or send it to auction. Anyone who lands on yours pays you rent, automatically.</p>'
+        + '<p><b>Districts.</b> Own all 3 estates of a colour and rent doubles. Then you can upgrade evenly: 🏠 Terrace → 🏢 Condo → 🏙️ Tower. Rent shoots up each time.</p>'
+        + '<p><b>MRT.</b> Fares grow with every station you own. Land on your own station and you can ride free to another of yours.</p>'
+        + '<p><b>Cards.</b> ☕ Kopi Talk and 🎁 Lucky Draw cards play themselves: the game moves you and does the sums.</p>'
+        + '<p><b>Reservist Camp.</b> The Call-Up Letter, a card or three doubles in a row send you there. Roll doubles to book out, pay ' + fmt(CAMP_FEE) + ', or use a 🎫 Book Out Pass. After three misses you pay and go. You still collect rent while you’re in.</p>'
+        + '<p><b>Kopi Kitty.</b> Taxes and fines go into the pot. Land on the <b>Void Deck</b> to take it all.</p>'
+        + '<p><b>Short of cash?</b> Pawn estates for half their price or sell upgrades for half what they cost. If you still can’t pay, you’re bankrupt and your creditor takes everything.</p>'
+        + '<p><b>Trading.</b> On your turn, tap 🤝 Trade to swap estates, cash and passes with anyone.</p>'
+        + '</div>', 'howto');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.innerHTML = '<div>' + esc(msg) + '</div>';
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.innerHTML = ''; }, 2300);
+    }
+
+    /* ===================== PHONE EXTRAS ===================== */
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+      try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } catch (_) { wakeLock = null; }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (load()) {
+        const t = T();
+        if (t.phase === 'moving') land(cur());
+        else render();
+        if (t.phase === 'auction' && state.auction) openAuction();
+        if (t.phase === 'debt') openEstates(t.debt.from);
+      } else {
+        openSetup(false);
+      }
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWakeLock(); });
+      document.addEventListener('pointerdown', () => requestWakeLock(), { passive: true });
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('kampong-sw.js', { scope: './kampong' }).catch(() => {});
+    });
+  </script>
+</body>
+</html>

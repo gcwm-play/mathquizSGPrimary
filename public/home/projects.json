@@ -140,6 +140,20 @@
       "visible": true
     },
     {
+      "id": "kampong-to-condo",
+      "title": "Kampong to Condo",
+      "summary": "A Singapore property board game for 2 to 6 players on one phone. Buy estates from Woodlands to Marina Bay, finish a district and upgrade from terrace to condo to tower, ride your own MRT line for free and dodge reservist call-ups. Rent, taxes, Kopi Talk and Lucky Draw cards all work themselves out. Play against friends or computer players.",
+      "url": "https://gcwm-play.github.io/mathquizSGPrimary/kampong.html",
+      "image": "shots/kampong.webp",
+      "category": "arcade",
+      "tags": ["Board game", "Pass and play", "Computer players"],
+      "source": "https://github.com/gcwm-play/mathquizSGPrimary",
+      "added": "2026-12-19",
+      "color": "#0E3B43",
+      "featured": false,
+      "visible": true
+    },
+    {
       "id": "lanternmaze",
       "title": "Lanternmaze: Duel in the Dark",
       "summary": "A maze race where you only see what your lantern lights. Vespera and Kaida each get their own maze, matched for route length, dead ends and junctions. Play against the AI or a friend on one device.",
