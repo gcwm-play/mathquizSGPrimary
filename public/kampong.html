@@ -88,8 +88,10 @@
     /* Tokens */
     #tokens { position: absolute; inset: 0; pointer-events: none; }
     .tok { position: absolute; width: 6.2cqw; height: 6.2cqw; margin: -3.1cqw 0 0 -3.1cqw; border-radius: 50%; background: #fff; border: 0.75cqw solid var(--c); font-size: 3.7cqw; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35); transition: left 0.15s ease, top 0.15s ease, transform 0.15s; z-index: 2; }
-    .tok.me { width: 8.4cqw; height: 8.4cqw; margin: -4.2cqw 0 0 -4.2cqw; font-size: 4.8cqw; z-index: 4; animation: me 1.3s ease-in-out infinite; }
+    .tok.me { width: 7.2cqw; height: 7.2cqw; margin: -3.6cqw 0 0 -3.6cqw; font-size: 4.2cqw; z-index: 4; animation: me 1.3s ease-in-out infinite; }
     @keyframes me { 0%, 100% { box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(242, 184, 75, 0.9); } 50% { box-shadow: 0 0.6cqw 0 rgba(0, 0, 0, 0.35), 0 0 0 1.4cqw rgba(242, 184, 75, 0); } }
+    .tok.sm { width: 4.6cqw; height: 4.6cqw; margin: -2.3cqw 0 0 -2.3cqw; font-size: 2.6cqw; border-width: 0.55cqw; }
+    .tok.sm.me { width: 5.6cqw; height: 5.6cqw; margin: -2.8cqw 0 0 -2.8cqw; font-size: 3.2cqw; }
     .tok.hop { transform: translateY(-1.6cqw) scale(1.08); }
     .tok.camp::after { content: "⛺"; position: absolute; right: -1.4cqw; bottom: -1.2cqw; font-size: 2.6cqw; }
     .float { position: absolute; transform: translate(-50%, -100%); font-weight: 900; font-size: 3.2cqw; padding: 0.3cqw 1.2cqw; border-radius: 99px; background: var(--jade); color: #fff; white-space: nowrap; z-index: 6; animation: floatUp 1.5s ease-out forwards; box-shadow: 0 0.5cqw 0 rgba(0, 0, 0, 0.25); }
@@ -1215,11 +1217,12 @@
       return '<div class="die ' + (cls || '') + '">' + h + '</div>';
     }
     function gridPos(i) {
+      // Payday sits bottom-right; play runs clockwise: along the bottom, up the left, across the top, down the right
       const q = SIDE - 1;
-      if (i <= q) return [1, i + 1];
-      if (i <= 2 * q) return [i - q + 1, SIDE];
-      if (i <= 3 * q) return [SIDE, SIDE - (i - 2 * q)];
-      return [SIDE - (i - 3 * q), 1];
+      if (i <= q) return [SIDE, SIDE - i];
+      if (i <= 2 * q) return [SIDE - (i - q), 1];
+      if (i <= 3 * q) return [1, 1 + (i - 2 * q)];
+      return [1 + (i - 3 * q), SIDE];
     }
 
     function render() {
@@ -1349,8 +1352,9 @@
         const [r, c] = gridPos(p.pos);
         const offs = n === 1 ? [[0, 0]] : n === 2 ? [[-1, 0], [1, 0]] : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0], [0, -1]];
         const o = offs[k] || [0, 0];
-        el.style.left = 'calc(' + ((c - 0.5) / SIDE * 100) + '% + ' + (o[0] * 2.4) + 'cqw)';
-        el.style.top = 'calc(' + ((r - 0.5) / SIDE * 100) + '% + ' + (o[1] * 2.2 + (n === 1 ? 0.8 : 0)) + 'cqw)';
+        el.classList.toggle('sm', n > 1);
+        el.style.left = 'calc(' + ((c - 0.5) / SIDE * 100) + '% + ' + (o[0] * 2.3) + 'cqw)';
+        el.style.top = 'calc(' + ((r - 0.5) / SIDE * 100) + '% + ' + (n > 2 ? 1 + o[1] * 2.1 : 2) + 'cqw)';
         el.classList.toggle('me', !!me && me.id === p.id && !state.over);
         el.classList.toggle('camp', p.inCamp);
       });
