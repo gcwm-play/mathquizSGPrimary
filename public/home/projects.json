@@ -6,11 +6,22 @@
     "github": "https://github.com/gcwm-play"
   },
   "categories": [
-    { "id": "sim", "label": "Strategy & sims" },
-    { "id": "learn", "label": "Learning" },
-    { "id": "arcade", "label": "Party & arcade" },
-    { "id": "proto", "label": "Prototypes" },
-    { "id": "events", "label": "Team events" }
+    {
+      "id": "sim",
+      "label": "Strategy & sims"
+    },
+    {
+      "id": "learn",
+      "label": "Learning"
+    },
+    {
+      "id": "arcade",
+      "label": "Party & arcade"
+    },
+    {
+      "id": "proto",
+      "label": "Prototypes"
+    }
   ],
   "projects": [
     {
@@ -20,7 +31,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/lioncity.html",
       "image": "shots/lioncity.webp",
       "category": "sim",
-      "tags": ["City builder", "Singapore history", "Phone + desktop"],
+      "tags": [
+        "City builder",
+        "Singapore history",
+        "Phone + desktop"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-10-15",
       "color": "#E0473B",
@@ -34,7 +49,11 @@
       "url": "https://gcwm-play.github.io/flit/",
       "image": "shots/flit.webp",
       "category": "sim",
-      "tags": ["Life sim", "CPF", "Pixel art"],
+      "tags": [
+        "Life sim",
+        "CPF",
+        "Pixel art"
+      ],
       "source": "https://github.com/gcwm-play/flit",
       "added": "2026-10-28",
       "color": "#F2A33A",
@@ -48,7 +67,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/merchant.html",
       "image": "shots/merchant.webp",
       "category": "sim",
-      "tags": ["Business", "Multiplayer", "Economics"],
+      "tags": [
+        "Business",
+        "Multiplayer",
+        "Economics"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-11-10",
       "color": "#1D7657",
@@ -62,7 +85,10 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/city.html",
       "image": "shots/city.webp",
       "category": "sim",
-      "tags": ["City builder", "Singapore"],
+      "tags": [
+        "City builder",
+        "Singapore"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-10-15",
       "color": "#F25C7A",
@@ -76,7 +102,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/",
       "image": "shots/mathquest.webp",
       "category": "learn",
-      "tags": ["Primary 3", "MOE syllabus", "Quiz"],
+      "tags": [
+        "Primary 3",
+        "MOE syllabus",
+        "Quiz"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-09-29",
       "color": "#F5B82E",
@@ -90,7 +120,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/colorvision.html",
       "image": "shots/colorvision.webp",
       "category": "learn",
-      "tags": ["Science", "Colour vision", "Primary"],
+      "tags": [
+        "Science",
+        "Colour vision",
+        "Primary"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-10-02",
       "color": "#7A5AF0",
@@ -104,12 +138,32 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/ai.html",
       "image": "shots/ai.webp",
       "category": "learn",
-      "tags": ["AI literacy", "Upper primary"],
+      "tags": [
+        "AI literacy",
+        "Upper primary"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-10-03",
       "color": "#8B4DF2",
       "featured": false,
       "visible": true
+    },
+    {
+      "id": "devils-party",
+      "title": "Devil's Party",
+      "summary": "A party game night on one big screen with a phone for each player. Play English versions of the games from The Devil's Plan season 3, like Heavy 13, Hit, Stay and Time Auction, with AI players to fill empty seats.",
+      "url": "https://devils-party.gcwm-play.workers.dev/",
+      "image": "shots/devils-party.webp",
+      "category": "arcade",
+      "tags": [
+        "Party game",
+        "Phones as controllers",
+        "2–16 players"
+      ],
+      "added": "2026-12-26",
+      "color": "#C8202E",
+      "featured": false,
+      "visible": false
     },
     {
       "id": "dino-dash",
@@ -118,7 +172,10 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/dinorace.html",
       "image": "shots/dinorace.webp",
       "category": "arcade",
-      "tags": ["Local multiplayer", "Runner"],
+      "tags": [
+        "Local multiplayer",
+        "Runner"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-11-09",
       "color": "#F08A24",
@@ -132,7 +189,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/bankledger.html",
       "image": "shots/bankledger.webp",
       "category": "arcade",
-      "tags": ["Board game companion", "Dice & rules", "Works offline"],
+      "tags": [
+        "Board game companion",
+        "Dice & rules",
+        "Works offline"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-12-18",
       "color": "#16A34A",
@@ -146,7 +207,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/kampong.html",
       "image": "shots/kampong.webp",
       "category": "arcade",
-      "tags": ["Board game", "Pass and play", "Computer players"],
+      "tags": [
+        "Board game",
+        "Pass and play",
+        "Computer players"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-12-19",
       "color": "#0E3B43",
@@ -160,7 +225,11 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/lanternmaze.html",
       "image": "shots/lanternmaze.webp",
       "category": "arcade",
-      "tags": ["2 players", "vs AI", "Phone + desktop"],
+      "tags": [
+        "2 players",
+        "vs AI",
+        "Phone + desktop"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-11-25",
       "color": "#E3A443",
@@ -174,7 +243,10 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/dicegrid.html",
       "image": "shots/dicegrid.webp",
       "category": "proto",
-      "tags": ["Board game", "Rules lab"],
+      "tags": [
+        "Board game",
+        "Rules lab"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-10-23",
       "color": "#B07A3A",
@@ -188,68 +260,15 @@
       "url": "https://gcwm-play.github.io/mathquizSGPrimary/dicetactics.html",
       "image": "shots/dicetactics.webp",
       "category": "proto",
-      "tags": ["Wargame", "Pixel art"],
+      "tags": [
+        "Wargame",
+        "Pixel art"
+      ],
       "source": "https://github.com/gcwm-play/mathquizSGPrimary",
       "added": "2026-10-24",
       "color": "#5E8C3A",
       "featured": false,
       "visible": true
-    },
-    {
-      "id": "board-briefing",
-      "title": "Operation Board Briefing",
-      "summary": "A phone-based escape room for CPF Board induction. Teams crack ciphers, decode emails and rebuild two lost briefing slides before the President's visit.",
-      "url": "https://gcwm-play.github.io/inductionescaperoom/",
-      "image": "shots/escape.webp",
-      "category": "events",
-      "tags": ["Escape room", "Team building", "Mobile"],
-      "source": "https://github.com/gcwm-play/inductionescaperoom",
-      "added": "2026-08-29",
-      "color": "#D9A928",
-      "featured": false,
-      "visible": true
-    },
-    {
-      "id": "tilt-maze",
-      "title": "Tilt Maze",
-      "summary": "A side puzzle from the escape room: tilt your phone to roll a ball through a maze and retrieve the hint.",
-      "url": "https://gcwm-play.github.io/inductionescaperoom/tilt-maze/",
-      "image": "shots/tiltmaze.webp",
-      "category": "events",
-      "tags": ["Escape room", "Phone tilt"],
-      "source": "https://github.com/gcwm-play/inductionescaperoom",
-      "added": "2026-08-30",
-      "color": "#D9A928",
-      "featured": false,
-      "visible": false
-    },
-    {
-      "id": "data-run",
-      "title": "Data Run",
-      "summary": "A side puzzle from the escape room: one teammate races a data point back from the far-away server room.",
-      "url": "https://gcwm-play.github.io/inductionescaperoom/data-run/",
-      "image": "shots/datarun.webp",
-      "category": "events",
-      "tags": ["Escape room", "Racing"],
-      "source": "https://github.com/gcwm-play/inductionescaperoom",
-      "added": "2026-08-31",
-      "color": "#D9A928",
-      "featured": false,
-      "visible": false
-    },
-    {
-      "id": "follow-a-team",
-      "title": "Follow a Team",
-      "summary": "A spectator screen for the escape room. Enter a team's room code to watch its progress live.",
-      "url": "https://gcwm-play.github.io/inductionescaperoom/follow/",
-      "image": "shots/follow.webp",
-      "category": "events",
-      "tags": ["Escape room", "Live view"],
-      "source": "https://github.com/gcwm-play/inductionescaperoom",
-      "added": "2026-10-12",
-      "color": "#D9A928",
-      "featured": false,
-      "visible": false
     }
   ]
 }
