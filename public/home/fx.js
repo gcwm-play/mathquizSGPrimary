@@ -353,11 +353,36 @@
     grid.addEventListener('pointerleave', () => { if (cur) { cur.style.transform = ''; cur.classList.remove('tilt'); cur = null; } });
   }
 
+  /* ---------- Petal backdrop and scroll-in tiles ---------- */
+  function glass(){
+    const bg = document.getElementById('petalbg');
+    if (bg && !reduce) {
+      const n = coarse ? 10 : 18;
+      bg.innerHTML = Array.from({ length: n }, () => `<i style="left:${rr(-10, 100).toFixed(1)}%;--dx:${rr(40, 220).toFixed(0)}px;animation-duration:${rr(14, 26).toFixed(1)}s;animation-delay:-${rr(0, 26).toFixed(1)}s;scale:${rr(.6, 1.3).toFixed(2)}"></i>`).join('');
+    }
+    const grid = document.getElementById('grid');
+    if (!grid || reduce || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.style.transitionDelay = ((e.target.dataset.k | 0) % 4 * 70) + 'ms'; e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    const watch = () => {
+      grid.querySelectorAll('.card:not(.in)').forEach((c, k) => {
+        const r = c.getBoundingClientRect();
+        if (r.top < innerHeight * .95) { c.classList.add('in'); return; }   // already on screen: show as is
+        c.dataset.k = k; io.observe(c);
+      });
+    };
+    grid.classList.add('reveal');
+    new MutationObserver(watch).observe(grid, { childList: true });
+    watch();
+  }
+
   const start = () => {
     let ok = false;
     try { ok = sakura(); } catch (e) { console.warn('sakura off', e); }
     if (!ok) try { heroField(); } catch (e) { console.warn('hero field off', e); }
     try { cards(); } catch (e) { console.warn('card fx off', e); }
+    try { glass(); } catch (e) { console.warn('glass off', e); }
     const tryRing = () => { try { ring(); } catch (e) { console.warn('3D ring off', e); } };
     if (window.hubSpot) tryRing(); else document.addEventListener('hub:spot', tryRing, { once: true });
   };

@@ -16,6 +16,7 @@
   --page-bg:var(--bg);
   --bg:#EEF1F7; --surface:#FFFFFF; --sunk:#E3E8F1; --ink:#111727; --muted:#596379; --line:#D6DCE8;
   --accent:#2B4BF2; --accent-ink:#FFFFFF; --sun:#FFC53D; --sun-ink:#3A2A00; --shadow:20 30 60;
+  --glass:rgb(255 255 255 / .55); --glass-line:rgb(255 255 255 / .75); --petal:#F7B8C9; --petal2:#C9C3FF; --petal-a:.85;
   --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
   --body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -23,10 +24,10 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0A0E18; --surface:#131A29; --sunk:#0F1522; --ink:#E9EDF6; --muted:#8F99B0; --line:#232C42;
-  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; color-scheme:dark }}
+  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; --glass:rgb(24 30 48 / .58); --glass-line:rgb(255 255 255 / .10); --petal:#8E4D66; --petal2:#3D3E86; --petal-a:.5; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0A0E18; --surface:#131A29; --sunk:#0F1522; --ink:#E9EDF6; --muted:#8F99B0; --line:#232C42;
-  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; color-scheme:dark }
+  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; --glass:rgb(24 30 48 / .58); --glass-line:rgb(255 255 255 / .10); --petal:#8E4D66; --petal2:#3D3E86; --petal-a:.5; color-scheme:dark }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:140px}
@@ -164,8 +165,21 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.
 
 /* Grid */
 main{padding-block:12px 60px}
+/* Glass tiles over a soft petal backdrop; tiles rise into place as they scroll in */
+.petalbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+  radial-gradient(38% 32% at 12% 30%,color-mix(in srgb,var(--petal) 70%,transparent),transparent 70%),
+  radial-gradient(34% 30% at 88% 55%,color-mix(in srgb,var(--petal2) 70%,transparent),transparent 70%),
+  radial-gradient(30% 26% at 40% 92%,color-mix(in srgb,var(--petal) 55%,transparent),transparent 70%);opacity:var(--petal-a)}
+.petalbg i{position:absolute;top:-6%;width:14px;height:11px;border-radius:80% 10% 80% 10%;background:var(--petal);opacity:.75;filter:blur(.4px);animation:fall linear infinite;will-change:transform}
+@keyframes fall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--dx,120px),112vh,0) rotate(540deg)}}
+.card{background:var(--glass);border-color:var(--glass-line);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 10px 30px -18px rgb(var(--shadow) / .35);translate:0 0;transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s,translate .7s var(--ease),scale .7s var(--ease)}
+.grid.reveal .card:not(.in){translate:0 26px;scale:.985}
+.tag{background:color-mix(in srgb,var(--sunk) 70%,transparent)}
+.actions .btn:not(.primary){background:color-mix(in srgb,var(--surface) 55%,transparent)}
+@media (pointer:coarse){.card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
-.card{--c:var(--accent);position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s;animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+.card{--c:var(--accent);position:relative;display:flex;flex-direction:column;border:1px solid var(--glass-line);border-radius:18px;overflow:hidden}
 .card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 55%,var(--line));box-shadow:0 22px 40px -22px color-mix(in srgb,var(--c) 70%,transparent)}
 @keyframes rise{from{opacity:.001;transform:translateY(10px)}}
 .thumb{position:relative;aspect-ratio:16/10;max-width:100%;overflow:hidden;background:var(--sunk);border:0;padding:0;display:block;width:100%}
@@ -296,6 +310,7 @@ footer a{color:var(--ink);font-weight:600}
   </div>
 </div>
 
+<div class="petalbg" id="petalbg" aria-hidden="true"></div>
 <main class="wrap">
   <div id="notice"></div>
   <div class="grid" id="grid" style="margin-top:14px"></div>
