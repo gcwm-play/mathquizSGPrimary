@@ -252,50 +252,51 @@
     if (!spot || !S || spot.classList.contains('is3d')) return;
 
     const list = S.list, n = list.length;
-    const count = Math.max(6, n * Math.ceil(6 / n));   // repeat featured games so the ring looks full
-    const step = Math.PI * 2 / count;
     const host = document.createElement('div');
     host.className = 'ring'; host.setAttribute('role', 'button'); host.tabIndex = 0;
-    host.setAttribute('aria-label', 'Featured games in 3D. Drag or use the arrow keys to turn, Enter for details.');
+    host.setAttribute('aria-label', 'Featured games. Swipe, drag or use the arrow keys to browse, Enter for details.');
     const car = document.createElement('div'); car.className = 'car';
-    const panes = Array.from({ length: count }, (_, i) => {
+    // one pane per game, laid out as a cover flow: the current game in front, its neighbours angled behind
+    const panes = list.map(g => {
       const img = document.createElement('img'); img.className = 'pane'; img.alt = ''; img.draggable = false;
-      img.src = list[i % n].image; img.decoding = 'async'; car.append(img); return img;
+      img.src = g.image; img.decoding = 'async'; car.append(img); return img;
     });
-    host.append(car); spot.prepend(host); spot.classList.add('is3d');
+    const nav = d => { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ring-nav ' + (d < 0 ? 'prev' : 'next');
+      btn.setAttribute('aria-label', d < 0 ? 'Previous featured game' : 'Next featured game'); btn.textContent = d < 0 ? '\u2039' : '\u203A';
+      btn.addEventListener('pointerdown', e => e.stopPropagation());
+      btn.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); goTo(Math.round(target) + d); });
+      return btn; };
+    host.append(car, nav(-1), nav(1)); spot.prepend(host); spot.classList.add('is3d');
 
-    let angle = 0, target = 0, vel = 0, dragging = false, moved = 0, lastX = 0, lastT = 0, R = 300, pw = 300, tilt = 0, tiltT = 0;
-    const frontSlot = a => Math.round(-a / step);
-    const slotToGame = s => ((s % count) + count) % count % n;
-    const nearestSlotFor = (g, from) => { let best = null; for (let s = -count * 2; s <= count * 2; s++) if (slotToGame(s) === g && (best === null || Math.abs(s - from) < Math.abs(best - from))) best = s; return best; };
+    // pos is a continuous index: 0 = first game in front, 1 = second, and so on (wraps around)
+    let pos = S.index, target = S.index, dragging = false, moved = 0, startX = 0, startPos = 0, lastX = 0, lastT = 0, vel = 0, pw = 300, tilt = 0, tiltT = 0;
+    const wrap = i => ((i % n) + n) % n;
     let lastGame = S.index;
-    const settle = () => {
-      const s = frontSlot(target); target = -s * step;
-      const g = slotToGame(s); host.dataset.open = list[g].id;
+    const goTo = t => {
+      target = t; const g = wrap(Math.round(t)); host.dataset.open = list[g].id;
       if (g !== lastGame) { lastGame = g; S.go(g); }
+      l.kick();
     };
     host.dataset.open = list[S.index].id;
 
-    const size = () => {
-      const w = host.clientWidth; pw = w * (w < 500 ? .72 : .58);
-      R = pw / 2 / Math.tan(step / 2) * 1.04;
-      host.style.setProperty('--pw', pw + 'px');
-      draw();
-    };
+    const size = () => { const w = host.clientWidth; pw = w * (w < 500 ? .74 : .56); host.style.setProperty('--pw', pw + 'px'); draw(); };
     function draw(time){
-      if (!dragging) { angle += (target - angle) * (reduce ? 1 : .1); if (Math.abs(target - angle) < 1e-4) angle = target; }
+      if (!dragging) { pos += (target - pos) * (reduce ? 1 : .16); if (Math.abs(target - pos) < 1e-3) pos = target; }
       tilt += (tiltT - tilt) * .08;
-      const bob = reduce ? 0 : Math.sin((time || 0) * .9) * 4;
-      // each pane is placed on the ring by hand and stacked by depth, so no 3D sorting is needed
+      const bob = reduce ? 0 : Math.sin((time || 0) * .9) * 3;
+      const gap = pw * (host.clientWidth < 500 ? .42 : .72);
       panes.forEach((p, i) => {
-        const a = ((i * step + angle) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
-        const c = Math.cos(a), f = Math.max(0, c);
-        if (c < -.35) { p.style.visibility = 'hidden'; return; }
+        let o = i - pos; o = ((o % n) + n * 1.5) % n - n / 2;   // shortest way round, so it loops
+        if (n === 2 && o === -1) o = 1;
+        const ao = Math.abs(o);
+        if (ao > 1.6) { p.style.visibility = 'hidden'; return; }
         p.style.visibility = '';
-        p.style.zIndex = String(100 + Math.round(c * 100));
-        p.style.transform = `translate(-50%,-50%) perspective(1300px) rotateX(${(-4 + tilt).toFixed(2)}deg) translate3d(${(R * Math.sin(a)).toFixed(1)}px,${bob.toFixed(1)}px,${(R * c - R).toFixed(1)}px) rotateY(${a.toFixed(4)}rad)`;
-        p.style.opacity = (.3 + .7 * f ** 1.6).toFixed(3);
-        p.style.filter = f > .97 ? '' : `brightness(${(.55 + .45 * f).toFixed(2)})`;
+        p.style.zIndex = String(100 - Math.round(ao * 20));
+        const sgn = Math.sign(o), k = Math.min(ao, 1);
+        const x = o * gap, z = -Math.min(ao, 1.5) * 220, ry = -sgn * k * 38;
+        p.style.transform = `translate(-50%,-50%) perspective(1300px) rotateX(${(-3 + tilt).toFixed(2)}deg) translate3d(${x.toFixed(1)}px,${bob.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
+        p.style.opacity = Math.max(0, 1 - Math.max(0, ao - .6) * 1).toFixed(3);
+        p.style.filter = ao < .05 ? '' : `brightness(${(1 - .4 * k).toFixed(2)})`;
       });
     }
     new ResizeObserver(size).observe(host);
@@ -303,34 +304,46 @@
     spot.addEventListener('spot:change', e => {
       lastGame = e.detail.index; host.dataset.open = e.detail.id;
       if (dragging) return;
-      const s = nearestSlotFor(e.detail.index, frontSlot(target));
-      if (s !== null) target = -s * step;
-      l.kick();
+      const cur = Math.round(target); let d = e.detail.index - wrap(cur);
+      if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+      target = cur + d; l.kick();
     });
 
     host.addEventListener('pointerdown', e => {
-      dragging = true; moved = 0; lastX = e.clientX; lastT = performance.now(); vel = 0;
+      if (e.button) return;
+      dragging = true; moved = 0; startX = lastX = e.clientX; startPos = pos; lastT = performance.now(); vel = 0;
       host.setPointerCapture(e.pointerId); host.classList.add('drag'); S.pause();
     });
     host.addEventListener('pointermove', e => {
-      if (!coarse && !dragging) { const r = host.getBoundingClientRect(); tiltT = ((e.clientY - r.top) / r.height - .5) * -8; }
+      if (!coarse && !dragging) { const r = host.getBoundingClientRect(); tiltT = ((e.clientY - r.top) / r.height - .5) * -6; }
       if (!dragging) return;
-      const dx = e.clientX - lastX, now = performance.now();
-      moved += Math.abs(dx); lastX = e.clientX;
-      const d = dx / host.clientWidth * 2.4;
-      angle += d; target = angle; vel = d / Math.max(1, now - lastT) * 16; lastT = now;
-      l.kick();
+      const now = performance.now();
+      moved = Math.max(moved, Math.abs(e.clientX - startX));
+      vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now;
+      pos = startPos - (e.clientX - startX) / (pw * .9); target = pos; l.kick();
     });
     const end = () => {
       if (!dragging) return;
       dragging = false; host.classList.remove('drag');
-      target = angle + vel * 6; settle(); S.resume();
+      let t = Math.round(pos - vel * 0.25);               // a quick flick moves on one game
+      t = Math.max(Math.round(startPos) - 1, Math.min(Math.round(startPos) + 1, t)); // never more than one per swipe
+      goTo(t); S.resume();
     };
     host.addEventListener('pointerup', end); host.addEventListener('pointercancel', end);
     host.addEventListener('pointerleave', () => { tiltT = 0; });
     host.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // sideways trackpad swipes (and shift + mouse wheel) step one game at a time
+    let wheelAcc = 0, wheelLock = 0;
+    host.addEventListener('wheel', e => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx) return;
+      e.preventDefault();
+      const now = performance.now(); if (now < wheelLock) return;
+      wheelAcc += dx;
+      if (Math.abs(wheelAcc) > 40) { goTo(Math.round(target) + Math.sign(wheelAcc)); wheelAcc = 0; wheelLock = now + 450; }
+    }, { passive: false });
     host.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); S.go(S.index + (e.key === 'ArrowRight' ? 1 : -1)); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); goTo(Math.round(target) + (e.key === 'ArrowRight' ? 1 : -1)); }
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); host.click(); }
     });
   }
