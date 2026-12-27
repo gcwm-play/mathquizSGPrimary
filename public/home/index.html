@@ -13,8 +13,10 @@
 <style>
 /* Layout: an arcade shelf. Sticky top bar, a hero with the featured spotlight, a sticky filter rail, then a grid of game cartridges. Detail opens in a sheet; Ctrl/Cmd+K opens a jump menu. */
 :root{
+  --page-bg:var(--bg);
   --bg:#EEF1F7; --surface:#FFFFFF; --sunk:#E3E8F1; --ink:#111727; --muted:#596379; --line:#D6DCE8;
   --accent:#2B4BF2; --accent-ink:#FFFFFF; --sun:#FFC53D; --sun-ink:#3A2A00; --shadow:20 30 60;
+  --glass:rgb(255 255 255 / .55); --glass-line:rgb(255 255 255 / .75); --petal:#F7B8C9; --petal2:#C9C3FF; --petal-a:.85;
   --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
   --body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -22,10 +24,10 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0A0E18; --surface:#131A29; --sunk:#0F1522; --ink:#E9EDF6; --muted:#8F99B0; --line:#232C42;
-  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; color-scheme:dark }}
+  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; --glass:rgb(24 30 48 / .58); --glass-line:rgb(255 255 255 / .10); --petal:#8E4D66; --petal2:#3D3E86; --petal-a:.5; color-scheme:dark }}
 :root[data-theme="dark"]{
   --bg:#0A0E18; --surface:#131A29; --sunk:#0F1522; --ink:#E9EDF6; --muted:#8F99B0; --line:#232C42;
-  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; color-scheme:dark }
+  --accent:#7D93FF; --accent-ink:#0A0E18; --sun:#FFD166; --sun-ink:#2A1E00; --shadow:0 0 0; --glass:rgb(24 30 48 / .58); --glass-line:rgb(255 255 255 / .10); --petal:#8E4D66; --petal2:#3D3E86; --petal-a:.5; color-scheme:dark }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:140px}
@@ -96,6 +98,54 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.
 .dots button[aria-current="true"]{width:24px;background:#fff}
 @media (max-width:560px){.spot .cap{flex-direction:column;align-items:flex-start}.spot{aspect-ratio:4/3.4}}
 
+
+/* Stage: the hero sits on an always-dark animated field (ribbon shader adapted from ThreeUI Community, MIT) */
+.stage{--ink:#FFF4F6;--muted:#E6CCD4;--sunk:#3A2632;--line:#5A3D4B;--surface:#33222D;--shadow:0 0 0;position:relative;isolation:isolate;color:var(--ink);background:linear-gradient(180deg,#22161F 0%,#3B2735 38%,#6E4656 72%,#A8706F 100%);overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 55% at 78% 70%,rgb(255 190 170 / .28),transparent 70%),linear-gradient(90deg,rgb(26 15 22 / .62),rgb(26 15 22 / .15) 55%,transparent)}
+.stage-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;opacity:0;transition:opacity 1.2s ease}
+.stage-bg.on{opacity:1}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--page-bg));z-index:-1;pointer-events:none}
+.stage .hero{padding-block:56px 64px}
+.stage .btn{background:rgb(255 255 255 / .06);border-color:rgb(255 255 255 / .14);color:var(--ink)}
+.stage h1 em{background:none;color:transparent;background-image:linear-gradient(100deg,#FFE3EA 5%,#FF9DB8 45%,#FFC38A 85%);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:sheen 8s ease-in-out infinite alternate}
+@keyframes sheen{to{background-position:100% 0}}
+.stage .stat b{background:linear-gradient(180deg,#fff,#FFB8CB);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 3D spotlight ring (cylinder gallery idea from ThreeUI Community, MIT) */
+.spot.is3d{background:transparent;box-shadow:none;overflow:visible;aspect-ratio:auto;display:grid;grid-template-rows:auto auto;border-radius:0}
+.spot.is3d .ring{position:relative;width:100%;aspect-ratio:16/10;max-width:100%;cursor:grab;touch-action:pan-y;display:block;user-select:none;-webkit-user-select:none}
+.ring .car{position:absolute;inset:0}
+.ring .pane{position:absolute;left:50%;top:50%;width:var(--pw,70%);aspect-ratio:16/10;max-width:none;object-fit:cover;object-position:top;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 50px -18px rgb(20 8 14 / .75),0 0 0 1px rgb(255 255 255 / .12);pointer-events:none;-webkit-user-drag:none}
+.spot.is3d .ring.drag{cursor:grabbing}
+.spot.is3d .ring::after{content:"";position:absolute;left:10%;right:10%;bottom:-4%;height:26%;background:radial-gradient(50% 50% at 50% 50%,rgb(255 170 190 / .40),transparent 70%);filter:blur(8px);z-index:-1}
+.spot.is3d .slide{position:relative;inset:auto;display:none}
+.spot.is3d .slide.on{display:block;animation:capin .5s var(--ease)}
+.spot.is3d .slide img{display:none}
+.spot.is3d .cap{position:relative;inset:auto;padding:14px 4px 0;background:none;text-shadow:0 1px 14px rgb(30 14 22 / .95),0 0 2px rgb(30 14 22 / .8)}
+.spot.is3d .dots{position:static;justify-content:center;margin-top:14px;grid-row:3}
+@keyframes capin{from{opacity:0;transform:translateY(8px)}}
+
+
+/* Cards: cursor spotlight and gentle tilt on mouse/trackpad */
+.card{--mx:50%;--my:0%;transform-style:preserve-3d}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 16%,transparent),transparent 45%);mix-blend-mode:normal}
+.card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx) var(--my),var(--c),transparent 60%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:2}
+@media (hover:hover) and (pointer:fine){.card:hover::after,.card:hover::before{opacity:1}.card.tilt{transition:transform .12s linear,box-shadow .25s var(--ease),border-color .25s}}
+
+
+/* Play buttons: a light runs around the edge in the game's colour; Featured badges catch a shimmer */
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+.actions .btn.primary{position:relative;isolation:isolate;border-color:transparent;background:var(--accent)}
+.actions .btn.primary::before{content:"";position:absolute;inset:-2px;border-radius:12px;z-index:-2;background:conic-gradient(from var(--spin),transparent 0 62%,color-mix(in srgb,var(--c) 40%,#fff) 74%,var(--c) 82%,#fff 86%,transparent 92%);animation:spin 3.2s linear infinite;animation-play-state:paused;opacity:0;transition:opacity .3s}
+.actions .btn.primary::after{content:"";position:absolute;inset:1px;border-radius:9px;z-index:-1;background:var(--accent)}
+.card:hover .actions .btn.primary::before,.card:focus-within .actions .btn.primary::before{animation-play-state:running;opacity:1}
+@media (hover:none){.actions .btn.primary::before{animation-play-state:running;animation-duration:4.5s;opacity:1}}
+@keyframes spin{to{--spin:360deg}}
+.badge{position:relative;overflow:hidden}
+.badge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .75) 50%,transparent 65%);transform:translateX(-120%);animation:glint 3.6s ease-in-out infinite}
+.card:nth-child(2n) .badge::after{animation-delay:1.2s}
+@keyframes glint{0%,55%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
+
 /* Filter rail */
 .rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-block:12px}
 .rail .wrap{display:flex;gap:10px;align-items:center}
@@ -115,8 +165,21 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.
 
 /* Grid */
 main{padding-block:12px 60px}
+/* Glass tiles over a soft petal backdrop; tiles rise into place as they scroll in */
+.petalbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:
+  radial-gradient(38% 32% at 12% 30%,color-mix(in srgb,var(--petal) 70%,transparent),transparent 70%),
+  radial-gradient(34% 30% at 88% 55%,color-mix(in srgb,var(--petal2) 70%,transparent),transparent 70%),
+  radial-gradient(30% 26% at 40% 92%,color-mix(in srgb,var(--petal) 55%,transparent),transparent 70%);opacity:var(--petal-a)}
+.petalbg i{position:absolute;top:-6%;width:14px;height:11px;border-radius:80% 10% 80% 10%;background:var(--petal);opacity:.75;filter:blur(.4px);animation:fall linear infinite;will-change:transform}
+@keyframes fall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--dx,120px),112vh,0) rotate(540deg)}}
+.card{background:var(--glass);border-color:var(--glass-line);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);box-shadow:0 10px 30px -18px rgb(var(--shadow) / .35);translate:0 0;transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s,translate .7s var(--ease),scale .7s var(--ease)}
+.grid.reveal .card:not(.in){translate:0 26px;scale:.985}
+.tag{background:color-mix(in srgb,var(--sunk) 70%,transparent)}
+.actions .btn:not(.primary){background:color-mix(in srgb,var(--surface) 55%,transparent)}
+@media (pointer:coarse){.card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
-.card{--c:var(--accent);position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s;animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+.card{--c:var(--accent);position:relative;display:flex;flex-direction:column;border:1px solid var(--glass-line);border-radius:18px;overflow:hidden}
 .card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 55%,var(--line));box-shadow:0 22px 40px -22px color-mix(in srgb,var(--c) 70%,transparent)}
 @keyframes rise{from{opacity:.001;transform:translateY(10px)}}
 .thumb{position:relative;aspect-ratio:16/10;max-width:100%;overflow:hidden;background:var(--sunk);border:0;padding:0;display:block;width:100%}
@@ -212,6 +275,8 @@ footer a{color:var(--ink);font-weight:600}
   </div>
 </header>
 
+<div class="stage" id="stage">
+<canvas class="stage-bg" id="stageBg" aria-hidden="true"></canvas>
 <section class="wrap hero" aria-labelledby="heroTitle">
   <div>
     <div class="eyebrow" id="tagline">Browser games and learning apps</div>
@@ -221,6 +286,7 @@ footer a{color:var(--ink);font-weight:600}
   </div>
   <div class="spot" id="spot" aria-roledescription="carousel" aria-label="Featured games"></div>
 </section>
+</div>
 
 <div class="rail" id="rail">
   <div class="wrap">
@@ -244,6 +310,7 @@ footer a{color:var(--ink);font-weight:600}
   </div>
 </div>
 
+<div class="petalbg" id="petalbg" aria-hidden="true"></div>
 <main class="wrap">
   <div id="notice"></div>
   <div class="grid" id="grid" style="margin-top:14px"></div>
@@ -417,10 +484,11 @@ footer a{color:var(--ink);font-weight:600}
       spotI = (n + list.length) % list.length;
       el.querySelectorAll('.slide').forEach((s, i) => { s.classList.toggle('on', i === spotI); s.querySelector('a').tabIndex = i === spotI ? 0 : -1; });
       el.querySelectorAll('[data-dot]').forEach((d, i) => d.setAttribute('aria-current', i === spotI));
+      el.dispatchEvent(new CustomEvent('spot:change', { detail: { index: spotI, id: list[spotI].id } }));
     };
     el.addEventListener('click', e => { const d = e.target.closest('[data-dot]'); if (d) { go(+d.dataset.dot); restart(); } });
     let x0 = null;
-    el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchstart', e => { if (el.classList.contains('is3d')) return; x0 = e.touches[0].clientX; }, { passive: true });
     el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(spotI + (dx < 0 ? 1 : -1)); restart(); } x0 = null; });
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const restart = () => { clearInterval(spotTimer); if (!reduce && list.length > 1) spotTimer = setInterval(() => go(spotI + 1), 5500); };
@@ -428,6 +496,8 @@ footer a{color:var(--ink);font-weight:600}
     el.addEventListener('mouseleave', restart);
     el.addEventListener('focusin', () => clearInterval(spotTimer));
     restart();
+    window.hubSpot = { list, go: n => { go(n); restart(); }, pause: () => clearInterval(spotTimer), resume: restart, get index(){ return spotI; } };
+    document.dispatchEvent(new CustomEvent('hub:spot'));
   }
 
   /* Detail sheet */
@@ -508,5 +578,7 @@ footer a{color:var(--ink);font-weight:600}
   $('#brand').onclick = e => { e.preventDefault(); scrollTo({ top: 0 }); };
 })();
 </script>
+<script src="vendor/three-r128.min.js" defer></script>
+<script src="fx.js" defer></script>
 </body>
 </html>
