@@ -152,7 +152,7 @@
       "id": "devils-party",
       "title": "Devil's Party",
       "summary": "A party game night on one big screen with a phone for each player. Play English versions of the games from The Devil's Plan season 3, like Heavy 13, Hit, Stay and Time Auction, with AI players to fill empty seats.",
-      "url": "https://devils-party.gcwm-play.workers.dev/",
+      "url": "https://devils-party.gabrielcwm.workers.dev/",
       "image": "shots/devils-party.webp",
       "category": "arcade",
       "tags": [
@@ -163,7 +163,7 @@
       "added": "2026-12-26",
       "color": "#C8202E",
       "featured": false,
-      "visible": false
+      "visible": true
     },
     {
       "id": "dino-dash",
