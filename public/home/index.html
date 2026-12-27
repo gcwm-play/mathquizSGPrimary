@@ -99,29 +99,31 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.
 
 
 /* Stage: the hero sits on an always-dark animated field (ribbon shader adapted from ThreeUI Community, MIT) */
-.stage{--ink:#EEF2FF;--muted:#A9B3CE;--sunk:#141B2E;--line:#27304A;--surface:#121A2C;--shadow:0 0 0;position:relative;isolation:isolate;color:var(--ink);background:#05070F;overflow:hidden}
+.stage{--ink:#FFF4F6;--muted:#E6CCD4;--sunk:#3A2632;--line:#5A3D4B;--surface:#33222D;--shadow:0 0 0;position:relative;isolation:isolate;color:var(--ink);background:linear-gradient(180deg,#22161F 0%,#3B2735 38%,#6E4656 72%,#A8706F 100%);overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 55% at 78% 70%,rgb(255 190 170 / .28),transparent 70%),linear-gradient(90deg,rgb(26 15 22 / .62),rgb(26 15 22 / .15) 55%,transparent)}
 .stage-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;opacity:0;transition:opacity 1.2s ease}
 .stage-bg.on{opacity:1}
 .stage::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--page-bg));z-index:-1;pointer-events:none}
 .stage .hero{padding-block:56px 64px}
 .stage .btn{background:rgb(255 255 255 / .06);border-color:rgb(255 255 255 / .14);color:var(--ink)}
-.stage h1 em{background:none;color:transparent;background-image:linear-gradient(100deg,#FFD166 10%,#FF8A5B 45%,#9D8CFF 80%);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:sheen 8s ease-in-out infinite alternate}
+.stage h1 em{background:none;color:transparent;background-image:linear-gradient(100deg,#FFE3EA 5%,#FF9DB8 45%,#FFC38A 85%);-webkit-background-clip:text;background-clip:text;background-size:200% 100%;animation:sheen 8s ease-in-out infinite alternate}
 @keyframes sheen{to{background-position:100% 0}}
-.stage .stat b{background:linear-gradient(180deg,#fff,#AFC0FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stage .stat b{background:linear-gradient(180deg,#fff,#FFB8CB);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* 3D spotlight ring (cylinder gallery idea from ThreeUI Community, MIT) */
 .spot.is3d{background:transparent;box-shadow:none;overflow:visible;aspect-ratio:auto;display:grid;grid-template-rows:auto auto;border-radius:0}
-.spot.is3d .ring{position:relative;width:100%;aspect-ratio:16/10;max-width:100%;cursor:grab;touch-action:pan-y;display:block}
+.spot.is3d .ring{position:relative;width:100%;aspect-ratio:16/10;max-width:100%;cursor:grab;touch-action:pan-y;display:block;user-select:none;-webkit-user-select:none}
+.ring .car{position:absolute;inset:0}
+.ring .pane{position:absolute;left:50%;top:50%;width:var(--pw,70%);aspect-ratio:16/10;max-width:none;object-fit:cover;object-position:top;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 50px -18px rgb(20 8 14 / .75),0 0 0 1px rgb(255 255 255 / .12);pointer-events:none;-webkit-user-drag:none}
 .spot.is3d .ring.drag{cursor:grabbing}
-.spot.is3d .ring canvas{position:absolute;inset:-6% -10%;width:120%;height:112%;display:block}
-.spot.is3d .ring::after{content:"";position:absolute;left:10%;right:10%;bottom:-4%;height:26%;background:radial-gradient(50% 50% at 50% 50%,rgb(125 147 255 / .35),transparent 70%);filter:blur(8px);z-index:-1}
+.spot.is3d .ring::after{content:"";position:absolute;left:10%;right:10%;bottom:-4%;height:26%;background:radial-gradient(50% 50% at 50% 50%,rgb(255 170 190 / .40),transparent 70%);filter:blur(8px);z-index:-1}
 .spot.is3d .slide{position:relative;inset:auto;display:none}
 .spot.is3d .slide.on{display:block;animation:capin .5s var(--ease)}
 .spot.is3d .slide img{display:none}
-.spot.is3d .cap{position:relative;inset:auto;padding:14px 4px 0;background:none;text-shadow:0 1px 14px rgb(5 7 15 / .95),0 0 2px rgb(5 7 15 / .8)}
+.spot.is3d .cap{position:relative;inset:auto;padding:14px 4px 0;background:none;text-shadow:0 1px 14px rgb(30 14 22 / .95),0 0 2px rgb(30 14 22 / .8)}
 .spot.is3d .dots{position:static;justify-content:center;margin-top:14px;grid-row:3}
 @keyframes capin{from{opacity:0;transform:translateY(8px)}}
-@media (max-width:560px){.spot.is3d .ring canvas{inset:-4% -16%;width:132%;height:108%}}
+
 
 /* Cards: cursor spotlight and gentle tilt on mouse/trackpad */
 .card{--mx:50%;--my:0%;transform-style:preserve-3d}
