@@ -150,10 +150,10 @@
     },
     {
       "id": "devils-party",
-      "title": "Devil's Party",
-      "summary": "A party game night on one big screen with a phone for each player. Play English versions of the games from The Devil's Plan season 3, like Heavy 13, Hit, Stay and Time Auction, with AI players to fill empty seats.",
+      "title": "Angel's Party",
+      "summary": "A party game night on one big screen with a phone for each player. Play games from popular game/tv shows, with AI players to fill empty seats.",
       "url": "https://devils-party.gabrielcwm.workers.dev/",
-      "image": "shots/devils-party.webp",
+      "image": "shots/devils-party-my6xu7j8.webp",
       "category": "arcade",
       "tags": [
         "Party game",
@@ -216,7 +216,7 @@
       "added": "2026-12-19",
       "color": "#0E3B43",
       "featured": false,
-      "visible": true
+      "visible": false
     },
     {
       "id": "lanternmaze",
@@ -234,7 +234,7 @@
       "added": "2026-11-25",
       "color": "#E3A443",
       "featured": false,
-      "visible": false
+      "visible": true
     },
     {
       "id": "dice-grid",
