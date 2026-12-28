@@ -25,6 +25,19 @@
   ],
   "projects": [
     {
+      "id": "new-tile",
+      "title": "HDB Apocalypse",
+      "summary": "Something is spreading overseas and the news is getting closer. You are the unofficial leader of one HDB block. Keep your neighbours fed, sane and alive, and hold the void deck as long as you can.",
+      "url": "https://gcwm-play.github.io/hdbapocalypse/",
+      "image": "shots/new-tile-my6y1g62.webp",
+      "category": "sim",
+      "tags": [],
+      "added": "2026-12-28",
+      "color": "#2B4BF2",
+      "featured": false,
+      "visible": true
+    },
+    {
       "id": "lion-city-mayor",
       "title": "Lion City Mayor",
       "summary": "Run one region of Singapore from 1965 for a century. Zone HDB estates, open MRT lines and hawker centres, balance the budget, and win elections while real crises arrive on their real dates.",
